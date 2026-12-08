@@ -22,7 +22,7 @@ export default function GamesPage() {
   const [category, setCategory] = useState('all')
   const [sort, setSort] = useState<Sort>('newest')
   const [open, setOpen] = useState<PublicGame | null>(null)
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
 
   useEffect(() => {
     fetch('/api/public/settings').then(r => r.json()).then(d => d.discord && setDiscordLink(d.discord)).catch(() => {})

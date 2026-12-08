@@ -65,7 +65,7 @@ export function initializeStorage() {
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.DISCORD)) {
-    localStorage.setItem(STORAGE_KEYS.DISCORD, 'https://discord.gg/UrTqzfq9DF')
+    localStorage.setItem(STORAGE_KEYS.DISCORD, 'https://discord.gg/YcWcy6AgcN')
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.TAGLINE)) {
@@ -169,9 +169,9 @@ export function resetCopyCount() {
 
 // Discord link
 export function getDiscordLink(): string {
-  if (!isBrowser) return 'https://discord.gg/UrTqzfq9DF'
+  if (!isBrowser) return 'https://discord.gg/YcWcy6AgcN'
   initializeStorage()
-  return localStorage.getItem(STORAGE_KEYS.DISCORD) || 'https://discord.gg/UrTqzfq9DF'
+  return localStorage.getItem(STORAGE_KEYS.DISCORD) || 'https://discord.gg/YcWcy6AgcN'
 }
 
 export function setDiscordLink(value: string) {

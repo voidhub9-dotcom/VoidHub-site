@@ -104,7 +104,7 @@ function Row({ faq, open, onToggle }: { faq: Faq; open: boolean; onToggle: () =>
 }
 
 export default function FaqPage() {
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
   const [query, setQuery] = useState('')
   const [topic, setTopic] = useState<Category | 'all'>('all')
   const [open, setOpen] = useState<string | null>(faqs[0]?.q ?? null)

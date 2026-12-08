@@ -37,7 +37,7 @@ const faqItems = [
 ]
 
 export default function HomePage() {
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
   const [games, setGames] = useState<MarqueeGame[]>([])
   const [gamesLoading, setGamesLoading] = useState(true)
   const [executors, setExecutors] = useState<number | null>(null)

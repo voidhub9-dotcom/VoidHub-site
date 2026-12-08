@@ -133,7 +133,7 @@ print("[VoidHub] Loader started for place " .. tostring(placeId))
 `
 
 const SEED_DEFAULTS: Record<string, string> = {
-  [KV_KEYS.DISCORD]: 'https://discord.gg/UrTqzfq9DF',
+  [KV_KEYS.DISCORD]: 'https://discord.gg/YcWcy6AgcN',
   [KV_KEYS.TAGLINE]: 'Free. Powerful. No Limits.',
   [KV_KEYS.MAINTENANCE]: 'false',
   [KV_KEYS.LOADER_SCRIPT]: DEFAULT_LOADER_SCRIPT,
@@ -185,9 +185,9 @@ export async function kvDel(key: string): Promise<boolean> {
 }
 
 /** Current Discord invite. */
-export const DISCORD_INVITE = 'https://discord.gg/UrTqzfq9DF'
+export const DISCORD_INVITE = 'https://discord.gg/YcWcy6AgcN'
 // Invites that were replaced; if one is still saved in R2, serve the new one instead.
-const RETIRED_INVITES = ['kPPsdZtndn']
+const RETIRED_INVITES = ['kPPsdZtndn', 'UrTqzfq9DF', 'Vcz9zHhTjp']
 
 /** The saved Discord link, falling back to (or upgrading to) DISCORD_INVITE. */
 export function discordLink(saved: string | null | undefined): string {

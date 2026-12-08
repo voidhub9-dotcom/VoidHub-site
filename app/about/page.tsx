@@ -28,7 +28,7 @@ const flow = [
 ]
 
 export default function AboutPage() {
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
   const [stats, setStats] = useState<{ games: number; executors: number } | null>(null)
 
   useEffect(() => {

@@ -28,7 +28,7 @@ const moreSheetLinks = [
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
   const [siteName, setSiteName] = useState('VoidHub')
   const [logoUrl, setLogoUrl] = useState('')
   const pathname = usePathname()

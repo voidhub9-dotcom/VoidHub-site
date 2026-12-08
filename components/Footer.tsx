@@ -22,7 +22,7 @@ const DEFAULT_FOOTER_LINKS: FooterLinks = {
 }
 
 export default function Footer() {
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
   const [links, setLinks] = useState<FooterLinks>(DEFAULT_FOOTER_LINKS)
 
   useEffect(() => {
