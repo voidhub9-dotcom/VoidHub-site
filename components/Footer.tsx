@@ -41,6 +41,7 @@ export default function Footer() {
       items: [
         { label: 'Home', href: '/' },
         { label: 'Games', href: '/games' },
+        { label: 'Shop', href: '/shop' },
         { label: 'Status', href: '/status' },
         { label: 'About', href: '/about' },
       ],
@@ -48,6 +49,7 @@ export default function Footer() {
     {
       title: 'Get started',
       items: [
+        { label: 'Get your key', href: '/getkey' },
         { label: 'Copy the script', href: '/#get' },
         { label: 'Supported games', href: '/games' },
         { label: 'FAQ', href: '/faq' },

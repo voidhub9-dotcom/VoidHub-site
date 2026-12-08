@@ -22,6 +22,7 @@ export const KV_KEYS = {
   EXECUTORS: 'voidhub:executors',
   ANALYTICS: 'voidhub:analytics',
   SITE_LINKS: 'voidhub:site_links',
+  KEY_PAGE: 'voidhub:key_page',
   SHOP_PRODUCTS: 'voidhub:shop_products',
   SHOP_ORDERS: 'voidhub:shop_orders',
   SHOP_EMAIL_TEMPLATE: 'voidhub:shop_email_template',

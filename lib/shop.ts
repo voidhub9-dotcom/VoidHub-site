@@ -10,13 +10,12 @@ export type { ShopEmailTemplate }
  */
 
 /**
- * The site went keyless, so the shop is switched off: /shop and /admin/shop
- * redirect away (next.config.mjs), the public product list is empty and
- * checkout refuses new orders. The Stripe webhook keeps working so any
- * payment already in flight still gets fulfilled. Flip to true (and remove
- * the redirects) to bring it back.
+ * The paid key shop is live: /shop lists products and Stripe Checkout is
+ * enabled. Flip to false to switch the shop off (the public product list
+ * goes empty and checkout refuses new orders; the Stripe webhook keeps
+ * working so in-flight payments still get fulfilled).
  */
-export const SHOP_ENABLED = false
+export const SHOP_ENABLED = true
 
 export interface ShopProduct {
   id: string
