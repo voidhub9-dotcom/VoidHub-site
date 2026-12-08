@@ -34,6 +34,9 @@ export const KV_KEYS = {
   DISCORD_OAUTH_STATE: 'voidhub:discord_oauth_state',
   // Site-managed credentials (replaces env vars)
   CONFIG: 'voidhub:config',
+  // MCP server
+  MCP_CONFIG: 'voidhub:mcp_config',
+  MCP_STATE: 'voidhub:mcp_state',
 } as const
 
 export interface SiteConfig {

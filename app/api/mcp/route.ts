@@ -1,4 +1,6 @@
 import { timingSafeEqual } from 'crypto'
+import { getMcpConfig, getMcpState, recordMcp, type PermId } from '@/lib/mcp-store'
+import { randomBytes } from 'crypto'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -18,6 +20,7 @@ const PROTOCOL_VERSION = '2025-03-26'
 type Tool = {
   name: string
   description: string
+  perm: PermId
   inputSchema: Record<string, unknown>
   call: (a: any) => { method: string; path: string; body?: unknown }
 }
@@ -27,24 +30,24 @@ const obj = (properties: Record<string, unknown> = {}, required: string[] = []) 
 })
 
 const TOOLS: Tool[] = [
-  { name: 'site_health', description: 'Check storage (R2) and site health.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/health' }) },
-  { name: 'get_analytics', description: 'Get loader/executions analytics.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/analytics' }) },
-  { name: 'get_settings', description: 'Get site settings (tagline, maintenance mode, links, Discord).', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/settings' }) },
-  { name: 'update_settings', description: 'Update site settings. Any of: tagline (string), maintenance (boolean), discord (invite URL), links (object of link URLs).',
+  { name: 'site_health', perm: 'read', description: 'Check storage (R2) and site health.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/health' }) },
+  { name: 'get_analytics', perm: 'read', description: 'Get loader/executions analytics.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/analytics' }) },
+  { name: 'get_settings', perm: 'read', description: 'Get site settings (tagline, maintenance mode, links, Discord).', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/settings' }) },
+  { name: 'update_settings', perm: 'settings_write', description: 'Update site settings. Any of: tagline (string), maintenance (boolean), discord (invite URL), links (object of link URLs).',
     inputSchema: obj({ tagline: { type: 'string' }, maintenance: { type: 'boolean' }, discord: { type: 'string' }, links: { type: 'object' } }),
     call: (a) => ({ method: 'POST', path: '/api/admin/settings', body: a }) },
-  { name: 'get_loader', description: 'Get the loader config: pasted script, hidden raw script URL, endpoint URL.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/loader' }) },
-  { name: 'set_loader_script', description: 'Replace the Lua script served by /api/loader.', inputSchema: obj({ script: { type: 'string' } }, ['script']), call: (a) => ({ method: 'POST', path: '/api/admin/loader', body: { script: a.script } }) },
-  { name: 'set_loader_raw_url', description: 'Set (or clear with empty string) the hidden raw script URL the loader proxies.', inputSchema: obj({ rawScriptUrl: { type: 'string' } }, ['rawScriptUrl']), call: (a) => ({ method: 'POST', path: '/api/admin/loader', body: { rawScriptUrl: a.rawScriptUrl } }) },
-  { name: 'list_games', description: 'List games on the site.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/games' }) },
-  { name: 'add_game', description: 'Add a game. Pass the game fields (e.g. name, placeId, image, description, etc.) as "game".', inputSchema: obj({ game: { type: 'object' } }, ['game']), call: (a) => ({ method: 'POST', path: '/api/admin/games', body: a.game }) },
-  { name: 'update_game', description: 'Update a game. "game" must include its id plus the fields to change.', inputSchema: obj({ game: { type: 'object' } }, ['game']), call: (a) => ({ method: 'PUT', path: '/api/admin/games', body: a.game }) },
-  { name: 'delete_game', description: 'Delete a game by id.', inputSchema: obj({ id: { type: 'string' } }, ['id']), call: (a) => ({ method: 'DELETE', path: '/api/admin/games', body: { id: a.id } }) },
-  { name: 'list_executors', description: 'List executors shown on the status page.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/executors' }) },
-  { name: 'save_executors', description: 'Save the executors list (send the same body shape that list_executors returns).', inputSchema: obj({ body: { type: 'object' } }, ['body']), call: (a) => ({ method: 'POST', path: '/api/admin/executors', body: a.body }) },
-  { name: 'list_shop_products', description: 'List shop products.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/shop/products' }) },
-  { name: 'list_shop_orders', description: 'List shop orders.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/shop/orders' }) },
-  { name: 'admin_api_request', description: 'Escape hatch: call any other /api/admin/* endpoint (not auth or passkey).',
+  { name: 'get_loader', perm: 'loader_read', description: 'Get the loader config: pasted script, hidden raw script URL, endpoint URL.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/loader' }) },
+  { name: 'set_loader_script', perm: 'loader_write', description: 'Replace the Lua script served by /api/loader.', inputSchema: obj({ script: { type: 'string' } }, ['script']), call: (a) => ({ method: 'POST', path: '/api/admin/loader', body: { script: a.script } }) },
+  { name: 'set_loader_raw_url', perm: 'loader_write', description: 'Set (or clear with empty string) the hidden raw script URL the loader proxies.', inputSchema: obj({ rawScriptUrl: { type: 'string' } }, ['rawScriptUrl']), call: (a) => ({ method: 'POST', path: '/api/admin/loader', body: { rawScriptUrl: a.rawScriptUrl } }) },
+  { name: 'list_games', perm: 'read', description: 'List games on the site.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/games' }) },
+  { name: 'add_game', perm: 'games_write', description: 'Add a game. Pass the game fields (e.g. name, placeId, image, description, etc.) as "game".', inputSchema: obj({ game: { type: 'object' } }, ['game']), call: (a) => ({ method: 'POST', path: '/api/admin/games', body: a.game }) },
+  { name: 'update_game', perm: 'games_write', description: 'Update a game. "game" must include its id plus the fields to change.', inputSchema: obj({ game: { type: 'object' } }, ['game']), call: (a) => ({ method: 'PUT', path: '/api/admin/games', body: a.game }) },
+  { name: 'delete_game', perm: 'games_write', description: 'Delete a game by id.', inputSchema: obj({ id: { type: 'string' } }, ['id']), call: (a) => ({ method: 'DELETE', path: '/api/admin/games', body: { id: a.id } }) },
+  { name: 'list_executors', perm: 'read', description: 'List executors shown on the status page.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/executors' }) },
+  { name: 'save_executors', perm: 'executors_write', description: 'Save the executors list (send the same body shape that list_executors returns).', inputSchema: obj({ body: { type: 'object' } }, ['body']), call: (a) => ({ method: 'POST', path: '/api/admin/executors', body: a.body }) },
+  { name: 'list_shop_products', perm: 'read', description: 'List shop products.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/shop/products' }) },
+  { name: 'list_shop_orders', perm: 'read', description: 'List shop orders.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/shop/orders' }) },
+  { name: 'admin_api_request', perm: 'raw_admin', description: 'Escape hatch: call any other /api/admin/* endpoint (not auth or passkey).',
     inputSchema: obj({ method: { type: 'string', enum: ['GET', 'POST', 'PUT', 'DELETE'] }, path: { type: 'string', description: 'Must start with /api/admin/' }, body: { type: 'object' } }, ['method', 'path']),
     call: (a) => ({ method: a.method, path: a.path, body: a.body }) },
 ]
@@ -76,29 +79,82 @@ async function runTool(req: Request, tool: Tool, args: any) {
   return { isError: !res.ok, content: [{ type: 'text', text: text.slice(0, 100_000) || `HTTP ${res.status}` }] }
 }
 
+function ipOf(req: Request) {
+  return (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown'
+}
+
+function summarize(args: any): string {
+  try {
+    const t = JSON.stringify(args ?? {}, (k, v) => (typeof v === 'string' && v.length > 80 ? v.slice(0, 80) + `…(${v.length} chars)` : v))
+    return t.length > 300 ? t.slice(0, 300) + '…' : t
+  } catch { return '' }
+}
+
 export async function POST(req: Request) {
+  const ip = ipOf(req)
   if (!authorized(req)) {
+    await recordMcp(s => { s.events.push({ t: Date.now(), sessionId: '-', client: 'unknown', type: 'unauthorized', detail: 'Bad or missing bearer key', ip }) })
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'WWW-Authenticate': 'Bearer' } })
   }
+  const cfg = await getMcpConfig()
+  if (!cfg.enabled) return Response.json({ jsonrpc: '2.0', id: null, error: { code: -32000, message: 'MCP access is switched off in the admin panel' } }, { status: 503 })
+
   let msg: any
   try { msg = await req.json() } catch { return rpcErr(null, -32700, 'Parse error') }
   if (Array.isArray(msg)) return rpcErr(null, -32600, 'Batch requests are not supported')
 
   const { id, method, params } = msg || {}
+  const sessionId = req.headers.get('mcp-session-id') || ''
+  const now = Date.now()
+
+  // Resolve which client this is (set at initialize, remembered by session id)
+  let clientName = 'unknown'
+  if (sessionId) {
+    const st = await getMcpState()
+    const c = st.clients.find(x => x.sessionId === sessionId)
+    if (c) clientName = `${c.name}${c.version ? ' ' + c.version : ''}`
+  }
+
   if (id === undefined) return new Response(null, { status: 202 }) // notification
 
   switch (method) {
-    case 'initialize':
-      return rpc(id, { protocolVersion: PROTOCOL_VERSION, capabilities: { tools: {} }, serverInfo: { name: 'voidhub-admin', version: '1.0.0' } })
+    case 'initialize': {
+      const sid = randomBytes(12).toString('hex')
+      const name = String(params?.clientInfo?.name || 'unknown client').slice(0, 60)
+      const version = String(params?.clientInfo?.version || '').slice(0, 20)
+      await recordMcp(s => {
+        s.clients.push({ sessionId: sid, name, version, firstSeen: now, lastSeen: now, calls: 0, ip })
+        s.events.push({ t: now, sessionId: sid, client: name, type: 'connect', detail: `Connected${version ? ' (v' + version + ')' : ''}`, ip })
+      })
+      const res = rpc(id, { protocolVersion: PROTOCOL_VERSION, capabilities: { tools: {} }, serverInfo: { name: 'voidhub-admin', version: '1.1.0' } })
+      res.headers.set('Mcp-Session-Id', sid)
+      return res
+    }
     case 'ping':
       return rpc(id, {})
-    case 'tools/list':
-      return rpc(id, { tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) })
+    case 'tools/list': {
+      const visible = TOOLS.filter(t => cfg.permissions[t.perm])
+      return rpc(id, { tools: visible.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) })
+    }
     case 'tools/call': {
       const tool = TOOLS.find(t => t.name === params?.name)
       if (!tool) return rpcErr(id, -32602, `Unknown tool: ${params?.name}`)
-      try { return rpc(id, await runTool(req, tool, params?.arguments)) }
-      catch (e: any) { return rpc(id, { isError: true, content: [{ type: 'text', text: e?.message || 'Tool failed' }] }) }
+      const detail = summarize(params?.arguments)
+      if (!cfg.permissions[tool.perm]) {
+        await recordMcp(s => { s.events.push({ t: now, sessionId, client: clientName, type: 'denied', tool: tool.name, detail: `Blocked: "${tool.perm}" permission is off`, ip }) })
+        return rpc(id, { isError: true, content: [{ type: 'text', text: `Permission denied: the site owner has turned off "${tool.perm}" for MCP.` }] })
+      }
+      const t0 = Date.now()
+      let out: any
+      try { out = await runTool(req, tool, params?.arguments) }
+      catch (e: any) { out = { isError: true, content: [{ type: 'text', text: e?.message || 'Tool failed' }] } }
+      const ms = Date.now() - t0
+      await recordMcp(s => {
+        const c = s.clients.find(x => x.sessionId === sessionId)
+        if (c) { c.calls++; c.lastSeen = Date.now() }
+        s.events.push({ t: Date.now(), sessionId, client: clientName, type: out.isError ? 'error' : 'tool', tool: tool.name, detail, ms, ip })
+      })
+      return rpc(id, out)
     }
     default:
       return rpcErr(id, -32601, `Method not found: ${method}`)
