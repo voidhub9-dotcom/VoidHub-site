@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { kvGet, kvSet, KV_KEYS, discordLink, type SiteConfig } from '@/lib/kv'
 import { loadLinks, DEFAULT_LINKS, type SiteLinks } from '@/lib/site-links'
 import { getConfig, setConfig } from '@/lib/config'
@@ -12,7 +13,7 @@ const CONFIG_FIELDS: (keyof SiteConfig)[] = [
 
 function authorized(req: Request) {
   const key = req.headers.get('x-admin-key')
-  return key === (process.env.ADMIN_PASSWORD || 'voidhub123')
+  return isAdminKey(key)
 }
 
 export async function GET(req: Request) {

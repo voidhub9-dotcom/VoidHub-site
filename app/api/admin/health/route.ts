@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { NextResponse } from 'next/server'
 import { r2Configured, r2Put, r2GetText, r2Delete, r2List } from '@/lib/r2'
 
@@ -5,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 function authorized(req: Request) {
   const key = req.headers.get('x-admin-key')
-  return key === (process.env.ADMIN_PASSWORD || 'voidhub123')
+  return isAdminKey(key)
 }
 
 /**

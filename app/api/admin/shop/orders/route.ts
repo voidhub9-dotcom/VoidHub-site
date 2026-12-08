@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { loadShopOrders, saveShopOrders, loadShopProducts, saveShopProducts } from '@/lib/shop'
 import { sendKeyDeliveryEmail } from '@/lib/email'
 
@@ -5,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 function authorized(req: Request) {
   const key = req.headers.get('x-admin-key')
-  return key === (process.env.ADMIN_PASSWORD || 'voidhub123')
+  return isAdminKey(key)
 }
 
 export async function GET(req: Request) {

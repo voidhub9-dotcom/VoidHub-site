@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { kvGet, kvSet, KV_KEYS } from '@/lib/kv'
 import { randomBytes } from 'crypto'
@@ -17,8 +18,7 @@ function adminKey(req: NextRequest) {
   return req.headers.get('x-admin-key') || ''
 }
 function validAdmin(key: string) {
-  const valid = process.env.ADMIN_PASSWORD || 'voidhub123'
-  return typeof key === 'string' && key.length > 0 && key === valid
+  return isAdminKey(key)
 }
 
 /** GET — returns options for either register or authenticate. */
@@ -42,12 +42,11 @@ export async function GET(request: NextRequest) {
       rp: { id: RP_ID, name: RP_NAME },
       user: { id: 'admin', name: 'admin', displayName: 'VoidHub Admin' },
       pubKeyCredParams: [
-        { type: 'public-key', alg: -7 },  // ES256
-        { type: 'public-key', alg: -257 }, // RS256
+        { type: 'public-key', alg: -7 },  // ES256 (the only algorithm register/authenticate support)
       ],
       timeout: 60000,
       attestation: 'none',
-      authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
+      authenticatorSelection: { residentKey: 'preferred', userVerification: 'preferred' },
       excludeCredentials: existing
         ? [{ id: JSON.parse(existing).id, type: 'public-key' }]
         : [],

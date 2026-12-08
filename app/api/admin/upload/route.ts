@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { r2Put } from '@/lib/r2'
 
 export const runtime = 'nodejs'
@@ -20,7 +21,6 @@ export const dynamic = 'force-dynamic'
  */
 const CDN_BASE_URL = process.env.CDN_UPLOADS_BASE_URL?.replace(/\/+$/, '') || ''
 
-const ADMIN_KEY = process.env.ADMIN_PASSWORD || 'voidhub123'
 const MAX_BYTES = 4 * 1024 * 1024 // 4MB is plenty for logos/banners
 
 const ALLOWED_TYPES: Record<string, string> = {
@@ -32,7 +32,7 @@ const ALLOWED_TYPES: Record<string, string> = {
 }
 
 export async function POST(request: Request) {
-  if (request.headers.get('x-admin-key') !== ADMIN_KEY) {
+  if (!isAdminKey(request.headers.get('x-admin-key'))) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

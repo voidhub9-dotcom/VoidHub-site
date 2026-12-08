@@ -1,8 +1,9 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { kvGet, kvSet, KV_KEYS } from '@/lib/kv'
 
 function isAuthorized(request: Request): boolean {
   const key = request.headers.get('x-admin-key') || ''
-  return key === (process.env.ADMIN_PASSWORD || 'voidhub123')
+  return isAdminKey(key)
 }
 
 const HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }

@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { getFile, saveFile } from '@/lib/github-storage'
 import { GAMES_FILE } from '@/lib/games-file'
 
@@ -5,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 function authorized(req: Request) {
   const key = req.headers.get('x-admin-key')
-  return key === (process.env.ADMIN_PASSWORD || 'voidhub123')
+  return isAdminKey(key)
 }
 
 async function getGames() {
