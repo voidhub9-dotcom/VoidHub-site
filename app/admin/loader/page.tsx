@@ -197,7 +197,7 @@ export default function LoaderPage() {
 
   const lineCount = scriptContent ? scriptContent.split('\n').length : 0
 
-  const sourceLabel = 'AquaHub move notice'
+  const sourceLabel = activeSource === 'raw-url' ? 'Hidden raw URL' : activeSource === 'database' ? 'Pasted script' : 'Nothing set (empty fallback)'
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -222,21 +222,6 @@ export default function LoaderPage() {
           <button onClick={loadFromServer} className={btnDanger}><RefreshIcon size={14} /> Retry</button>
         </div>
       )}
-
-      {/* Permanent source-controlled migration notice */}
-      <section className="mb-6 rounded-2xl border border-warning/40 bg-warning/[0.04] p-5 md:p-6">
-        <div className="flex items-start gap-3">
-          <AlertIcon size={18} className="mt-0.5 shrink-0 text-warning" />
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
-              AquaHub move notice <span className="inline-flex h-6 items-center rounded-full border border-warning/40 px-2.5 font-gmono text-[0.6rem] uppercase tracking-wider text-warning">Always on</span>
-            </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#a3a3a3]">
-              <code className="font-gmono text-white">/api/loader</code> serves this notice from the app source on every normal request; its status and invite are not stored in Cloudflare or controlled from this page. The Join Discord button copies <code className="font-gmono text-white">https://discord.gg/Vcz9zHhTjp</code> and leaves the game.
-            </p>
-          </div>
-        </div>
-      </section>
 
       {/* Pipeline: what is being served right now */}
       <div className="mb-6 rounded-2xl border border-[#1c1c1c] bg-[#070707] p-5 md:p-6 overflow-hidden relative">
