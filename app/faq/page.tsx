@@ -23,12 +23,12 @@ const faqs: Faq[] = [
   },
   {
     q: 'Do I need a key to use VoidHub?',
-    a: 'No. VoidHub is fully keyless. Copy the loadstring, execute it, and you are in.',
+    a: 'Yes. VoidHub uses a key system. Run the loadstring, enter your key when the window asks, and you are in. Ask in the Discord if you need help getting one.',
     category: 'getting-started',
   },
   {
     q: 'Is VoidHub free?',
-    a: 'Yes, 100% free forever. No subscription, no premium tier, no key system.',
+    a: 'Yes. The scripts are free, with no subscription and no premium tier.',
     category: 'getting-started',
   },
   {

@@ -23,8 +23,6 @@ export interface Game {
   scriptLink: string
   robloxUrl?: string
   placeId?: string
-  features: string[]
-  featured: boolean
   notes?: string
   createdAt: string
   updatedAt: string

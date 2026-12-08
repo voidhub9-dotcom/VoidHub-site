@@ -13,7 +13,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   RefreshIcon,
-  KeyOffIcon,
+  KeyIcon,
   TerminalIcon,
   GlobeIcon,
   CopyIcon,
@@ -29,7 +29,7 @@ const steps = [
 
 const faqItems = [
   { q: 'Is VoidHub really free?', a: 'Yes. No paywall, no premium tier, no ads. Everything on the site is free.' },
-  { q: 'Do I need a key?', a: 'No. VoidHub is fully keyless. The loadstring works the moment you run it.' },
+  { q: 'Do I need a key?', a: 'Yes. VoidHub uses a key system. Run the loadstring and enter your key when the window asks. Ask in the Discord if you need help getting one.' },
   { q: 'Does it work on mobile?', a: 'Yes, on any mobile executor that supports loadstring and HttpGet. The Status page lists the executors we have tested.' },
   { q: 'Will I get banned?', a: 'Scripts are tested after every game update, but no script is ever 100% risk-free. Use an alt if you want zero risk.' },
   { q: 'How do updates work?', a: 'The loader always pulls the newest build. You never need to grab a new script after an update.' },
@@ -93,7 +93,7 @@ export default function HomePage() {
                   <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-60" />
                   <span className="relative w-1.5 h-1.5 rounded-full bg-white" />
                 </span>
-                keyless · free · auto-updating
+                key system · free · auto-updating
               </span>
             </div>
 
@@ -107,7 +107,7 @@ export default function HomePage() {
 
             <p {...reveal(240)}>
               <span className="block mt-6 text-[#8a8a8a] text-base md:text-lg max-w-md mx-auto leading-relaxed">
-                One loadstring for every game VoidHub supports. No keys, no checkpoints, no ads.
+                One loadstring for every game VoidHub supports. A quick key, no checkpoints, no ads.
               </span>
             </p>
 
@@ -147,11 +147,11 @@ export default function HomePage() {
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-              {/* No keys, the big one */}
+              {/* Key system */}
               <div className="mono-card md:col-span-4 p-7 md:p-8 overflow-hidden">
-                <KeyOffIcon size={22} className="text-white" />
-                <h3 className="mt-4 text-xl font-medium text-white">No keys. Ever.</h3>
-                <p className="mt-1.5 text-sm text-[#8a8a8a] max-w-sm">Other hubs make you grind link shorteners for a key that expires tomorrow. We don&apos;t.</p>
+                <KeyIcon size={22} className="text-white" />
+                <h3 className="mt-4 text-xl font-medium text-white">One key. Every game.</h3>
+                <p className="mt-1.5 text-sm text-[#8a8a8a] max-w-sm">Enter your key once when the window asks and you are in. No endless checkpoints, no ad walls.</p>
                 <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3 font-gmono text-[0.72rem]">
                   <div className="rounded-xl border border-[#1f1f1f] bg-[#0a0a0a] p-4">
                     <p className="text-[#707070] mb-3">other hubs</p>
@@ -162,7 +162,7 @@ export default function HomePage() {
                   <div className="rounded-xl border border-[#333] bg-[#0f0f0f] p-4">
                     <p className="text-[#8a8a8a] mb-3">voidhub</p>
                     <p className="py-1 text-white">copy loadstring</p>
-                    <p className="py-1 text-white">execute</p>
+                    <p className="py-1 text-white">enter your key</p>
                     <p className="py-1 text-[#8a8a8a]">done<span className="caret">▍</span></p>
                   </div>
                 </div>

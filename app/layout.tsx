@@ -37,13 +37,13 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.voidon.top'),
   title: {
-    default: 'VoidHub | Free Keyless Roblox Scripts',
+    default: 'VoidHub | Free Roblox Scripts',
     template: '%s | VoidHub',
   },
   description:
-    'VoidHub is a free, keyless Roblox script hub. One loadstring, every supported game, no keys, no checkpoints, no ads.',
+    'VoidHub is a free Roblox script hub. One loadstring, every supported game, no checkpoints, no ads.',
   keywords: [
-    'Roblox scripts', 'free Roblox scripts', 'VoidHub', 'keyless Roblox scripts',
+    'Roblox scripts', 'free Roblox scripts', 'VoidHub', 'Roblox script hub',
     'Roblox executor', 'Roblox exploits', 'Blox Fruits script', 'free script hub',
     'premium Roblox scripts', 'Roblox hack free',
   ],
@@ -58,18 +58,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'VoidHub',
-    title: 'VoidHub | Free Keyless Roblox Scripts',
+    title: 'VoidHub | Free Roblox Scripts',
     description:
-      'Free, keyless Roblox scripts. One loadstring, every supported game.',
+      'Free Roblox scripts. One loadstring, every supported game.',
     url: '/',
     locale: 'en_US',
     images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'VoidHub | Free Keyless Roblox Scripts',
+    title: 'VoidHub | Free Roblox Scripts',
     description:
-      'Free, keyless Roblox scripts. One loadstring, every supported game.',
+      'Free Roblox scripts. One loadstring, every supported game.',
     images: [OG_IMAGE],
   },
 }

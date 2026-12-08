@@ -16,7 +16,7 @@ import { useToast } from '@/components/Toast'
 export interface Game {
   id: string; name: string; description: string; category: string
   status: 'active' | 'outdated'; thumbnail: string; scriptLink: string
-  robloxUrl: string; features: string[]; featured: boolean; notes: string
+  robloxUrl: string; notes: string
   createdAt: string; updatedAt: string
 }
 

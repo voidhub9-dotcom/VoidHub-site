@@ -15,7 +15,7 @@ const zeros = [
 ]
 
 const principles = [
-  { title: 'Free means free.', body: 'No key system, no checkpoints, no premium tier hiding the good stuff. If it is on VoidHub, you can run it.' },
+  { title: 'Free means free.', body: 'No premium tier hiding the good stuff. If it is on VoidHub, you can run it with your key.' },
   { title: 'It should just work.', body: 'Scripts are re-tested after game updates. When something breaks, the Status page says so before you have to ask.' },
   { title: 'You pick what we build.', body: 'New games come from Discord requests. The most wanted ones go to the front of the line.' },
   { title: 'Nothing to update.', body: 'The loader always serves the newest build. The line you copied today still works next month.' },

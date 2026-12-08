@@ -82,7 +82,7 @@ export default function Footer() {
             </span>
           </Link>
           <p className="font-body text-sm text-silver-muted max-w-xs leading-relaxed">
-            Free, keyless, always-updated scripts for the Roblox games you actually play.
+            Always-updated scripts for the Roblox games you actually play.
           </p>
           <div className="flex items-center gap-2 flex-wrap">
             <a
@@ -135,7 +135,7 @@ export default function Footer() {
       <div className="border-t border-border-dim">
         <div className="max-w-7xl mx-auto px-4 pt-6 pb-24 md:py-6 flex flex-col md:flex-row justify-between items-center gap-2 text-center">
           <p className="font-body text-xs text-silver-muted">
-            &copy; {new Date().getFullYear()} {links.siteName}. Free forever, no keys.
+            &copy; {new Date().getFullYear()} {links.siteName}. Free scripts, no ads.
           </p>
           <p className="font-body text-xs text-silver-muted">
             Not affiliated with Roblox Corporation. Use scripts responsibly.
