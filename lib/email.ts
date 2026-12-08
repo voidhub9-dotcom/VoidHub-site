@@ -19,7 +19,10 @@
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY
 const FROM_ADDRESS = process.env.EMAIL_FROM?.trim() || 'VoidHub <keys@voidon.top>'
-const KEY_DELIVERY_TEMPLATE = process.env.RESEND_KEY_DELIVERY_TEMPLATE?.trim() || 'voidhub-key-delivery'
+// Optional: a published Resend template. When it's missing or the send fails,
+// the delivery falls back to the built-in HTML below so a template that was
+// never created in Resend can't silently stop key emails.
+const KEY_DELIVERY_TEMPLATE = process.env.RESEND_KEY_DELIVERY_TEMPLATE?.trim() || ''
 
 export const emailConfigured = Boolean(RESEND_API_KEY)
 
@@ -75,20 +78,90 @@ export async function sendKeyDeliveryEmail(params: {
   keyValues: string[]
   orderId: string
 }): Promise<EmailSendResult> {
+  const subject = `Your ${params.productName} key`
+  const body = keyDeliveryBody(params)
+
+  if (KEY_DELIVERY_TEMPLATE) {
+    const templated = await postToResend({
+      from: FROM_ADDRESS,
+      to: params.to,
+      headers: { 'Idempotency-Key': `voidhub-key-delivery-${params.orderId}` },
+      template: {
+        id: KEY_DELIVERY_TEMPLATE,
+        variables: {
+          product: params.productName,
+          duration: params.durationLabel,
+          key: params.keyValues.join('\n'),
+          orderId: params.orderId,
+        },
+      },
+    })
+    if (templated.ok) return templated
+    console.warn('[email] template send failed, falling back to inline HTML:', templated.error)
+  }
+
   return postToResend({
     from: FROM_ADDRESS,
     to: params.to,
-    headers: { 'Idempotency-Key': `voidhub-key-delivery-${params.orderId}` },
-    template: {
-      id: KEY_DELIVERY_TEMPLATE,
-      variables: {
-        product: params.productName,
-        duration: params.durationLabel,
-        key: params.keyValues.join('\n'),
-        orderId: params.orderId,
-      },
-    },
+    headers: { 'Idempotency-Key': `voidhub-key-delivery-${params.orderId}-inline` },
+    subject,
+    html: body.html,
+    text: body.text,
   })
+}
+
+function keyDeliveryBody(params: {
+  productName: string
+  durationLabel: string
+  keyValues: string[]
+  orderId: string
+}): { html: string; text: string } {
+  const keys = params.keyValues.join('\n')
+  const keyRows = params.keyValues
+    .map(
+      (k) =>
+        `<tr><td style="padding:12px 14px;border:1px solid #e5e5e5;background-color:#fafafa;font-family:'Courier New',monospace;font-size:15px;line-height:22px;color:#111111;word-break:break-all">${escapeHtml(k)}</td></tr>`
+    )
+    .join('')
+
+  const text = [
+    `Thanks for your order.`,
+    ``,
+    `Product: ${params.productName}`,
+    params.durationLabel ? `Duration: ${params.durationLabel}` : '',
+    `Order: ${params.orderId}`,
+    ``,
+    `Your key${params.keyValues.length > 1 ? 's' : ''}:`,
+    keys,
+    ``,
+    `Keep this email — you can also view your key any time on the order page.`,
+    `Do not share your key.`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="X-UA-Compatible" content="IE=edge"><title>${escapeHtml(subjectFor(params.productName))}</title></head>
+<body style="margin:0;padding:0;background-color:#ffffff">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"><tr><td align="center" style="padding:32px 16px">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
+<tr><td style="padding-bottom:24px;font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#111111">VoidHub</td></tr>
+<tr><td style="padding-bottom:8px;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:30px;color:#111111;font-weight:bold">Your key is ready</td></tr>
+<tr><td style="padding-bottom:24px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:#555555">Thanks for your order. Here it is — keep this email as a backup.</td></tr>
+<tr><td style="padding-bottom:20px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#111111">
+<strong>Product:</strong> ${escapeHtml(params.productName)}${params.durationLabel ? `<br><strong>Duration:</strong> ${escapeHtml(params.durationLabel)}` : ''}<br><strong>Order:</strong> ${escapeHtml(params.orderId)}
+</td></tr>
+<tr><td style="padding-bottom:20px"><table width="100%" cellpadding="0" cellspacing="0" border="0">${keyRows}</table></td></tr>
+<tr><td style="padding-bottom:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#555555">Do not share your key. If you lose it, reply to this email with your order ID.</td></tr>
+</table>
+</td></tr></table>
+</body></html>`
+
+  return { html, text }
+}
+
+function subjectFor(productName: string) {
+  return `Your ${productName} key`
 }
 
 /**
