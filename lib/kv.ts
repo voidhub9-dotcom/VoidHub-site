@@ -24,6 +24,8 @@ export const KV_KEYS = {
   SITE_LINKS: 'voidhub:site_links',
   KEY_PAGE: 'voidhub:key_page',
   SHOP_PRODUCTS: 'voidhub:shop_products',
+  /** Random token written alongside the product blob — see `mutateProducts`. */
+  SHOP_PRODUCTS_REV: 'voidhub:shop_products_rev',
   SHOP_ORDERS: 'voidhub:shop_orders',
   SHOP_ORDER_PREFIX: 'voidhub:shop_order:',
   SHOP_EMAIL_TEMPLATE: 'voidhub:shop_email_template',

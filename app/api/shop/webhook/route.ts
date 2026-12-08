@@ -35,7 +35,15 @@ export async function POST(req: Request) {
   if (event.type === 'checkout.session.expired') {
     const session = event.data.object as Stripe.Checkout.Session
     try {
-      const order = await loadShopOrder(session.id)
+      let order = await loadShopOrder(session.id)
+      // Fallback for a session whose order never got re-keyed from its
+      // reservation id (crash mid-checkout) — otherwise its keys would stay
+      // reserved forever.
+      if (!order) {
+        const reservationId =
+          typeof session.metadata?.reservationId === 'string' ? session.metadata.reservationId : ''
+        if (reservationId) order = await loadShopOrder(reservationId)
+      }
       if (order && order.status === 'pending') {
         if (order.deliveredKeys?.length) {
           await releaseReservedKeys(order.productId, order.deliveredKeys)

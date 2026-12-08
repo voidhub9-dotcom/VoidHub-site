@@ -4,6 +4,7 @@ import {
   saveShopOrder,
   loadShopProducts,
   saveShopProducts,
+  renameShopOrder,
   type ShopOrder,
 } from './shop'
 import { sendKeyDeliveryEmail } from './email'
@@ -32,7 +33,26 @@ export async function fulfillCheckoutSession(
 
   let order = await loadShopOrder(session.id)
   let products = await loadShopProducts()
-  let product = order ? products.find(p => p.id === order.productId) : undefined
+  let product = order ? products.find(p => p.id === (order as ShopOrder).productId) : undefined
+
+  // The order is written under a temporary reservation id before the Session
+  // exists, then re-keyed. If this runs in the gap between the two (or the
+  // re-key failed), adopt the reservation instead of rebuilding from Stripe
+  // metadata — rebuilding would pop a second set of keys out of stock while
+  // the first set sits reserved and unseen.
+  if (!order) {
+    const reservationId =
+      typeof session.metadata?.reservationId === 'string' ? session.metadata.reservationId : ''
+    if (reservationId) {
+      const reserved = await loadShopOrder(reservationId)
+      if (reserved) {
+        order = { ...reserved, id: session.id }
+        await renameShopOrder(reservationId, order)
+        product = products.find(p => p.id === order!.productId)
+        console.warn('[shop fulfill] adopted reservation for', session.id)
+      }
+    }
+  }
 
   // Orphan session — the order record never made it into storage (storage
   // hiccup, list truncation, or a checkout created before this order was

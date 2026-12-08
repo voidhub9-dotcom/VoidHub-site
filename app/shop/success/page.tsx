@@ -8,7 +8,7 @@ import Footer from '@/components/Footer'
 import { CheckIcon, CopyIcon, ClockIcon, AlertIcon, MailIcon } from '@/components/Icons'
 
 interface OrderStatus {
-  status: 'pending' | 'fulfilled' | 'paid_no_stock'
+  status: 'pending' | 'fulfilled' | 'paid_no_stock' | 'cancelled'
   productName: string
   quantity: number
   deliveredKeys: string[] | null
@@ -85,7 +85,7 @@ function SuccessContent() {
                 email or contact support.
               </p>
             </>
-          ) : !order || order.status === 'pending' ? (
+          ) : !order || (order.status === 'pending' && pollCount < MAX_POLLS) ? (
             <>
               <div className="spinner-cyan mx-auto mb-4" />
               <h1 className="font-heading text-xl text-white mb-2">Confirming payment...</h1>
@@ -141,6 +141,25 @@ function SuccessContent() {
                   <MailIcon size={12} /> A copy was also emailed to you.
                 </p>
               )}
+            </>
+          ) : order.status === 'cancelled' ? (
+            <>
+              <ClockIcon size={36} className="text-warning mx-auto mb-4" />
+              <h1 className="font-heading text-xl text-white mb-2">Checkout not completed</h1>
+              <p className="font-body text-silver-mid text-sm mb-6">
+                This checkout expired without a payment, so nothing was charged and the stock
+                was released. You can pick a plan again whenever you&apos;re ready.
+              </p>
+            </>
+          ) : order.status === 'pending' ? (
+            <>
+              <ClockIcon size={36} className="text-warning mx-auto mb-4" />
+              <h1 className="font-heading text-xl text-white mb-2">Still confirming your payment</h1>
+              <p className="font-body text-silver-mid text-sm mb-6">
+                Stripe hasn&apos;t confirmed this payment yet. If you were charged, your key will
+                be emailed and this page will update — keep this reference for support:
+              </p>
+              <code className="font-mono text-xs text-silver-muted break-all">{sessionId}</code>
             </>
           ) : (
             <>
