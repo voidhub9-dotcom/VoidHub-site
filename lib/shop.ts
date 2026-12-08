@@ -77,7 +77,7 @@ export interface ShopOrder {
   fulfilledAt: string | null
 }
 
-const MAX_ORDERS = 500
+const MAX_ORDERS = 1000
 
 /**
  * Normalizes a raw stored order into the current shape — backfills
@@ -123,6 +123,18 @@ export async function saveShopProducts(products: ShopProduct[]): Promise<void> {
   await kvSet(KV_KEYS.SHOP_PRODUCTS, JSON.stringify(products))
 }
 
+function orderKvKey(id: string): string {
+  return `${KV_KEYS.SHOP_ORDER_PREFIX}${id}`
+}
+
+/**
+ * The order index — a single JSON array of orders, newest first. Kept for the
+ * admin list and the dashboard. Writes to it are read-modify-write, so two
+ * simultaneous checkouts can lose an entry; that is why every order is ALSO
+ * stored on its own key (see `saveShopOrder`) and delivery reads the single
+ * order first. A lost index entry then only hides the order from the admin
+ * list, it never stops a paid order being fulfilled.
+ */
 export async function loadShopOrders(): Promise<ShopOrder[]> {
   try {
     const raw = await kvGet(KV_KEYS.SHOP_ORDERS)
@@ -138,22 +150,45 @@ export async function saveShopOrders(orders: ShopOrder[]): Promise<void> {
   await kvSet(KV_KEYS.SHOP_ORDERS, JSON.stringify(orders.slice(0, MAX_ORDERS)))
 }
 
-export async function appendShopOrder(order: ShopOrder): Promise<void> {
+/** Read one order by Stripe Checkout Session id — per-order key first, index as fallback for legacy orders. */
+export async function loadShopOrder(id: string): Promise<ShopOrder | null> {
+  try {
+    const raw = await kvGet(orderKvKey(id))
+    if (raw) return normalizeOrder(JSON.parse(raw))
+  } catch {
+    /* fall through to the index */
+  }
   const orders = await loadShopOrders()
-  orders.unshift(order)
+  return orders.find(o => o.id === id) ?? null
+}
+
+/** Write one order to its own key and upsert it into the index. */
+export async function saveShopOrder(order: ShopOrder): Promise<void> {
+  try {
+    await kvSet(orderKvKey(order.id), JSON.stringify(order))
+  } catch {
+    /* the index write below is the fallback */
+  }
+  const orders = await loadShopOrders()
+  const index = orders.findIndex(o => o.id === order.id)
+  if (index === -1) orders.unshift(order)
+  else orders[index] = order
   await saveShopOrders(orders)
+}
+
+export async function appendShopOrder(order: ShopOrder): Promise<void> {
+  await saveShopOrder(order)
 }
 
 export async function updateShopOrder(
   id: string,
   updates: Partial<ShopOrder>,
 ): Promise<ShopOrder | null> {
-  const orders = await loadShopOrders()
-  const index = orders.findIndex(o => o.id === id)
-  if (index === -1) return null
-  orders[index] = { ...orders[index], ...updates }
-  await saveShopOrders(orders)
-  return orders[index]
+  const order = await loadShopOrder(id)
+  if (!order) return null
+  const next = { ...order, ...updates }
+  await saveShopOrder(next)
+  return next
 }
 
 /**

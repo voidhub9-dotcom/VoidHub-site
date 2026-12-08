@@ -1,5 +1,5 @@
 import { isAdminKey } from '@/lib/admin-auth'
-import { loadShopOrders, saveShopOrders, loadShopProducts, saveShopProducts } from '@/lib/shop'
+import { loadShopOrders, saveShopOrders, loadShopOrder, saveShopOrder, loadShopProducts, saveShopProducts } from '@/lib/shop'
 import { sendKeyDeliveryEmail } from '@/lib/email'
 
 export const dynamic = 'force-dynamic'
@@ -53,13 +53,11 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Order id required' }, { status: 400 })
   }
 
-  const orders = await loadShopOrders()
-  const orderIndex = orders.findIndex(o => o.id === id)
-  if (orderIndex === -1) {
+  const order = await loadShopOrder(id)
+  if (!order) {
     return Response.json({ error: 'Order not found' }, { status: 404 })
   }
 
-  const order = orders[orderIndex]
   if (order.status === 'fulfilled') {
     return Response.json({ error: 'This order is already fulfilled' }, { status: 409 })
   }
@@ -111,15 +109,14 @@ export async function POST(req: Request) {
     emailError = emailResult.error
   }
 
-  orders[orderIndex] = {
+  await saveShopOrder({
     ...order,
     status: 'fulfilled',
     deliveredKeys,
     emailSent,
     manuallyFulfilled: true,
     fulfilledAt: new Date().toISOString(),
-  }
-  await saveShopOrders(orders)
+  })
 
   return Response.json({
     success: true,
