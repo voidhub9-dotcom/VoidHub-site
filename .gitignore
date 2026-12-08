@@ -14,3 +14,8 @@ node_modules
 .next/
 .DS_Store
 .vercel
+
+# Local env pulls
+.env.prod
+.env*.production
+tsconfig.tsbuildinfo

@@ -183,6 +183,17 @@ async function mutateProducts<T>(
   return last as T
 }
 
+/**
+ * Public wrapper around the optimistic product mutation used by the admin
+ * API, so an admin edit can't clobber a key a checkout just reserved (or be
+ * clobbered by one).
+ */
+export async function updateShopProducts<T>(
+  mutator: (products: ShopProduct[]) => { changed: boolean; value: T },
+): Promise<T> {
+  return mutateProducts(mutator)
+}
+
 function orderKvKey(id: string): string {
   return `${KV_KEYS.SHOP_ORDER_PREFIX}${id}`
 }

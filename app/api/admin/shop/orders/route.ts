@@ -1,5 +1,12 @@
 import { isAdminKey } from '@/lib/admin-auth'
-import { loadShopOrders, saveShopOrders, loadShopOrder, saveShopOrder, loadShopProducts, saveShopProducts } from '@/lib/shop'
+import {
+  loadShopOrders,
+  saveShopOrders,
+  loadShopOrder,
+  saveShopOrder,
+  loadShopProducts,
+  updateShopProducts,
+} from '@/lib/shop'
 import { sendKeyDeliveryEmail } from '@/lib/email'
 
 export const dynamic = 'force-dynamic'
@@ -63,41 +70,52 @@ export async function POST(req: Request) {
   }
 
   const products = await loadShopProducts()
-  const productIndex = products.findIndex(p => p.id === order.productId)
-  if (productIndex === -1) {
+  const product = products.find(p => p.id === order.productId)
+  if (!product) {
     return Response.json({ error: 'The product for this order no longer exists' }, { status: 404 })
   }
 
-  const product = products[productIndex]
-
   // Normal path — keys already reserved on this order at checkout time.
-  let deliveredKeys = order.deliveredKeys
+  let deliveredKeys: string[] | null = order.deliveredKeys
 
-  // Legacy fallback — order predates reservation, pop from current stock.
   if (!deliveredKeys?.length) {
-    const qty = Math.min(order.quantity, product.keys.length)
-    if (qty < 1) {
+    // Legacy fallback — order predates reservation, pop from current stock.
+    // Done through the race-safe mutation so a concurrent checkout can't
+    // hand the same key to two people.
+    const popped = await updateShopProducts(list => {
+      const index = list.findIndex(p => p.id === order.productId)
+      if (index === -1) return { changed: false, value: null }
+      const qty = Math.min(order.quantity, list[index].keys.length)
+      if (qty < 1) return { changed: false, value: null }
+      const keys = list[index].keys.slice(0, qty)
+      list[index] = {
+        ...list[index],
+        keys: list[index].keys.slice(qty),
+        updatedAt: new Date().toISOString(),
+      }
+      return { changed: true, value: keys }
+    })
+
+    if (!popped) {
       return Response.json({ error: 'No stock left to deliver — add more keys to this product first' }, { status: 409 })
     }
-    deliveredKeys = product.keys.slice(0, qty)
-    products[productIndex] = {
-      ...product,
-      keys: product.keys.slice(qty),
-      updatedAt: new Date().toISOString(),
-    }
-    await saveShopProducts(products)
+    deliveredKeys = popped
   }
 
-  products[productIndex] = {
-    ...products[productIndex],
-    soldCount: products[productIndex].soldCount + deliveredKeys.length,
-    updatedAt: new Date().toISOString(),
-  }
-  await saveShopProducts(products)
+  await updateShopProducts(list => {
+    const index = list.findIndex(p => p.id === order.productId)
+    if (index === -1) return { changed: false, value: undefined }
+    list[index] = {
+      ...list[index],
+      soldCount: list[index].soldCount + deliveredKeys!.length,
+      updatedAt: new Date().toISOString(),
+    }
+    return { changed: true, value: undefined }
+  })
 
   let emailSent = false
   let emailError: string | undefined
-  if (order.customerEmail) {
+  if (order.customerEmail && deliveredKeys?.length) {
     const emailResult = await sendKeyDeliveryEmail({
       to: order.customerEmail,
       productName: order.productName,
