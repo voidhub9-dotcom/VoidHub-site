@@ -25,7 +25,6 @@ function FingerprintIcon({ size = 20 }: { size?: number }) {
 
 async function passkeyAuth(): Promise<'ok' | 'none' | 'error'> {
   try {
-    const rpId = window.location.hostname
     const optsRes = await fetch(`/api/admin/passkey/options?mode=authenticate`)
     if (!optsRes.ok) return 'none'
     const opts = await optsRes.json()
@@ -39,7 +38,7 @@ async function passkeyAuth(): Promise<'ok' | 'none' | 'error'> {
           ...c,
           id: Uint8Array.from(atob(c.id.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)),
         })),
-        rpId,
+        // rpId comes from the server (PASSKEY_RP_ID / registrable domain), not window.location
       },
     }) as PublicKeyCredential | null
 
@@ -63,7 +62,10 @@ async function passkeyAuth(): Promise<'ok' | 'none' | 'error'> {
       }),
     })
     const result = await verRes.json()
-    return result.ok ? 'ok' : 'error'
+    if (!result.ok || !result.token) return 'error'
+    // Session token works as the x-admin-key for all admin API calls
+    localStorage.setItem(STORAGE_KEYS.PASSWORD, result.token)
+    return 'ok'
   } catch (e: any) {
     if (e?.name === 'NotAllowedError') return 'error'
     return 'error'

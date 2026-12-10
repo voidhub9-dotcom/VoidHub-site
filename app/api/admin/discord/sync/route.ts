@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { kvGet, kvSet, KV_KEYS, type DiscordMember } from '@/lib/kv'
 import { cfg } from '@/lib/config'
@@ -6,7 +7,7 @@ export const dynamic = 'force-dynamic'
 
 function validAdmin(req: NextRequest) {
   const key = req.headers.get('x-admin-key') || ''
-  return key === (process.env.ADMIN_PASSWORD || 'voidhub123')
+  return isAdminKey(key)
 }
 
 export async function POST(request: NextRequest) {

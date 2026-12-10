@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { kvGet, kvSet, KV_KEYS, type PasskeyCredential } from '@/lib/kv'
+import { mintAdminToken } from '@/lib/admin-auth'
 import { createVerify, createPublicKey } from 'crypto'
 import { createHash } from 'crypto'
 
@@ -41,6 +42,12 @@ export async function POST(request: NextRequest) {
   if (clientData.type !== 'webauthn.get') return NextResponse.json({ ok: false, error: 'Wrong type' }, { status: 400 })
   if (clientData.challenge !== storedChallenge) return NextResponse.json({ ok: false, error: 'Challenge mismatch' }, { status: 400 })
 
+  const rpHost = rpId
+  try {
+    const oh = new URL(clientData.origin).hostname
+    if (oh !== rpHost && !oh.endsWith('.' + rpHost)) return NextResponse.json({ ok: false, error: 'Origin mismatch' }, { status: 400 })
+  } catch { return NextResponse.json({ ok: false, error: 'Bad origin' }, { status: 400 }) }
+
   // Parse authData
   const authDataBuf = fromb64url(credResponse.authenticatorData)
   // Verify rpIdHash (first 32 bytes of authData = SHA-256(rpId))
@@ -80,5 +87,7 @@ export async function POST(request: NextRequest) {
   // Invalidate challenge
   await kvSet(KV_KEYS.PASSKEY_CHALLENGE, JSON.stringify({ challenge: '', ts: 0 }))
 
-  return NextResponse.json({ ok: true })
+  const token = mintAdminToken()
+  if (!token) return NextResponse.json({ ok: false, error: 'ADMIN_PASSWORD is not configured' }, { status: 500 })
+  return NextResponse.json({ ok: true, token })
 }

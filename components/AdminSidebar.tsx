@@ -14,6 +14,9 @@ import {
   MailIcon,
   ExternalIcon,
   DiscordIcon,
+  ShieldIcon,
+  KeyIcon,
+  ShopIcon,
 } from '@/components/Icons'
 import { logout, getUsername } from '@/lib/storage'
 
@@ -31,12 +34,15 @@ export const ADMIN_NAV: { group: string; links: { href: string; label: string; i
       { href: '/admin/games', label: 'Games', icon: GamesIcon },
       { href: '/admin/executors', label: 'Executors', icon: BoltIcon },
       { href: '/admin/loader', label: 'Loader', icon: TerminalIcon },
+      { href: '/admin/keys', label: 'Key Page', icon: KeyIcon },
     ],
   },
   {
     group: 'Manage',
     links: [
       { href: '/admin/discord', label: 'Discord Members', icon: DiscordIcon },
+      { href: '/admin/shop', label: 'Shop', icon: ShopIcon },
+      { href: '/admin/mcp', label: 'MCP Access', icon: ShieldIcon },
       { href: '/admin/email', label: 'Send Email', icon: MailIcon },
       { href: '/admin/settings', label: 'Settings', icon: SettingsIcon },
     ],

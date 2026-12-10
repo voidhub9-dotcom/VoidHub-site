@@ -22,7 +22,7 @@ export default function GamesPage() {
   const [category, setCategory] = useState('all')
   const [sort, setSort] = useState<Sort>('newest')
   const [open, setOpen] = useState<PublicGame | null>(null)
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
 
   useEffect(() => {
     fetch('/api/public/settings').then(r => r.json()).then(d => d.discord && setDiscordLink(d.discord)).catch(() => {})
@@ -89,7 +89,7 @@ export default function GamesPage() {
         <PageHeader
           eyebrow={loading ? 'loading library…' : `${counts.all} ${counts.all === 1 ? 'game' : 'games'} · ${counts.active} working`}
           title="Supported games"
-          subtitle="Tap any game for details. They all run off the same keyless loadstring."
+          subtitle="Tap any game for details. They all run off the same loadstring."
         >
           <div className="relative w-full max-w-md">
             <SearchIcon size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6b6b6b]" />

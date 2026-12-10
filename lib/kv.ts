@@ -22,10 +22,13 @@ export const KV_KEYS = {
   EXECUTORS: 'voidhub:executors',
   ANALYTICS: 'voidhub:analytics',
   SITE_LINKS: 'voidhub:site_links',
+  KEY_PAGE: 'voidhub:key_page',
   SHOP_PRODUCTS: 'voidhub:shop_products',
+  /** Random token written alongside the product blob — see `mutateProducts`. */
+  SHOP_PRODUCTS_REV: 'voidhub:shop_products_rev',
   SHOP_ORDERS: 'voidhub:shop_orders',
+  SHOP_ORDER_PREFIX: 'voidhub:shop_order:',
   SHOP_EMAIL_TEMPLATE: 'voidhub:shop_email_template',
-  MIGRATION: 'voidhub:migration_mode',
   SEEDED: 'voidhub:seeded',
   // Passkeys
   PASSKEY_CREDENTIAL: 'voidhub:passkey_credential',
@@ -35,6 +38,9 @@ export const KV_KEYS = {
   DISCORD_OAUTH_STATE: 'voidhub:discord_oauth_state',
   // Site-managed credentials (replaces env vars)
   CONFIG: 'voidhub:config',
+  // MCP server
+  MCP_CONFIG: 'voidhub:mcp_config',
+  MCP_STATE: 'voidhub:mcp_state',
 } as const
 
 export interface SiteConfig {
@@ -131,7 +137,7 @@ print("[VoidHub] Loader started for place " .. tostring(placeId))
 `
 
 const SEED_DEFAULTS: Record<string, string> = {
-  [KV_KEYS.DISCORD]: 'https://discord.gg/UrTqzfq9DF',
+  [KV_KEYS.DISCORD]: 'https://discord.gg/YcWcy6AgcN',
   [KV_KEYS.TAGLINE]: 'Free. Powerful. No Limits.',
   [KV_KEYS.MAINTENANCE]: 'false',
   [KV_KEYS.LOADER_SCRIPT]: DEFAULT_LOADER_SCRIPT,
@@ -183,9 +189,9 @@ export async function kvDel(key: string): Promise<boolean> {
 }
 
 /** Current Discord invite. */
-export const DISCORD_INVITE = 'https://discord.gg/UrTqzfq9DF'
+export const DISCORD_INVITE = 'https://discord.gg/YcWcy6AgcN'
 // Invites that were replaced; if one is still saved in R2, serve the new one instead.
-const RETIRED_INVITES = ['kPPsdZtndn']
+const RETIRED_INVITES = ['kPPsdZtndn', 'UrTqzfq9DF', 'Vcz9zHhTjp']
 
 /** The saved Discord link, falling back to (or upgrading to) DISCORD_INVITE. */
 export function discordLink(saved: string | null | undefined): string {

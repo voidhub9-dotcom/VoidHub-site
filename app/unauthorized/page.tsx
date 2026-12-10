@@ -76,7 +76,7 @@ export default function UnauthorizedPage() {
           <Link href="/" className="flex-1 btn-outline h-11 text-sm">
             ← Back to VoidHub
           </Link>
-          <a href="https://discord.gg/UrTqzfq9DF" target="_blank" rel="noopener noreferrer" className="flex-1 btn-white h-11 text-sm">
+          <a href="https://discord.gg/YcWcy6AgcN" target="_blank" rel="noopener noreferrer" className="flex-1 btn-white h-11 text-sm">
             <DiscordIcon size={16} />
             Discord
           </a>

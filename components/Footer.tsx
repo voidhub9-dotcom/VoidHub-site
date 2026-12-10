@@ -22,7 +22,7 @@ const DEFAULT_FOOTER_LINKS: FooterLinks = {
 }
 
 export default function Footer() {
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
   const [links, setLinks] = useState<FooterLinks>(DEFAULT_FOOTER_LINKS)
 
   useEffect(() => {
@@ -41,6 +41,7 @@ export default function Footer() {
       items: [
         { label: 'Home', href: '/' },
         { label: 'Games', href: '/games' },
+        { label: 'Shop', href: '/shop' },
         { label: 'Status', href: '/status' },
         { label: 'About', href: '/about' },
       ],
@@ -48,6 +49,7 @@ export default function Footer() {
     {
       title: 'Get started',
       items: [
+        { label: 'Get your key', href: '/getkey' },
         { label: 'Copy the script', href: '/#get' },
         { label: 'Supported games', href: '/games' },
         { label: 'FAQ', href: '/faq' },
@@ -82,7 +84,7 @@ export default function Footer() {
             </span>
           </Link>
           <p className="font-body text-sm text-silver-muted max-w-xs leading-relaxed">
-            Free, keyless, always-updated scripts for the Roblox games you actually play.
+            Always-updated scripts for the Roblox games you actually play.
           </p>
           <div className="flex items-center gap-2 flex-wrap">
             <a
@@ -135,7 +137,7 @@ export default function Footer() {
       <div className="border-t border-border-dim">
         <div className="max-w-7xl mx-auto px-4 pt-6 pb-24 md:py-6 flex flex-col md:flex-row justify-between items-center gap-2 text-center">
           <p className="font-body text-xs text-silver-muted">
-            &copy; {new Date().getFullYear()} {links.siteName}. Free forever, no keys.
+            &copy; {new Date().getFullYear()} {links.siteName}. Free scripts, no ads.
           </p>
           <p className="font-body text-xs text-silver-muted">
             Not affiliated with Roblox Corporation. Use scripts responsibly.

@@ -3,12 +3,14 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { HomeIcon, GamesIcon, AboutIcon, DiscordIcon, MenuIcon, XIcon, ActivityIcon, HelpIcon, ChevronRightIcon } from '@/components/Icons'
+import { HomeIcon, GamesIcon, AboutIcon, DiscordIcon, MenuIcon, XIcon, ActivityIcon, HelpIcon, ChevronRightIcon, ShopIcon, KeyIcon } from '@/components/Icons'
 import { getDiscordLink } from '@/lib/storage'
 
 const navLinks = [
   { href: '/', label: 'home' },
   { href: '/games', label: 'games' },
+  { href: '/shop', label: 'shop' },
+  { href: '/getkey', label: 'get key' },
   { href: '/status', label: 'status' },
   { href: '/faq', label: 'faq' },
   { href: '/about', label: 'about' },
@@ -18,17 +20,19 @@ const navLinks = [
 const tabBarLinks = [
   { href: '/', label: 'Home', icon: HomeIcon },
   { href: '/games', label: 'Games', icon: GamesIcon },
+  { href: '/shop', label: 'Shop', icon: ShopIcon },
   { href: '/status', label: 'Status', icon: ActivityIcon },
-  { href: '/faq', label: 'FAQ', icon: HelpIcon },
 ]
 const moreSheetLinks = [
+  { href: '/getkey', label: 'Get Key', icon: KeyIcon },
+  { href: '/faq', label: 'FAQ', icon: HelpIcon },
   { href: '/about', label: 'About', icon: AboutIcon },
 ]
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
   const [siteName, setSiteName] = useState('VoidHub')
   const [logoUrl, setLogoUrl] = useState('')
   const pathname = usePathname()

@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -7,9 +8,7 @@ export const dynamic = 'force-dynamic'
 export async function POST(request: NextRequest) {
   try {
     const { password } = await request.json()
-    const valid = process.env.ADMIN_PASSWORD || 'voidhub123'
-
-    if (typeof password === 'string' && password.length > 0 && password === valid) {
+    if (typeof password === 'string' && password.length > 0 && isAdminKey(password) && !password.startsWith('vh1.')) {
       return NextResponse.json({ ok: true })
     }
     return NextResponse.json({ ok: false, error: 'Invalid password' }, { status: 401 })

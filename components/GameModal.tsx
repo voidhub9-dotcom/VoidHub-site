@@ -31,8 +31,6 @@ export interface GameFormData {
   robloxUrl: string
   placeId?: string
   // Kept for older saved games / API consumers; the UI no longer edits these.
-  features: string[]
-  featured: boolean
   notes: string
   tags?: string[]
 }
@@ -42,7 +40,7 @@ const CATS = ['Roblox', 'FPS', 'RPG', 'Simulator', 'Horror', 'Fighting', 'Strate
 const empty: GameFormData = {
   name: '', description: '', category: 'Roblox', status: 'active',
   thumbnail: '', scriptLink: '', robloxUrl: '', placeId: '',
-  features: [], featured: false, notes: '', tags: [],
+  notes: '', tags: [],
 }
 
 const STEPS = ['Import', 'Details', 'Publish'] as const
@@ -79,8 +77,6 @@ export default function GameModal({ game, onSave, onCancel }: GameModalProps) {
         scriptLink: game.scriptLink ?? '',
         robloxUrl: game.robloxUrl ?? '',
         placeId: game.placeId ?? '',
-        features: Array.isArray(game.features) ? game.features : [],
-        featured: !!game.featured,
         notes: game.notes ?? '',
         tags: Array.isArray(game.tags) ? game.tags : [],
       })
@@ -154,7 +150,7 @@ export default function GameModal({ game, onSave, onCancel }: GameModalProps) {
   const save = () => {
     if (!form.name.trim()) { setStep(1); setStepErr('Give the game a name.'); return }
     const placeId = form.placeId || placeFrom(form.robloxUrl)
-    onSave({ ...form, placeId, featured: false })
+    onSave({ ...form, placeId })
   }
 
   const now = new Date().toISOString()

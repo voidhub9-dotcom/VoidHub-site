@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { TagIcon, ClockIcon, CartIcon, ImageIcon } from '@/components/Icons'
+import { ClockIcon, CartIcon, ImageIcon, ChevronRightIcon } from '@/components/Icons'
 
 export interface PublicShopProduct {
   id: string
@@ -39,64 +39,63 @@ export default function ShopProductCard({ product, onBuy, buying }: ShopProductC
   const [imageError, setImageError] = useState(false)
 
   return (
-    <div className="price-card flex flex-col">
-      <div className="relative aspect-video w-full bg-black-surface overflow-hidden">
+    <div className="mono-card group relative flex flex-col overflow-hidden">
+      <div className="relative aspect-[16/10] w-full bg-[#0b0b0b] overflow-hidden">
         {product.imageUrl && !imageError ? (
           <img
             src={product.imageUrl}
             alt={product.name}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover opacity-90 grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-[1.03]"
             onError={() => setImageError(true)}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ImageIcon size={28} className="text-silver-faint" />
+            <ImageIcon size={26} className="text-[#3a3a3a]" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black-card via-transparent to-transparent opacity-70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent" />
+
         {product.category && (
-          <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[0.65rem] font-heading tracking-wider bg-black/60 text-silver-light border border-white/10 backdrop-blur-sm">
-            <TagIcon size={10} />
-            {product.category.toUpperCase()}
+          <span className="absolute top-3 left-3 inline-flex items-center h-6 px-2.5 rounded-full border border-white/15 bg-black/60 backdrop-blur-sm font-gmono text-[0.6rem] uppercase tracking-[0.12em] text-[#c9c9c9]">
+            {product.category}
           </span>
         )}
         <span
-          className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[0.65rem] font-heading tracking-wider backdrop-blur-sm ${
+          className={`absolute top-3 right-3 inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full border backdrop-blur-sm font-gmono text-[0.6rem] uppercase tracking-[0.12em] ${
             soldOut
-              ? 'bg-danger/20 text-danger border border-danger/30'
-              : lowStock
-                ? 'bg-warning/20 text-warning border border-warning/30'
-                : 'bg-success/20 text-success border border-success/30'
+              ? 'border-[#3a3a3a] bg-black/60 text-[#7a7a7a]'
+              : 'border-white/20 bg-black/60 text-white'
           }`}
         >
-          {soldOut ? 'SOLD OUT' : `${product.stock} IN STOCK`}
+          <span className={`w-1.5 h-1.5 rounded-full ${soldOut ? 'bg-[#5a5a5a]' : lowStock ? 'bg-[#d9d9d9]' : 'bg-white'}`} />
+          {soldOut ? 'sold out' : `${product.stock} in stock`}
         </span>
       </div>
 
-      <div className="flex flex-col flex-1 p-5 gap-3">
-        <h3 className="font-heading text-[1rem] text-white leading-tight">{product.name}</h3>
-        <p className="font-body text-silver-mid text-[0.8rem] leading-relaxed line-clamp-2 flex-1">
+      <div className="flex flex-col flex-1 p-5 md:p-6 gap-3">
+        <h3 className="text-[1.05rem] font-medium tracking-tight text-white leading-tight">{product.name}</h3>
+        <p className="text-[0.82rem] text-[#8a8a8a] leading-relaxed line-clamp-2 flex-1">
           {product.description}
         </p>
 
         {product.durationLabel && (
-          <div className="flex items-center gap-1.5 text-silver-muted text-xs font-body">
-            <ClockIcon size={13} />
+          <div className="flex items-center gap-1.5 text-[#6b6b6b] font-gmono text-[0.68rem] uppercase tracking-[0.12em]">
+            <ClockIcon size={12} />
             <span>{product.durationLabel}</span>
           </div>
         )}
 
-        <div className="flex items-center justify-between pt-2 mt-auto">
-          <span className="font-heading text-xl text-white">
+        <div className="flex items-center justify-between gap-3 pt-4 mt-auto border-t border-[#1a1a1a]">
+          <span className="font-gmono text-[1.35rem] text-white tabular-nums tracking-tight">
             {formatPrice(product.priceCents, product.currency)}
           </span>
           <button
             onClick={() => onBuy(product)}
             disabled={soldOut || buying}
-            className="btn-buy !py-2 !px-4 text-xs"
+            className="btn-white h-10 px-4 text-sm disabled:opacity-40 disabled:pointer-events-none"
           >
-            <CartIcon size={14} />
-            <span>{soldOut ? 'SOLD OUT' : buying ? 'STARTING...' : 'BUY NOW'}</span>
+            <span>{soldOut ? 'Sold out' : buying ? 'Starting…' : 'Buy'}</span>
+            {!soldOut && !buying && <ChevronRightIcon size={14} />}
           </button>
         </div>
       </div>

@@ -23,12 +23,12 @@ const faqs: Faq[] = [
   },
   {
     q: 'Do I need a key to use VoidHub?',
-    a: 'No. VoidHub is fully keyless. Copy the loadstring, execute it, and you are in.',
+    a: 'Yes. VoidHub uses a key system. Run the loadstring, enter your key when the window asks, and you are in. Ask in the Discord if you need help getting one.',
     category: 'getting-started',
   },
   {
     q: 'Is VoidHub free?',
-    a: 'Yes, 100% free forever. No subscription, no premium tier, no key system.',
+    a: 'Yes. The scripts are free, with no subscription and no premium tier.',
     category: 'getting-started',
   },
   {
@@ -104,7 +104,7 @@ function Row({ faq, open, onToggle }: { faq: Faq; open: boolean; onToggle: () =>
 }
 
 export default function FaqPage() {
-  const [discordLink, setDiscordLink] = useState('https://discord.gg/UrTqzfq9DF')
+  const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
   const [query, setQuery] = useState('')
   const [topic, setTopic] = useState<Category | 'all'>('all')
   const [open, setOpen] = useState<string | null>(faqs[0]?.q ?? null)

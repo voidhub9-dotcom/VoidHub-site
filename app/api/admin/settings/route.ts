@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { kvGet, kvSet, KV_KEYS, discordLink, type SiteConfig } from '@/lib/kv'
 import { loadLinks, DEFAULT_LINKS, type SiteLinks } from '@/lib/site-links'
 import { getConfig, setConfig } from '@/lib/config'
@@ -12,7 +13,7 @@ const CONFIG_FIELDS: (keyof SiteConfig)[] = [
 
 function authorized(req: Request) {
   const key = req.headers.get('x-admin-key')
-  return key === (process.env.ADMIN_PASSWORD || 'voidhub123')
+  return isAdminKey(key)
 }
 
 export async function GET(req: Request) {
@@ -26,11 +27,13 @@ export async function GET(req: Request) {
     getConfig(),
   ])
 
-  // Mask secrets in the response — send a placeholder so the UI shows "saved"
-  // without leaking the actual token to the browser.
+  // Only mask actual secrets — client ID, guild ID, and role ID are non-sensitive
+  // and must be returned as plaintext so the UI can generate OAuth URLs.
+  const SECRET_FIELDS = new Set<keyof SiteConfig>(['discordClientSecret', 'discordBotToken'])
   const safeConfig: Record<string, string> = {}
   for (const f of CONFIG_FIELDS) {
-    safeConfig[f] = (config as Record<string, string | undefined>)[f] ? '••••••••' : ''
+    const val = (config as Record<string, string | undefined>)[f]
+    safeConfig[f] = SECRET_FIELDS.has(f) ? (val ? '••••••••' : '') : (val || '')
   }
 
   return Response.json({

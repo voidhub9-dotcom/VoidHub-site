@@ -1,4 +1,4 @@
-import { kvGet, kvSet, KV_KEYS } from './kv'
+import { kvGet, kvSet, kvDel, KV_KEYS } from './kv'
 import type { ShopEmailTemplate } from './shop-email-render'
 
 export type { ShopEmailTemplate }
@@ -10,13 +10,12 @@ export type { ShopEmailTemplate }
  */
 
 /**
- * The site went keyless, so the shop is switched off: /shop and /admin/shop
- * redirect away (next.config.mjs), the public product list is empty and
- * checkout refuses new orders. The Stripe webhook keeps working so any
- * payment already in flight still gets fulfilled. Flip to true (and remove
- * the redirects) to bring it back.
+ * The paid key shop is live: /shop lists products and Stripe Checkout is
+ * enabled. Flip to false to switch the shop off (the public product list
+ * goes empty and checkout refuses new orders; the Stripe webhook keeps
+ * working so in-flight payments still get fulfilled).
  */
-export const SHOP_ENABLED = false
+export const SHOP_ENABLED = true
 
 export interface ShopProduct {
   id: string
@@ -78,7 +77,7 @@ export interface ShopOrder {
   fulfilledAt: string | null
 }
 
-const MAX_ORDERS = 500
+const MAX_ORDERS = 1000
 
 /**
  * Normalizes a raw stored order into the current shape — backfills
@@ -109,21 +108,104 @@ function normalizeOrder(raw: any): ShopOrder {
   }
 }
 
-export async function loadShopProducts(): Promise<ShopProduct[]> {
+interface ProductsBlob {
+  /** Random token identifying the last writer — see `mutateProducts`. */
+  rev: string
+  products: ShopProduct[]
+}
+
+/**
+ * Reads the product blob. Stored as `{ rev, products }` so concurrent writers
+ * can detect that they clobbered each other; older data was a bare array and
+ * is still accepted.
+ */
+async function readProductsBlob(): Promise<ProductsBlob> {
   try {
     const raw = await kvGet(KV_KEYS.SHOP_PRODUCTS)
-    if (!raw) return []
+    if (!raw) return { rev: '', products: [] }
     const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
+    if (Array.isArray(parsed)) return { rev: '', products: parsed }
+    if (Array.isArray(parsed?.products)) {
+      return { rev: typeof parsed.rev === 'string' ? parsed.rev : '', products: parsed.products }
+    }
+    return { rev: '', products: [] }
   } catch {
-    return []
+    return { rev: '', products: [] }
   }
 }
 
-export async function saveShopProducts(products: ShopProduct[]): Promise<void> {
-  await kvSet(KV_KEYS.SHOP_PRODUCTS, JSON.stringify(products))
+async function writeProductsBlob(products: ShopProduct[], rev: string): Promise<void> {
+  await kvSet(KV_KEYS.SHOP_PRODUCTS, JSON.stringify({ rev, products }))
 }
 
+export async function loadShopProducts(): Promise<ShopProduct[]> {
+  return (await readProductsBlob()).products
+}
+
+export async function saveShopProducts(products: ShopProduct[]): Promise<void> {
+  await writeProductsBlob(products, crypto.randomUUID())
+}
+
+/**
+ * Applies a change to the product list with optimistic concurrency control.
+ *
+ * R2 has no atomic increment or compare-and-swap across two keys, so the
+ * whole list is written in one put together with a random revision token,
+ * then read back. If the revision that comes back isn't ours, another
+ * checkout landed in between and our change was applied to stale data, so we
+ * re-read the fresh list and reapply. The last writer always wins the token,
+ * which is what makes two simultaneous buys of the last key safe: the loser
+ * re-reads, sees no stock left, and fails honestly instead of both buyers
+ * being handed the same key.
+ *
+ * `mutator` must set `changed: false` when it made no edit, so read-only
+ * callers never trigger a write. It is called again on every retry, so it
+ * must be a pure function of the array it's given.
+ */
+async function mutateProducts<T>(
+  mutator: (products: ShopProduct[]) => { changed: boolean; value: T },
+): Promise<T> {
+  let last: T | undefined
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const blob = await readProductsBlob()
+    const token = crypto.randomUUID()
+    const { changed, value } = mutator(blob.products)
+    last = value
+    if (!changed) return value
+
+    await writeProductsBlob(blob.products, token)
+    const confirmed = await readProductsBlob()
+    if (confirmed.rev === token) return value
+
+    // Lost the race — back off a little so retries don't collide again.
+    await new Promise(resolve => setTimeout(resolve, 20 + Math.random() * 60))
+  }
+  return last as T
+}
+
+/**
+ * Public wrapper around the optimistic product mutation used by the admin
+ * API, so an admin edit can't clobber a key a checkout just reserved (or be
+ * clobbered by one).
+ */
+export async function updateShopProducts<T>(
+  mutator: (products: ShopProduct[]) => { changed: boolean; value: T },
+): Promise<T> {
+  return mutateProducts(mutator)
+}
+
+function orderKvKey(id: string): string {
+  return `${KV_KEYS.SHOP_ORDER_PREFIX}${id}`
+}
+
+/**
+ * The order index — a single JSON array of orders, newest first. Kept for the
+ * admin list and the dashboard. Writes to it are read-modify-write, so two
+ * simultaneous checkouts can lose an entry; that is why every order is ALSO
+ * stored on its own key (see `saveShopOrder`) and delivery reads the single
+ * order first. A lost index entry then only hides the order from the admin
+ * list, it never stops a paid order being fulfilled.
+ */
 export async function loadShopOrders(): Promise<ShopOrder[]> {
   try {
     const raw = await kvGet(KV_KEYS.SHOP_ORDERS)
@@ -139,22 +221,80 @@ export async function saveShopOrders(orders: ShopOrder[]): Promise<void> {
   await kvSet(KV_KEYS.SHOP_ORDERS, JSON.stringify(orders.slice(0, MAX_ORDERS)))
 }
 
-export async function appendShopOrder(order: ShopOrder): Promise<void> {
+/** Read one order by Stripe Checkout Session id — per-order key first, index as fallback for legacy orders. */
+export async function loadShopOrder(id: string): Promise<ShopOrder | null> {
+  try {
+    const raw = await kvGet(orderKvKey(id))
+    if (raw) return normalizeOrder(JSON.parse(raw))
+  } catch {
+    /* fall through to the index */
+  }
   const orders = await loadShopOrders()
-  orders.unshift(order)
+  return orders.find(o => o.id === id) ?? null
+}
+
+/** Write one order to its own key and upsert it into the index. */
+export async function saveShopOrder(order: ShopOrder): Promise<void> {
+  try {
+    await kvSet(orderKvKey(order.id), JSON.stringify(order))
+  } catch {
+    /* the index write below is the fallback */
+  }
+  const orders = await loadShopOrders()
+  const index = orders.findIndex(o => o.id === order.id)
+  if (index === -1) orders.unshift(order)
+  else orders[index] = order
   await saveShopOrders(orders)
+}
+
+export async function appendShopOrder(order: ShopOrder): Promise<void> {
+  await saveShopOrder(order)
+}
+
+/**
+ * Moves an order from a temporary reservation id to its final Stripe Session
+ * id. Used because the order (and therefore the reserved keys) has to be
+ * persisted BEFORE the Checkout Session exists — otherwise a fast webhook can
+ * arrive while the keys are only in memory, and fulfilment would have to
+ * guess and pop a second set out of stock.
+ */
+export async function renameShopOrder(fromId: string, order: ShopOrder): Promise<void> {
+  try {
+    await kvDel(orderKvKey(fromId))
+  } catch {
+    /* leaving the stale reservation behind is harmless */
+  }
+  const orders = (await loadShopOrders()).filter(o => o.id !== fromId)
+  const index = orders.findIndex(o => o.id === order.id)
+  if (index === -1) orders.unshift(order)
+  else orders[index] = order
+  await saveShopOrders(orders)
+  try {
+    await kvSet(orderKvKey(order.id), JSON.stringify(order))
+  } catch {
+    /* index copy above still serves the order */
+  }
+}
+
+export async function deleteShopOrder(id: string): Promise<void> {
+  try {
+    await kvDel(orderKvKey(id))
+  } catch {
+    /* index removal below still hides it */
+  }
+  const orders = await loadShopOrders()
+  await saveShopOrders(orders.filter(o => o.id !== id))
 }
 
 export async function updateShopOrder(
   id: string,
   updates: Partial<ShopOrder>,
 ): Promise<ShopOrder | null> {
-  const orders = await loadShopOrders()
-  const index = orders.findIndex(o => o.id === id)
-  if (index === -1) return null
-  orders[index] = { ...orders[index], ...updates }
-  await saveShopOrders(orders)
-  return orders[index]
+  const order = await loadShopOrder(id)
+  if (!order) return null
+  const next = { ...order, ...updates }
+  await saveShopOrder(next)
+  return next
 }
 
 /**
@@ -171,21 +311,21 @@ export async function updateShopOrder(
  * should refuse to create the checkout session/invoice in that case.
  */
 export async function reserveKeysForOrder(productId: string, quantity: number): Promise<string[] | null> {
-  const products = await loadShopProducts()
-  const productIndex = products.findIndex(p => p.id === productId)
-  if (productIndex === -1) return null
+  return mutateProducts(products => {
+    const productIndex = products.findIndex(p => p.id === productId)
+    if (productIndex === -1) return { changed: false, value: null }
 
-  const product = products[productIndex]
-  if (!product.active || product.keys.length < quantity) return null
+    const product = products[productIndex]
+    if (!product.active || product.keys.length < quantity) return { changed: false, value: null }
 
-  const reserved = product.keys.slice(0, quantity)
-  products[productIndex] = {
-    ...product,
-    keys: product.keys.slice(quantity),
-    updatedAt: new Date().toISOString(),
-  }
-  await saveShopProducts(products)
-  return reserved
+    const reserved = product.keys.slice(0, quantity)
+    products[productIndex] = {
+      ...product,
+      keys: product.keys.slice(quantity),
+      updatedAt: new Date().toISOString(),
+    }
+    return { changed: true, value: reserved }
+  })
 }
 
 /**
@@ -196,17 +336,25 @@ export async function reserveKeysForOrder(productId: string, quantity: number): 
  */
 export async function releaseReservedKeys(productId: string, keys: string[]): Promise<void> {
   if (keys.length === 0) return
-  const products = await loadShopProducts()
-  const productIndex = products.findIndex(p => p.id === productId)
-  if (productIndex === -1) return
+  await mutateProducts(products => {
+    const productIndex = products.findIndex(p => p.id === productId)
+    if (productIndex === -1) return { changed: false, value: undefined }
 
-  const product = products[productIndex]
-  products[productIndex] = {
-    ...product,
-    keys: [...keys, ...product.keys],
-    updatedAt: new Date().toISOString(),
-  }
-  await saveShopProducts(products)
+    const product = products[productIndex]
+    // Never re-add a key that's already back in stock — release can be
+    // retried after a partial failure, and duplicates would let the same key
+    // be sold twice.
+    const existing = new Set(product.keys)
+    const returning = keys.filter(k => !existing.has(k))
+    if (returning.length === 0) return { changed: false, value: undefined }
+
+    products[productIndex] = {
+      ...product,
+      keys: [...returning, ...product.keys],
+      updatedAt: new Date().toISOString(),
+    }
+    return { changed: true, value: undefined }
+  })
 }
 
 /**

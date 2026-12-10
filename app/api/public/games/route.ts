@@ -34,8 +34,6 @@ interface PublicGame {
   scriptLink: string
   robloxUrl?: string
   placeId?: string
-  features: string[]
-  featured: boolean
   createdAt: string
   updatedAt: string
 }
@@ -53,8 +51,6 @@ function sanitize(raw: any): PublicGame {
     scriptLink: raw.scriptLink,
     robloxUrl: raw.robloxUrl,
     placeId: raw.placeId,
-    features: Array.isArray(raw.features) ? raw.features : [],
-    featured: !!raw.featured,
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
   }
@@ -86,7 +82,6 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const status = searchParams.get('status')
   const category = searchParams.get('category')
-  const featured = searchParams.get('featured')
 
   let games = (await getGames()).map(sanitize)
 
@@ -95,9 +90,6 @@ export async function GET(req: Request) {
   }
   if (category) {
     games = games.filter(g => g.category.toLowerCase() === category.toLowerCase())
-  }
-  if (featured === 'true' || featured === '1') {
-    games = games.filter(g => g.featured)
   }
 
   return Response.json(games, { headers: { ...CORS_HEADERS, ...NO_CACHE_HEADERS } })

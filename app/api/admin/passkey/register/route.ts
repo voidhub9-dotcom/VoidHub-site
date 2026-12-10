@@ -1,3 +1,4 @@
+import { isAdminKey } from '@/lib/admin-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { kvGet, kvSet, KV_KEYS, type PasskeyCredential } from '@/lib/kv'
 import { createVerify, createPublicKey } from 'crypto'
@@ -5,8 +6,7 @@ import { createVerify, createPublicKey } from 'crypto'
 export const dynamic = 'force-dynamic'
 
 function validAdmin(key: string) {
-  const valid = process.env.ADMIN_PASSWORD || 'voidhub123'
-  return typeof key === 'string' && key.length > 0 && key === valid
+  return isAdminKey(key)
 }
 
 function b64url(buf: Buffer | Uint8Array): string {
@@ -55,6 +55,16 @@ export async function POST(request: NextRequest) {
   if (clientData.type !== 'webauthn.create') return NextResponse.json({ error: 'Wrong type' }, { status: 400 })
   if (clientData.challenge !== storedChallenge) return NextResponse.json({ error: 'Challenge mismatch' }, { status: 400 })
 
+  // Verify the credential was created for this site
+  const rpId = process.env.PASSKEY_RP_ID || (() => {
+    const h = (request.headers.get('host') || new URL(request.url).hostname).split(':')[0]
+    return h.startsWith('www.') ? h.slice(4) : h
+  })()
+  const expectedOrigin = new URL(clientData.origin || 'http://invalid')
+  if (expectedOrigin.hostname !== rpId && !expectedOrigin.hostname.endsWith('.' + rpId)) {
+    return NextResponse.json({ error: 'Origin does not match the passkey domain' }, { status: 400 })
+  }
+
   // Parse attestationObject to get authData
   const attestationObj = decodeCBOR(fromb64url(credResponse.attestationObject))
   const authData: Buffer = Buffer.from(attestationObj.authData)
@@ -77,6 +87,7 @@ export async function POST(request: NextRequest) {
   // COSE public key
   const coseKey = decodeCBOR(authData.slice(cursor))
   // kty=2 (EC2), alg=-7 (ES256), crv=1 (P-256), x, y
+  if (coseKey[3] !== -7 || coseKey[1] !== 2) return NextResponse.json({ error: 'Unsupported passkey type — use a device that supports ES256' }, { status: 400 })
   const x: Buffer = Buffer.from(coseKey[-2])
   const y: Buffer = Buffer.from(coseKey[-3])
 

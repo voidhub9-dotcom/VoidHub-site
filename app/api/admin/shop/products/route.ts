@@ -1,10 +1,11 @@
-import { loadShopProducts, saveShopProducts, type ShopProduct } from '@/lib/shop'
+import { isAdminKey } from '@/lib/admin-auth'
+import { loadShopProducts, updateShopProducts, type ShopProduct } from '@/lib/shop'
 
 export const dynamic = 'force-dynamic'
 
 function authorized(req: Request) {
   const key = req.headers.get('x-admin-key')
-  return key === (process.env.ADMIN_PASSWORD || 'voidhub123')
+  return isAdminKey(key)
 }
 
 export async function GET(req: Request) {
@@ -35,7 +36,6 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json()
-    const products = await loadShopProducts()
 
     const keysToAdd: string[] = Array.isArray(body.keysToAdd)
       ? body.keysToAdd.map((k: unknown) => String(k).trim()).filter(Boolean)
@@ -57,8 +57,10 @@ export async function POST(req: Request) {
       updatedAt: new Date().toISOString(),
     }
 
-    products.unshift(newProduct)
-    await saveShopProducts(products)
+    await updateShopProducts(products => {
+      products.unshift(newProduct)
+      return { changed: true, value: undefined }
+    })
 
     return Response.json(newProduct)
   } catch (error: any) {
@@ -81,12 +83,6 @@ export async function PUT(req: Request) {
       return Response.json({ error: 'Product ID required' }, { status: 400 })
     }
 
-    const products = await loadShopProducts()
-    const index = products.findIndex(p => p.id === body.id)
-    if (index === -1) {
-      return Response.json({ error: 'Product not found' }, { status: 404 })
-    }
-
     const keysToAdd: string[] = Array.isArray(body.keysToAdd)
       ? body.keysToAdd.map((k: unknown) => String(k).trim()).filter(Boolean)
       : []
@@ -96,23 +92,36 @@ export async function PUT(req: Request) {
 
     const { keysToAdd: _omit, removeKeys: _omit2, id: _id, ...updates } = body
 
-    let keys = products[index].keys
-    if (keysToRemove.length) {
-      const removeSet = new Set(keysToRemove)
-      keys = keys.filter(k => !removeSet.has(k))
+    const updated = await updateShopProducts(products => {
+      const index = products.findIndex(p => p.id === body.id)
+      if (index === -1) return { changed: false, value: null }
+
+      let keys = products[index].keys
+      if (keysToRemove.length) {
+        const removeSet = new Set(keysToRemove)
+        keys = keys.filter(k => !removeSet.has(k))
+      }
+      if (keysToAdd.length) {
+        // Don't accept a key that's already in stock — a duplicate would let
+        // the same key be sold twice.
+        const existing = new Set(keys)
+        keys = [...keys, ...keysToAdd.filter(k => !existing.has(k))]
+      }
+
+      products[index] = {
+        ...products[index],
+        ...updates,
+        keys,
+        updatedAt: new Date().toISOString(),
+      }
+      return { changed: true, value: products[index] }
+    })
+
+    if (!updated) {
+      return Response.json({ error: 'Product not found' }, { status: 404 })
     }
-    if (keysToAdd.length) keys = [...keys, ...keysToAdd]
 
-    products[index] = {
-      ...products[index],
-      ...updates,
-      keys,
-      updatedAt: new Date().toISOString(),
-    }
-
-    await saveShopProducts(products)
-
-    return Response.json(products[index])
+    return Response.json(updated)
   } catch (error: any) {
     console.error(error)
     return Response.json(
@@ -133,11 +142,14 @@ export async function DELETE(req: Request) {
       return Response.json({ error: 'Product ID required' }, { status: 400 })
     }
 
-    const products = await loadShopProducts()
-    const filtered = products.filter(p => p.id !== body.id)
-    await saveShopProducts(filtered)
+    const removed = await updateShopProducts(products => {
+      const index = products.findIndex(p => p.id === body.id)
+      if (index === -1) return { changed: false, value: false }
+      products.splice(index, 1)
+      return { changed: true, value: true }
+    })
 
-    return Response.json({ success: true, deletedId: body.id })
+    return Response.json({ success: true, deletedId: body.id, existed: removed })
   } catch (error: any) {
     console.error(error)
     return Response.json(
