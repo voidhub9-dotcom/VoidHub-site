@@ -62,6 +62,7 @@ export default function Navbar() {
 
   return (
     <>
+      <div className="fixed top-0 left-0 right-0 h-24 z-40 pointer-events-none bg-gradient-to-b from-black via-black/85 to-transparent" />
       <nav className="fixed top-0 left-0 right-0 z-50 px-3 md:px-4 pt-3">
         <div
           className={`
@@ -118,6 +119,7 @@ export default function Navbar() {
 
       {/* Mobile bottom tab bar */}
       <div
+        id="mobile-tabbar"
         className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-black-deep/95 backdrop-blur-xl border-t border-border-dim"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >

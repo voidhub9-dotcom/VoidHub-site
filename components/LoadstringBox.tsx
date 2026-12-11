@@ -12,7 +12,7 @@ function Highlighted({ code }: { code: string }) {
     <>
       {parts.map((part, i) =>
         part.startsWith('"') ? (
-          <span key={i} className="text-[#8f8f8f]">{part}</span>
+          <span key={i} className="text-[#8f8f8f]">{part.replace(/([\/.])/g, '$1\u200B')}</span>
         ) : (
           <span key={i}>
             {part.split(/(loadstring|game)/g).map((w, j) =>
@@ -64,7 +64,7 @@ export default function LoadstringBox() {
         <span className="font-gmono text-[0.65rem] text-[#6b6b6b]">loader.lua</span>
       </div>
       <div className="flex items-center gap-2 sm:gap-3 pl-4 pr-2 py-2.5">
-        <code className="min-w-0 flex-1 font-gmono text-[0.7rem] sm:text-[0.78rem] md:text-[0.8rem] break-all leading-relaxed select-text">
+        <code className="min-w-0 flex-1 font-gmono text-[0.7rem] sm:text-[0.78rem] md:text-[0.8rem] break-words leading-relaxed select-text">
           <Highlighted code={loadstring} /><span className="caret text-white">▍</span>
         </code>
         <button

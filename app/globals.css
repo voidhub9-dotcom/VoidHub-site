@@ -27,26 +27,47 @@
 
     /* VoidHub Design System */
     --black-void: #000000;
+    --black-void-rgb: 0 0 0;
     --black-deep: #050505;
+    --black-deep-rgb: 5 5 5;
     --black-surface: #0a0a0a;
+    --black-surface-rgb: 10 10 10;
     --black-card: #0e0e0e;
+    --black-card-rgb: 14 14 14;
     --black-elevated: #141414;
+    --black-elevated-rgb: 20 20 20;
     --black-hover: #1a1a1a;
+    --black-hover-rgb: 26 26 26;
     --border-dim: #1c1c1c;
+    --border-dim-rgb: 28 28 28;
     --border-mid: #282828;
+    --border-mid-rgb: 40 40 40;
     --border-bright: #3a3a3a;
+    --border-bright-rgb: 58 58 58;
     --silver-faint: #404040;
+    --silver-faint-rgb: 64 64 64;
     --silver-muted: #737373;
+    --silver-muted-rgb: 115 115 115;
     --silver-mid: #a3a3a3;
+    --silver-mid-rgb: 163 163 163;
     --silver-base: #c4c4c4;
+    --silver-base-rgb: 196 196 196;
     --silver-light: #dcdcdc;
+    --silver-light-rgb: 220 220 220;
     --silver-bright: #f0f0f0;
+    --silver-bright-rgb: 240 240 240;
     --success: #4ade80;
+    --success-rgb: 74 222 128;
     --danger: #f87171;
+    --danger-rgb: 248 113 113;
     --warning: #fbbf24;
+    --warning-rgb: 251 191 36;
     --info: #d4d4d4;
+    --info-rgb: 212 212 212;
     --accent-cyber: #8a8a8a;
+    --accent-cyber-rgb: 138 138 138;
     --accent-violet: #ffffff;
+    --accent-violet-rgb: 255 255 255;
   }
 
   * {
@@ -825,4 +846,11 @@
 .toast-card:hover .toast-timer { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .toast-in, .toast-out { animation: none; }
+}
+
+/* Mobile bottom tab bar clearance so page content isn't hidden behind it */
+@media (max-width: 767px) {
+  body:has(#mobile-tabbar) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
 }
