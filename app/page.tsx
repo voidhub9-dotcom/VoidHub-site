@@ -5,7 +5,6 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import LoadstringBox from '@/components/LoadstringBox'
-import ScriptPreview from '@/components/ScriptPreview'
 import GamesMarquee, { type MarqueeGame } from '@/components/GamesMarquee'
 import { ToastProvider } from '@/components/Toast'
 import {
@@ -129,11 +128,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div {...reveal(520)}>
-            <div className="relative max-w-5xl mx-auto mt-16 md:mt-20">
-              <ScriptPreview />
-            </div>
-          </div>
         </section>
 
         <GamesMarquee games={games} loading={gamesLoading} discordLink={discordLink} />

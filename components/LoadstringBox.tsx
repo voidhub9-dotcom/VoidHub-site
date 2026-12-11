@@ -63,17 +63,17 @@ export default function LoadstringBox() {
         </span>
         <span className="font-gmono text-[0.65rem] text-[#6b6b6b]">loader.lua</span>
       </div>
-      <div className="flex items-center gap-3 pl-4 pr-2.5 py-2.5">
-        <code className="min-w-0 flex-1 font-gmono text-[0.74rem] md:text-[0.8rem] break-all leading-relaxed select-text">
+      <div className="flex items-center gap-2 sm:gap-3 pl-4 pr-2 py-2.5">
+        <code className="min-w-0 flex-1 font-gmono text-[0.7rem] sm:text-[0.78rem] md:text-[0.8rem] break-all leading-relaxed select-text">
           <Highlighted code={loadstring} /><span className="caret text-white">▍</span>
         </code>
         <button
           onClick={handleCopy}
-          className={`shrink-0 h-9 px-4 text-[0.8rem] ${copied ? 'btn-outline' : 'btn-white'}`}
+          className={`shrink-0 h-9 px-3 sm:px-4 text-[0.8rem] ${copied ? 'btn-outline' : 'btn-white'}`}
           aria-label="Copy loadstring"
         >
           {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
-          <span>{copied ? 'Copied' : 'Copy'}</span>
+          <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
     </div>

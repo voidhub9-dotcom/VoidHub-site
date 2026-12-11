@@ -88,7 +88,7 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={`
-                    relative px-4 py-2 text-sm font-body lowercase transition-colors duration-200
+                    relative px-2 lg:px-4 py-2 text-sm font-body lowercase whitespace-nowrap transition-colors duration-200
                     ${isActive ? 'text-white' : 'text-silver-mid hover:text-white'}
                   `}
                 >
@@ -103,13 +103,13 @@ export default function Navbar() {
               href={discordLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 text-sm font-body lowercase text-silver-mid hover:text-white transition-colors"
+              className="px-2 lg:px-4 py-2 text-sm font-body lowercase whitespace-nowrap text-silver-mid hover:text-white transition-colors"
             >
               discord
             </a>
           </div>
 
-          <Link href="/#get" className="btn-white h-9 md:h-10 px-4 md:px-5 text-sm lowercase">
+          <Link href="/#get" className="btn-white h-9 md:h-10 px-4 md:px-5 text-sm lowercase whitespace-nowrap shrink-0">
             <span>get script</span>
             <ChevronRightIcon size={15} />
           </Link>
