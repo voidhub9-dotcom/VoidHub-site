@@ -41,6 +41,8 @@ export const KV_KEYS = {
   // MCP server
   MCP_CONFIG: 'voidhub:mcp_config',
   MCP_STATE: 'voidhub:mcp_state',
+  // FlowAuth integration
+  FLOWAUTH: 'voidhub:flowauth',
 } as const
 
 export interface SiteConfig {

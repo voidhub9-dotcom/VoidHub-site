@@ -42,6 +42,7 @@ export const ADMIN_NAV: { group: string; links: { href: string; label: string; i
     links: [
       { href: '/admin/discord', label: 'Discord Members', icon: DiscordIcon },
       { href: '/admin/shop', label: 'Shop', icon: ShopIcon },
+      { href: '/admin/flowauth', label: 'FlowAuth', icon: ShieldIcon },
       { href: '/admin/mcp', label: 'MCP Access', icon: ShieldIcon },
       { href: '/admin/email', label: 'Send Email', icon: MailIcon },
       { href: '/admin/settings', label: 'Settings', icon: SettingsIcon },
