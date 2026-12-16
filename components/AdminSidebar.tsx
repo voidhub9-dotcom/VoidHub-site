@@ -3,52 +3,11 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import {
-  BarChartIcon,
-  GamesIcon,
-  TerminalIcon,
-  ActivityIcon,
-  SettingsIcon,
-  LogoutIcon,
-  BoltIcon,
-  MailIcon,
-  ExternalIcon,
-  DiscordIcon,
-  ShieldIcon,
-  KeyIcon,
-  ShopIcon,
-} from '@/components/Icons'
+import { BarChartIcon, LogoutIcon, ExternalIcon } from '@/components/Icons'
 import { logout, getUsername } from '@/lib/storage'
 
-export const ADMIN_NAV: { group: string; links: { href: string; label: string; icon: typeof BarChartIcon }[] }[] = [
-  {
-    group: 'Overview',
-    links: [
-      { href: '/admin/dashboard', label: 'Dashboard', icon: BarChartIcon },
-      { href: '/admin/activity', label: 'Activity', icon: ActivityIcon },
-    ],
-  },
-  {
-    group: 'Content',
-    links: [
-      { href: '/admin/games', label: 'Games', icon: GamesIcon },
-      { href: '/admin/executors', label: 'Executors', icon: BoltIcon },
-      { href: '/admin/loader', label: 'Loader', icon: TerminalIcon },
-      { href: '/admin/keys', label: 'Key Page', icon: KeyIcon },
-    ],
-  },
-  {
-    group: 'Manage',
-    links: [
-      { href: '/admin/discord', label: 'Discord Members', icon: DiscordIcon },
-      { href: '/admin/shop', label: 'Shop', icon: ShopIcon },
-      { href: '/admin/flowauth', label: 'FlowAuth', icon: ShieldIcon },
-      { href: '/admin/mcp', label: 'MCP Access', icon: ShieldIcon },
-      { href: '/admin/email', label: 'Send Email', icon: MailIcon },
-      { href: '/admin/settings', label: 'Settings', icon: SettingsIcon },
-    ],
-  },
-]
+export { ADMIN_NAV } from '@/lib/admin-navigation'
+import { ADMIN_NAV, isAdminDestinationActive } from '@/lib/admin-navigation'
 
 export function AdminNavLink({ href, label, icon: Icon, isActive, onClick }: {
   href: string; label: string; icon: typeof BarChartIcon; isActive: boolean; onClick?: () => void
@@ -57,9 +16,10 @@ export function AdminNavLink({ href, label, icon: Icon, isActive, onClick }: {
     <Link
       href={href}
       onClick={onClick}
+      aria-current={isActive ? 'page' : undefined}
       className={`
-        flex items-center gap-3 h-9 px-3 rounded-lg text-[0.85rem] transition-colors duration-150
-        ${isActive ? 'bg-white text-black font-medium' : 'text-[#8a8a8a] hover:text-white hover:bg-white/[0.05]'}
+        flex items-center gap-3 min-h-11 px-3 rounded-lg text-[0.85rem] transition-colors duration-150
+        ${isActive ? 'bg-white text-black font-medium' : 'text-[#a3a3a3] hover:text-white hover:bg-white/[0.05]'}
       `}
     >
       <Icon size={16} className={isActive ? 'text-black' : ''} />
@@ -90,19 +50,19 @@ export default function AdminSidebar() {
         <span className="ml-auto px-1.5 py-0.5 rounded border border-[#262626] font-gmono text-[0.6rem] text-[#8a8a8a]">admin</span>
       </Link>
 
-      <nav className="flex-1 px-3 py-5 flex flex-col gap-6">
+      <nav className="flex-1 px-3 py-5 flex flex-col gap-5" aria-label="Admin sections">
         {ADMIN_NAV.map(({ group, links }) => (
           <div key={group}>
-            <p className="px-3 mb-2 font-gmono text-[0.6rem] uppercase tracking-[0.2em] text-[#525252]">{group}</p>
+            <p className="px-3 mb-2 font-gmono text-[0.6rem] uppercase tracking-[0.2em] text-[#999]">{group}</p>
             <div className="flex flex-col gap-0.5">
-              {links.map(link => <AdminNavLink key={link.href} {...link} isActive={pathname === link.href} />)}
+              {links.map(link => <AdminNavLink key={link.href} {...link} isActive={isAdminDestinationActive(pathname, link.href)} />)}
             </div>
           </div>
         ))}
       </nav>
 
       <div className="p-3 border-t border-[#171717] shrink-0">
-        <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 h-9 px-3 rounded-lg text-[0.85rem] text-[#8a8a8a] hover:text-white hover:bg-white/[0.05] transition-colors">
+        <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 min-h-11 px-3 rounded-lg text-[0.85rem] text-[#8a8a8a] hover:text-white hover:bg-white/[0.05] transition-colors">
           <ExternalIcon size={16} /><span>Visit site</span>
         </a>
         <div className="mt-2 flex items-center gap-3 p-2 rounded-xl bg-[#0c0c0c] border border-[#1a1a1a]">

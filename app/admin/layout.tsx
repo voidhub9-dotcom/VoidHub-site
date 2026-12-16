@@ -54,14 +54,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <ToastProvider>
-      <div className="relative min-h-screen bg-black font-display overflow-hidden">
+      <div className="admin-shell relative min-h-screen bg-black font-display">
         {/* Soft spotlight behind the content area */}
         <div className="fixed inset-0 lg:left-[240px] mono-spot opacity-60 pointer-events-none" aria-hidden="true" />
 
         <AdminTopBar />
         <AdminSidebar />
-        <main className="relative pt-[60px] lg:pl-[240px]">
-          <div className="p-4 md:p-6 lg:p-10">{children}</div>
+        <main className="relative pt-[128px] lg:pt-[60px] lg:pl-[240px] min-w-0">
+          <div className="min-w-0 p-4 md:p-6 lg:p-10">{children}</div>
         </main>
       </div>
     </ToastProvider>

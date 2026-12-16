@@ -80,8 +80,13 @@ function PasskeySection() {
     setWorking(false)
   }
 
-  if (status === 'loading') return null
-  if (!window.PublicKeyCredential) return null
+  if (status === 'loading') return <p className="mt-5 text-sm text-[#999]" role="status">Checking passkey support…</p>
+  if (!window.PublicKeyCredential) return (
+    <div className="mt-5 p-4 rounded-xl border border-[#303030] bg-black">
+      <p className="text-sm font-medium text-white">Passkey sign-in</p>
+      <p className="mt-2 text-sm text-[#999]">Passkeys are unavailable in this browser. Open the admin in a browser with passkey support to register a device.</p>
+    </div>
+  )
 
   return (
     <div className="mt-5 p-4 rounded-xl border border-[#1f1f1f] bg-black space-y-3">
@@ -331,9 +336,9 @@ export default function SettingsPage() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-6 lg:gap-10 items-start">
-        <nav className="lg:sticky lg:top-24 flex lg:flex-col gap-1 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0">
+        <nav className="lg:sticky lg:top-24 flex flex-wrap lg:flex-col gap-2">
           {nav.map(n => (
-            <a key={n.id} href={`#${n.id}`} className="shrink-0 h-9 lg:h-10 px-4 rounded-full lg:rounded-xl flex items-center text-sm text-[#8a8a8a] hover:text-white hover:bg-white/[0.04] border border-[#1f1f1f] lg:border-0">
+            <a key={n.id} href={`#${n.id}`} className="shrink-0 min-h-11 px-4 rounded-full lg:rounded-xl flex items-center text-sm text-[#8a8a8a] hover:text-white hover:bg-white/[0.04] border border-[#1f1f1f] lg:border-0">
               {n.label}
             </a>
           ))}

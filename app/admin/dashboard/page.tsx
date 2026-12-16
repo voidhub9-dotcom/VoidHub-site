@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRobloxInfo, placeIdOf, compact } from '@/lib/roblox-info'
-import { PlusIcon, TerminalIcon, SettingsIcon, ActivityIcon, GamesIcon, BoltIcon, CopyIcon, ChevronRightIcon, ExternalIcon } from '@/components/Icons'
+import { RefreshIcon, PlusIcon, TerminalIcon, SettingsIcon, ActivityIcon, GamesIcon, BoltIcon, CopyIcon, ChevronRightIcon, ExternalIcon } from '@/components/Icons'
 import { getCopyCount, getActivityLog, getLoadstring, getUsername, type ActivityLogEntry, type Game } from '@/lib/storage'
 import { useToast } from '@/components/Toast'
 import LoaderAnalytics from '@/components/LoaderAnalytics'
+import AdminDirectory from '@/components/AdminDirectory'
 import { StatStrip } from '@/components/AdminUI'
 
 function getAdminKey() {
@@ -29,6 +30,8 @@ function ago(iso: string) {
 
 export default function AdminDashboardPage() {
   const { showToast } = useToast()
+  const [gamesError, setGamesError] = useState(false)
+  const [refresh, setRefresh] = useState(0)
   const [games, setGames] = useState<Game[] | null>(null)
   const [recentActivity, setRecentActivity] = useState<ActivityLogEntry[]>([])
   const [loaderSource, setLoaderSource] = useState<'raw-url' | 'database' | 'none' | 'error' | null>(null)
@@ -38,6 +41,10 @@ export default function AdminDashboardPage() {
   const [name, setName] = useState('')
 
   useEffect(() => {
+    setGamesError(false)
+    setGames(null)
+    setStorage(null)
+    setLoaderSource(null)
     setLoadstringText(getLoadstring())
     setCopies(getCopyCount())
     setName(getUsername() || 'admin')
@@ -50,15 +57,15 @@ export default function AdminDashboardPage() {
       .catch(() => setStorage({ ok: false, latencyMs: null, objects: 0, totalBytes: 0 }))
 
     fetch('/api/admin/games', h)
-      .then(r => r.json())
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('Games unavailable')))
       .then(d => setGames(Array.isArray(d) ? d : []))
-      .catch(() => setGames([]))
+      .catch(() => { setGames([]); setGamesError(true) })
 
     fetch('/api/admin/loader', h)
       .then(r => (r.ok ? r.json() : Promise.reject()))
       .then(d => setLoaderSource(d.source || 'none'))
       .catch(() => setLoaderSource('error'))
-  }, [])
+  }, [refresh])
 
   const list = games ?? []
   const working = list.filter(g => g.status === 'active').length
@@ -67,7 +74,8 @@ export default function AdminDashboardPage() {
 
   const copyLoadstring = () => {
     navigator.clipboard.writeText(loadstring)
-    showToast('Loadstring copied', 'success')
+      .then(() => showToast('Loadstring copied', 'success'))
+      .catch(() => showToast('Could not copy. Select and copy the loadstring manually.', 'error'))
   }
 
   return (
@@ -76,9 +84,11 @@ export default function AdminDashboardPage() {
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
           <p className="font-gmono text-[0.65rem] uppercase tracking-[0.2em] text-[#555] mb-2">Dashboard</p>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em] text-chrome">{greeting()}, {name}.</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em] text-chrome">Control center.</h1>
+          <p className="mt-2 text-sm text-[#999]">{greeting()}, {name || 'admin'}. Manage your library, store, and site.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setRefresh(value => value + 1)} className="btn-outline h-11 px-3.5 text-xs"><RefreshIcon size={14} /> Refresh overview</button>
           <span className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-[#1f1f1f] bg-[#0a0a0a] text-xs text-[#a3a3a3]">
             <span className={`w-1.5 h-1.5 rounded-full ${storage === null ? 'bg-[#444]' : storage.ok ? 'bg-success' : 'bg-danger'}`} />
             {storage === null ? 'Checking R2…' : storage.ok ? `R2 online${storage.latencyMs != null ? ` · ${storage.latencyMs}ms` : ''}` : 'R2 offline'}
@@ -90,15 +100,16 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
-      <LoaderAnalytics />
-
       <StatStrip items={[
-        { label: 'Games', value: games ? list.length : '–', sub: 'in the library' },
-        { label: 'Working', value: games ? working : '–', sub: 'scripts running fine', dot: 'bg-success' },
-        { label: 'Updating', value: games ? list.length - working : '–', sub: 'need a fix', dot: list.length - working ? 'bg-warning' : 'bg-[#333]' },
-        { label: 'New this week', value: games ? fresh : '–', sub: 'with the just-added glow', dot: 'bg-white' },
+        { label: 'Games', value: gamesError ? '—' : games ? list.length : '–', sub: 'in the library' },
+        { label: 'Working', value: gamesError ? '—' : games ? working : '–', sub: 'scripts running fine', dot: 'bg-success' },
+        { label: 'Updating', value: gamesError ? '—' : games ? list.length - working : '–', sub: 'need a fix', dot: list.length - working ? 'bg-warning' : 'bg-[#333]' },
+        { label: 'New this week', value: gamesError ? '—' : games ? fresh : '–', sub: 'with the just-added glow', dot: 'bg-white' },
       ]} />
 
+      <AdminDirectory />
+
+      <h2 className="text-xl font-semibold tracking-tight mb-4">Recent changes & shortcuts</h2>
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 items-start">
         {/* Recent games */}
         <section className="rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden">
@@ -106,7 +117,9 @@ export default function AdminDashboardPage() {
             <h2 className="text-base font-semibold tracking-tight text-white">Latest games</h2>
             <Link href="/admin/games" className="text-xs text-[#8a8a8a] hover:text-white flex items-center gap-1">All games <ChevronRightIcon size={12} /></Link>
           </div>
-          {games === null ? (
+          {gamesError ? (
+            <div className="px-5 py-8" role="alert"><p className="text-white">Game data is unavailable</p><p className="mt-2 text-sm text-[#999]">Refresh the overview or check your session. Existing games have not been removed.</p></div>
+          ) : games === null ? (
             <div className="p-5 space-y-3">{Array.from({ length: 4 }, (_, i) => <div key={i} className="h-12 rounded-xl bg-[#101010] animate-pulse" />)}</div>
           ) : list.length === 0 ? (
             <div className="px-5 py-12 text-center">
@@ -157,7 +170,7 @@ export default function AdminDashboardPage() {
           {/* Activity */}
           <section className="rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden">
             <div className="flex items-center justify-between px-5 h-14 border-b border-[#161616]">
-              <h2 className="text-base font-semibold tracking-tight text-white">Recent activity</h2>
+              <h2 className="text-base font-semibold tracking-tight text-white">Activity in this browser</h2>
               <Link href="/admin/activity" className="text-xs text-[#8a8a8a] hover:text-white flex items-center gap-1">All <ChevronRightIcon size={12} /></Link>
             </div>
             {recentActivity.length === 0 ? (
@@ -175,6 +188,10 @@ export default function AdminDashboardPage() {
             )}
           </section>
         </div>
+      </div>
+      <div className="mt-8">
+        <h2 className="text-xl font-semibold tracking-tight mb-4">Loader analytics</h2>
+        <LoaderAnalytics />
       </div>
     </div>
   )

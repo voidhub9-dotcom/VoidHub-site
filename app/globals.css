@@ -881,3 +881,15 @@
 @keyframes public-header-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (min-width: 768px) and (max-width: 1023px) { body:has(#mobile-tabbar) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .public-page-header { animation: none; } }
+
+/* Admin: legible controls, consistent touch targets, no clipped workspace. */
+.admin-shell :is(button, a[role="button"], .btn-white, .btn-outline) { min-height: 44px; }
+.admin-shell [role="switch"] { min-height: 24px; }
+.admin-shell :is(input, textarea, select) { max-width: 100%; }
+.admin-shell .text-\[\#555\], .admin-shell .text-\[\#525252\] { color: #999; }
+.admin-shell .text-\[\#6b6b6b\] { color: #999; }
+.admin-shell section { min-width: 0; }
+.admin-shell :is(h1,h2,h3) { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .admin-shell :is(input,textarea,select) { font-size: 16px; }
+}

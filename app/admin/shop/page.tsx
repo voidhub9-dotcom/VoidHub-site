@@ -131,6 +131,10 @@ export default function AdminShopPage() {
     }
   }
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('panel') === 'email-template') setEmailTemplateOpen(true)
+  }, [])
+
   const closeTestModal = () => {
     setTestingProduct(null)
     setTestEmail('')
@@ -164,18 +168,18 @@ export default function AdminShopPage() {
           <p className="font-body text-xs text-silver-muted tracking-[0.3em] uppercase mb-1">Shop</p>
           <h1 className="font-semibold tracking-[-0.03em] text-3xl text-chrome">Manage products</h1>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link href="/admin/shop/orders"
             className="flex items-center gap-2 px-3 h-10 border border-border-mid text-silver-mid rounded-lg font-body text-sm hover:text-white hover:border-white transition-all">
-            <ActivityIcon size={16} /><span className="hidden sm:inline">Orders</span>
+            <ActivityIcon size={16} /><span>Orders</span>
           </Link>
           <button onClick={() => setEmailTemplateOpen(true)}
             className="flex items-center gap-2 px-3 h-10 border border-border-mid text-silver-mid rounded-lg font-body text-sm hover:text-white hover:border-white transition-all">
-            <MailIcon size={16} /><span className="hidden sm:inline">Email Template</span>
+            <MailIcon size={16} /><span>Email template</span>
           </button>
           <button onClick={loadProducts} aria-label="Refresh products"
             className="flex items-center gap-2 px-3 h-10 border border-border-mid text-silver-mid rounded-lg font-body text-sm hover:text-white hover:border-white transition-all">
-            <RefreshIcon size={16} className={loading ? 'animate-spin' : ''} /><span className="hidden sm:inline">Refresh</span>
+            <RefreshIcon size={16} className={loading ? 'animate-spin' : ''} /><span>Refresh</span>
           </button>
           <button onClick={() => { setEditingProduct(null); setIsModalOpen(true) }}
             className="btn-buy !h-10 !py-0 !px-4 text-sm">
