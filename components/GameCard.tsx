@@ -89,6 +89,7 @@ export default function GameCard({ game, onOpen, preview = false }: GameCardProp
               src={banner}
               alt=""
               loading="lazy"
+              decoding="async"
               onError={() => setImgErr(true)}
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
             />
@@ -114,7 +115,7 @@ export default function GameCard({ game, onOpen, preview = false }: GameCardProp
             <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-[#0a0a0a] bg-[#161616] shadow-[0_8px_24px_rgba(0,0,0,0.6)] shrink-0">
               {icon && !iconErr ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={icon} alt="" className="w-full h-full object-cover" onError={() => setIconErr(true)} />
+                <img src={icon} alt="" loading="lazy" decoding="async" width="56" height="56" className="w-full h-full object-cover" onError={() => setIconErr(true)} />
               ) : (
                 <div className="w-full h-full flex items-center justify-center font-semibold text-white">{game.name.slice(0, 1) || '?'}</div>
               )}
@@ -128,7 +129,7 @@ export default function GameCard({ game, onOpen, preview = false }: GameCardProp
           </div>
 
           <h3 className="font-display font-semibold text-[1.05rem] tracking-tight text-white leading-snug line-clamp-1">
-            {game.name || 'Untitled game'}
+            <button type="button" onClick={e => { e.stopPropagation(); if (!preview) onOpen?.(game) }} className="text-left hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" aria-label={`View ${game.name} details`}>{game.name || 'Untitled game'}</button>
           </h3>
           <p className="mt-1 font-display text-[0.8rem] text-[#8a8a8a] leading-relaxed line-clamp-2 min-h-[2.5rem]">
             {game.description || 'No description yet.'}

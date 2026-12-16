@@ -13,10 +13,6 @@ export default function GamesMarquee({
 }: { games: MarqueeGame[]; loading: boolean; discordLink: string }) {
   const [open, setOpen] = useState<PublicGame | null>(null)
   const empty = !loading && games.length === 0
-  // Repeat short lists so the track is wider than the screen, then double it
-  // so the -50% keyframe loops seamlessly.
-  const base = games.length ? Array.from({ length: Math.ceil(8 / games.length) }, () => games).flat() : []
-  const track = [...base, ...base]
 
   return (
     <section className="relative py-20 md:py-24">
@@ -57,18 +53,15 @@ export default function GamesMarquee({
           </div>
         </div>
       ) : (
-        <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-          <div className="flex w-max gap-5 py-6 animate-marquee hover:[animation-play-state:paused]">
-            {track.map((g, i) => (
-              <div
-                key={`${g.id}-${i}`}
-                className="w-[280px] md:w-[320px] shrink-0 animate-card-float"
-                style={{ animationDelay: `${(i % 7) * 0.55}s`, animationPlayState: 'inherit' }}
-              >
-                <GameCard game={g} onOpen={setOpen} />
-              </div>
-            ))}
-          </div>
+        <div className="vh-library-grid max-w-6xl mx-auto px-4">
+          {games.slice(0, 6).map(g => (
+            <GameCard key={g.id} game={g} onOpen={setOpen} />
+          ))}
+          {games.length === 1 && <a className="vh-library-invite" href={discordLink} target="_blank" rel="noopener noreferrer">
+            <GamesIcon size={28} /><span className="vh-eyebrow">THE LIBRARY KEEPS GROWING</span>
+            <h3>Your next game<br />starts here.</h3><p>Help shape what comes next. Drop your game requests in the community.</p>
+            <span className="btn-outline h-10 px-5 text-sm">Suggest a game <ChevronRightIcon size={14} /></span>
+          </a>}
         </div>
       )}
       <GameSheet game={open} onClose={() => setOpen(null)} />

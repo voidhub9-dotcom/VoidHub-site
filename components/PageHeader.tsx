@@ -20,7 +20,7 @@ export default function PageHeader({
 }) {
   const centered = align === 'center'
   return (
-    <section className="relative px-4 pt-32 md:pt-40 pb-12 md:pb-16 mono-grain">
+    <section className="public-page-header relative px-4 pt-32 md:pt-40 pb-12 md:pb-16 mono-grain">
       <div className="absolute inset-0 mono-spot pointer-events-none" />
       <div className="absolute inset-0 mono-dots pointer-events-none" />
       <div className={`relative max-w-6xl mx-auto flex flex-col ${centered ? 'items-center text-center' : 'items-start text-left'}`}>

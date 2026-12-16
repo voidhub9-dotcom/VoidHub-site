@@ -1,5 +1,7 @@
 'use client'
 
+import { fetchPublicSettings } from '@/lib/public-settings'
+
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
@@ -47,7 +49,7 @@ export default function HomePage() {
     initializeStorage()
     const t = setTimeout(() => setVisible(true), 60)
 
-    fetch('/api/public/settings')
+    fetchPublicSettings()
       .then(r => r.json())
       .then(d => d.discord && setDiscordLink(d.discord))
       .catch(() => {})
@@ -67,7 +69,7 @@ export default function HomePage() {
   }, [])
 
   const reveal = (delay = 0) => ({
-    className: `transition-all duration-1000 ease-out ${visible ? 'opacity-100 translate-y-0 blur-0' : 'opacity-0 translate-y-4 blur-[2px]'}`,
+    className: `transition-all duration-700 ease-out ${visible ? 'opacity-100 translate-y-0 blur-0' : 'opacity-0 translate-y-4 blur-[2px]'}`,
     style: { transitionDelay: `${delay}ms` },
   })
 
