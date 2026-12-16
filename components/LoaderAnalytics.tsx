@@ -1,66 +1,54 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { ActivityIcon, RefreshIcon } from '@/components/Icons'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ActivityIcon, AlertIcon, RefreshIcon, ClockIcon, BarChartIcon } from '@/components/Icons'
+import type { AnalyticsSummary } from '@/lib/analytics'
 
-interface AnalyticsSummary {
-  total: number
-  today: number
-  yesterday: number
-  last7: number
-  last30: number
-  daily: { date: string; count: number }[]
-  hourly: { hour: string; count: number }[]
+type Point = { label: string; shortLabel: string; count: number }
+const number = (value: number) => value.toLocaleString()
+const utcTime = (value: string) => new Date(value).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+const dayLabel = (value: string) => new Date(`${value}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short', day: 'numeric' })
+
+function validSummary(value: unknown): value is AnalyticsSummary {
+  if (!value || typeof value !== 'object') return false
+  const d = value as Record<string, unknown>
+  const count = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
+  return ['total', 'today', 'yesterday', 'last7', 'last30'].every(key => count(d[key])) &&
+    d.measurement === 'loader_requests' && d.accuracy === 'best_effort' &&
+    (d.source === 'r2' || d.source === 'local') && typeof d.hasData === 'boolean' &&
+    typeof d.generatedAt === 'string' && Number.isFinite(Date.parse(d.generatedAt)) &&
+    Array.isArray(d.daily) && d.daily.length === 14 && d.daily.every(p => p && typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && Number.isFinite(Date.parse(p.date)) && count(p.count)) &&
+    Array.isArray(d.hourly) && d.hourly.length === 24 && d.hourly.every(p => p && typeof p.timestamp === 'string' && Number.isFinite(Date.parse(p.timestamp)) && count(p.count))
 }
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
-
-/** Bar chart with hover readout. Pure SVG + divs, cheap to render. */
-function BarChart({ data, labelEvery = 2 }: { data: { label: string; count: number }[]; labelEvery?: number }) {
-  const [hover, setHover] = useState<number | null>(null)
-  const max = Math.max(1, ...data.map(d => d.count))
+function RequestChart({ data }: { data: Point[] }) {
+  const [selected, setSelected] = useState<number | null>(null)
+  const highest = Math.max(...data.map(point => point.count), 0)
+  const ceiling = Math.max(4, Math.ceil(highest / 4) * 4)
+  const active = selected === null ? null : data[selected]
+  const labelEvery = data.length > 14 ? 4 : 2
   return (
-    <div>
-      <div className="relative h-40 md:h-48">
-        {[0.25, 0.5, 0.75].map(f => (
-          <div key={f} className="absolute inset-x-0 border-t border-dashed border-[#1a1a1a]" style={{ bottom: `${f * 100}%` }} />
-        ))}
-        <div className="absolute inset-0 flex items-end gap-[3px] md:gap-1.5">
-          {data.map((d, i) => {
-            const h = d.count === 0 ? 2 : Math.max(4, (d.count / max) * 100)
-            const on = hover === i
-            return (
-              <div
-                key={d.label + i}
-                className="relative flex-1 h-full flex items-end cursor-default"
-                onMouseEnter={() => setHover(i)}
-                onMouseLeave={() => setHover(null)}
-              >
-                <div
-                  className={`w-full rounded-t-[4px] transition-colors ${d.count === 0 ? 'bg-[#1c1c1c]' : on ? 'bg-white' : 'bg-white/60'}`}
-                  style={{ height: d.count === 0 ? '2px' : `${h}%` }}
-                />
-                {on && (
-                  <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-lg border border-[#2a2a2a] bg-black px-2.5 py-1.5 text-center shadow-xl">
-                    <p className="text-sm font-semibold text-white tabular-nums">{d.count.toLocaleString()}</p>
-                    <p className="font-gmono text-[0.6rem] text-[#6b6b6b]">{d.label}</p>
-                  </div>
-                )}
-              </div>
-            )
-          })}
+    <div className="request-chart">
+      <div className="request-chart-readout" aria-live="polite">
+        <span>{active ? active.label : 'Select a bar for details'}</span>
+        <strong>{active ? `${number(active.count)} requests` : 'All times UTC'}</strong>
+      </div>
+      <div className="request-chart-plot">
+        <div className="request-chart-axis" aria-hidden="true">{[1, .75, .5, .25, 0].map(f => <span key={f}>{number(ceiling * f)}</span>)}</div>
+        <div className="request-chart-body">
+          <div className="request-chart-grid" aria-hidden="true">{[0,1,2,3,4].map(i => <span key={i} />)}</div>
+          <div className="request-chart-bars" role="group" aria-label="Recorded loader requests by UTC period">
+            {data.map((point, index) => (
+              <button type="button" key={point.label} aria-label={`${point.label}: ${number(point.count)} requests`} aria-pressed={selected === index}
+                onFocus={() => setSelected(index)} onMouseEnter={() => setSelected(index)} onClick={() => setSelected(index)}
+                className={`request-chart-bar ${selected === index ? 'is-selected' : ''}`}>
+                <span style={{ height: `${point.count / ceiling * 100}%` }} />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="flex mt-2">
-        {data.map((d, i) => (
-          <span key={d.label + i} className="flex-1 text-center font-gmono text-[0.58rem] text-[#555] whitespace-nowrap">
-            {i % labelEvery === 0 ? (d.label.includes('-') ? d.label.split('-').pop() : d.label) : ''}
-          </span>
-        ))}
-      </div>
+      <div className="request-chart-labels" aria-hidden="true">{data.map((point, index) => <span key={point.label}>{index % labelEvery === 0 ? point.shortLabel : ''}</span>)}</div>
     </div>
   )
 }
@@ -68,74 +56,72 @@ function BarChart({ data, labelEvery = 2 }: { data: { label: string; count: numb
 export default function LoaderAnalytics() {
   const [stats, setStats] = useState<AnalyticsSummary | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [view, setView] = useState<'daily' | 'hourly'>('daily')
+  const [clock, setClock] = useState(Date.now())
+  const request = useRef<AbortController | null>(null)
 
-  const load = () => {
+  const load = useCallback(async () => {
+    request.current?.abort()
+    const controller = new AbortController()
+    request.current = controller
     setLoading(true)
-    fetch('/api/admin/analytics', { headers: { 'x-admin-key': getAdminKey() } })
-      .then(r => r.json())
-      .then(data => {
-        if (data && typeof data.total === 'number') setStats(data)
-        setLoading(false)
+    let timedOut = false
+    const timeout = setTimeout(() => { timedOut = true; controller.abort() }, 12000)
+    try {
+      const response = await fetch('/api/admin/analytics', {
+        cache: 'no-store', signal: controller.signal,
+        headers: { 'x-admin-key': localStorage.getItem('voidhub_password') || '' },
       })
-      .catch(() => setLoading(false))
-  }
-
-  useEffect(() => {
-    load()
-    const iv = setInterval(load, 60000)
-    return () => clearInterval(iv)
+      if (!response.ok) throw new Error(response.status === 401 ? 'Your session could not be authorised. Sign in again to load analytics.' : 'Analytics storage could not be read. No new totals are available.')
+      const data: unknown = await response.json()
+      if (!validSummary(data)) throw new Error('Analytics returned invalid data. Totals have not been updated.')
+      if (controller.signal.aborted) return
+      setStats(data); setError(''); setClock(Date.now())
+    } catch (cause) {
+      if (!controller.signal.aborted || timedOut) setError(timedOut ? 'Analytics timed out. Previous totals have not been replaced.' : cause instanceof Error ? cause.message : 'Analytics could not be loaded.')
+    } finally {
+      clearTimeout(timeout)
+      if (!controller.signal.aborted || timedOut) setLoading(false)
+    }
   }, [])
 
-  const trend = stats && stats.yesterday > 0 ? Math.round(((stats.today - stats.yesterday) / stats.yesterday) * 100) : null
+  useEffect(() => {
+    void load()
+    const timer = setInterval(() => { setClock(Date.now()); if (!document.hidden) void load() }, 60000)
+    const freshnessTimer = setInterval(() => setClock(Date.now()), 10000)
+    return () => { clearInterval(timer); clearInterval(freshnessTimer); request.current?.abort() }
+  }, [load])
+
+  const stale = !!stats && (!!error || clock - Date.parse(stats.generatedAt) > 90000)
+  const points: Point[] = !stats ? [] : view === 'daily'
+    ? stats.daily.map(p => ({ label: `${dayLabel(p.date)} ${p.date.slice(0,4)} UTC`, shortLabel: dayLabel(p.date), count: p.count }))
+    : stats.hourly.map(p => ({ label: `${new Date(p.timestamp).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}, ${p.hour}:00 UTC`, shortLabel: `${p.hour}:00`, count: p.count }))
+  const periodTotal = points.reduce((sum, point) => sum + point.count, 0)
 
   return (
-    <section className="rounded-2xl border border-[#1c1c1c] bg-[#070707] p-5 md:p-6 mb-6">
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
-        <div>
-          <p className="flex items-center gap-2 font-gmono text-[0.62rem] uppercase tracking-[0.18em] text-[#6b6b6b]">
-            <span className="relative flex w-1.5 h-1.5"><span className="absolute inset-0 rounded-full bg-success animate-ping opacity-60" /><span className="relative w-1.5 h-1.5 rounded-full bg-success" /></span>
-            Executions today
-          </p>
-          <div className="mt-2 flex items-baseline gap-3">
-            <p className="text-5xl md:text-6xl font-semibold tracking-tighter text-white tabular-nums">{stats ? stats.today.toLocaleString() : '–'}</p>
-            {trend !== null && (
-              <span className={`text-sm tabular-nums ${trend >= 0 ? 'text-success' : 'text-danger'}`}>{trend >= 0 ? '↑' : '↓'} {Math.abs(trend)}% vs yesterday</span>
-            )}
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="inline-flex p-1 rounded-full border border-[#1f1f1f] bg-[#0a0a0a]">
-            {([['daily', '14 days'], ['hourly', '24 hours']] as const).map(([k, l]) => (
-              <button key={k} onClick={() => setView(k)} className={`h-8 px-3.5 rounded-full text-xs ${view === k ? 'bg-white text-black' : 'text-[#8a8a8a] hover:text-white'}`}>{l}</button>
-            ))}
-          </div>
-          <button onClick={load} aria-label="Refresh analytics" className="w-10 h-10 rounded-full border border-[#1f1f1f] flex items-center justify-center text-[#8a8a8a] hover:text-white">
-            <RefreshIcon size={14} className={loading ? 'animate-spin' : ''} />
-          </button>
-        </div>
+    <section className="request-analytics" aria-label="Loader request analytics" aria-busy={loading}>
+      <div className="request-analytics-head">
+        <div><p className="request-eyebrow"><BarChartIcon size={14} /> TRAFFIC INSIGHTS</p><h3>Loader requests</h3><p className="request-subtitle">Recorded requests to the loader endpoint. Successful execution is not verified.</p></div>
+        <span className={`request-freshness ${error || stale ? 'is-stale' : ''}`}><ClockIcon size={13} />{loading ? 'Fetching…' : error ? stats ? 'Stale data' : 'Unavailable' : stale ? 'Stale data' : 'Updated'}</span>
       </div>
 
-      {stats ? (
-        <>
-          <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 font-gmono text-xs">
-            {[['yesterday', stats.yesterday], ['7 days', stats.last7], ['30 days', stats.last30], ['all time', stats.total]].map(([l, v]) => (
-              <span key={l as string} className="text-[#6b6b6b]">{l} <span className="text-white tabular-nums">{(v as number).toLocaleString()}</span></span>
-            ))}
-          </div>
-          <div className="mt-6">
-            {view === 'daily'
-              ? <BarChart data={stats.daily.map(d => ({ label: d.date.slice(5), count: d.count }))} labelEvery={2} />
-              : <BarChart data={stats.hourly.map(h => ({ label: `${h.hour}h`, count: h.count }))} labelEvery={4} />}
-          </div>
-          <p className="mt-3 text-[0.7rem] text-[#555]">Only real executor runs are counted, never browser visits. Refreshes every minute.</p>
-        </>
-      ) : (
-        <div className="mt-6 h-40 flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#222]">
-          <ActivityIcon size={15} className="text-[#555]" />
-          <span className="text-sm text-[#6b6b6b]">{loading ? 'Loading…' : 'No runs yet. Waiting for the first execution.'}</span>
-        </div>
-      )}
+      {error && <div className="request-error" role="alert"><AlertIcon size={17} /><div><strong>{stats ? 'Refresh failed · previous snapshot shown' : 'Analytics unavailable'}</strong><p>{error}</p></div></div>}
+
+      <div className="request-metrics">
+        <div className="request-metric-primary"><span>Today so far <small>UTC</small></span><strong>{stats ? number(stats.today) : '—'}</strong><p>{stats ? `${number(stats.yesterday)} recorded yesterday` : loading ? 'Reading stored counts…' : 'No stored totals available'}</p></div>
+        {([['Last 7 days', stats?.last7], ['Last 30 days', stats?.last30], ['All time', stats?.total]] as const).map(([label, value]) => <div key={label}><span>{label}</span><strong>{value === undefined ? '—' : number(value)}</strong></div>)}
+      </div>
+
+      <div className="request-chart-toolbar">
+        <div><span className="request-eyebrow">REQUEST HISTORY</span><p>{stats ? `${number(periodTotal)} in the ${view === 'daily' ? 'last 14 UTC days' : 'last 24 hourly buckets'}` : 'Waiting for stored data'}</p></div>
+        <div className="request-chart-controls"><div role="group" aria-label="Chart period">{([['daily','14 days'],['hourly','24 hours']] as const).map(([value,label]) => <button key={value} type="button" onClick={() => setView(value)} aria-pressed={view === value}>{label}</button>)}</div><button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh analytics"><RefreshIcon size={16} className={loading ? 'animate-spin' : ''} /></button></div>
+      </div>
+
+      {stats && periodTotal > 0 ? <RequestChart key={view} data={points} /> : <div className="request-chart-empty" role="status"><ActivityIcon size={25} /><strong>{loading && !stats ? 'Loading request history' : !stats ? 'No data available' : 'No recorded requests in this period'}</strong><p>{stats ? 'This chart stays empty until requests are recorded. Older totals may still appear above.' : 'Totals and bars appear only after a valid storage response.'}</p></div>}
+
+      <div className="request-analytics-foot"><span>{stats ? `Fetched ${utcTime(stats.generatedAt)} UTC · ${stats.source === 'r2' ? 'Cloudflare R2' : 'Local development storage'}` : 'Storage not yet confirmed'}</span><span>Refreshes every minute while visible</span></div>
+      <details className="request-method"><summary>What this measures</summary><p>These are best-effort loader request counts, including historical records. Requests can include retries and automated traffic. They do not prove the script ran successfully or identify unique users. Concurrent updates may be undercounted. No successful-execution estimate is generated from these totals.</p></details>
     </section>
   )
 }

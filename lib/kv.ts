@@ -7,7 +7,7 @@
  * your R2 bucket under the `kv/` prefix.
  */
 
-import { r2GetText, r2Put, r2Delete, r2Configured } from './r2'
+import { r2GetText, r2Put, r2Delete, r2Configured, r2ReadTextResult } from './r2'
 
 export const KV_KEYS = {
   GAMES: 'voidhub:games',
@@ -179,6 +179,11 @@ export async function ensureSeeded(): Promise<void> {
 export async function kvGet(key: string): Promise<string | null> {
   await ensureSeeded()
   return r2GetText(keyFor(key))
+}
+
+/** Read without treating a storage failure as an absent key. Does not seed defaults. */
+export function kvReadResult(key: string) {
+  return r2ReadTextResult(keyFor(key))
 }
 
 /** kvSet — stores a string value. Returns true on success. */

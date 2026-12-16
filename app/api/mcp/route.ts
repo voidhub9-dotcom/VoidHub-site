@@ -31,7 +31,7 @@ const obj = (properties: Record<string, unknown> = {}, required: string[] = []) 
 
 const TOOLS: Tool[] = [
   { name: 'site_health', perm: 'read', description: 'Check storage (R2) and site health.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/health' }) },
-  { name: 'get_analytics', perm: 'read', description: 'Get loader/executions analytics.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/analytics' }) },
+  { name: 'get_analytics', perm: 'read', description: 'Get recorded loader-request analytics; client execution is not verified.', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/analytics' }) },
   { name: 'get_settings', perm: 'read', description: 'Get site settings (tagline, maintenance mode, links, Discord).', inputSchema: obj(), call: () => ({ method: 'GET', path: '/api/admin/settings' }) },
   { name: 'update_settings', perm: 'settings_write', description: 'Update site settings. Any of: tagline (string), maintenance (boolean), discord (invite URL), links (object of link URLs).',
     inputSchema: obj({ tagline: { type: 'string' }, maintenance: { type: 'boolean' }, discord: { type: 'string' }, links: { type: 'object' } }),

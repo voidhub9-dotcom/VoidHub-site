@@ -232,3 +232,32 @@ export const R2_KEYS = {
   loaderVersion: (ts: number) => `scripts/loader-v${ts}.lua`,
   analyticsHits: 'analytics/loader-hits.jsonl',
 }
+
+/** A strict read for telemetry: a missing object is different from a failed read. */
+export async function r2ReadTextResult(key: string): Promise<
+  | { status: 'found'; value: string; source: 'r2' | 'local' }
+  | { status: 'missing'; source: 'r2' | 'local' }
+  | { status: 'unavailable' }
+> {
+  const c = client()
+  if (!c) {
+    if (!useLocalFallback) return { status: 'unavailable' }
+    try {
+      const fs = await import('fs/promises')
+      return { status: 'found', value: await fs.readFile(localPath(key), 'utf-8'), source: 'local' }
+    } catch (error: unknown) {
+      return (error as { code?: string })?.code === 'ENOENT'
+        ? { status: 'missing', source: 'local' }
+        : { status: 'unavailable' }
+    }
+  }
+  try {
+    const result = await c.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }))
+    return { status: 'found', value: await streamToString(result.Body), source: 'r2' }
+  } catch (error: unknown) {
+    const name = (error as { name?: string })?.name
+    return name === 'NoSuchKey' || name === 'NotFound'
+      ? { status: 'missing', source: 'r2' }
+      : { status: 'unavailable' }
+  }
+}
