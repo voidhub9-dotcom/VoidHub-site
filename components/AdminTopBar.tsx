@@ -58,7 +58,7 @@ export default function AdminTopBar() {
 
   return (
     <>
-      <header className="fixed top-0 right-0 left-0 lg:left-[240px] z-30 bg-black/95 backdrop-blur-xl border-b border-[#171717] font-display">
+      <header className="admin-topbar fixed top-0 right-0 left-0 lg:left-[240px] z-30 bg-black/95 backdrop-blur-xl border-b border-[#171717] font-display">
         <div className="flex items-center justify-between h-[60px] px-4 md:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <Link href="/admin/dashboard" className="lg:hidden shrink-0">

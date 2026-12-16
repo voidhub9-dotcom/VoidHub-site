@@ -18,7 +18,7 @@ export function AdminNavLink({ href, label, icon: Icon, isActive, onClick }: {
       onClick={onClick}
       aria-current={isActive ? 'page' : undefined}
       className={`
-        flex items-center gap-3 min-h-11 px-3 rounded-lg text-[0.85rem] transition-colors duration-150
+        admin-nav-link flex items-center gap-3 min-h-11 px-3 rounded-lg text-[0.85rem] transition-colors duration-150
         ${isActive ? 'bg-white text-black font-medium' : 'text-[#a3a3a3] hover:text-white hover:bg-white/[0.05]'}
       `}
     >
@@ -43,7 +43,7 @@ export default function AdminSidebar() {
   }
 
   return (
-    <aside className="fixed left-0 top-0 bottom-0 z-40 w-[240px] bg-[#050505] border-r border-[#171717] overflow-y-auto hidden lg:flex flex-col font-display">
+    <aside className="admin-sidebar fixed left-0 top-0 bottom-0 z-40 w-[240px] bg-[#050505] border-r border-[#171717] overflow-y-auto hidden lg:flex flex-col font-display">
       <Link href="/admin/dashboard" className="flex items-center gap-2.5 h-[60px] px-5 border-b border-[#171717] shrink-0">
         <img src="/logo.png" alt="" className="w-7 h-7 object-contain" />
         <span className="font-semibold tracking-tight text-white">VoidHub</span>

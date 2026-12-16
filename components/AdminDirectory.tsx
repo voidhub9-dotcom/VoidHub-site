@@ -27,15 +27,15 @@ export default function AdminDirectory() {
           {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear tool search" className="absolute right-0 top-0 w-11 h-11 flex items-center justify-center text-[#aaa]"><XIcon size={16} /></button>}
         </div>
       </div>
-      <div className="space-y-6">
+      <div className="admin-tool-groups space-y-6">
         {groups.map(group => (
-          <div key={group.group}>
+          <div key={group.group} className="admin-tool-group">
             <h3 className="mb-2.5 font-gmono text-[0.65rem] uppercase tracking-[0.15em] text-[#999]">{group.group}</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="admin-tool-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {group.links.map(({ href, label, description, icon: Icon, shortcuts }) => (
-                <div key={href} className="rounded-2xl border border-[#242424] bg-[#0a0a0a] transition-colors hover:border-[#555]">
-                  <Link href={href} className="group flex items-start gap-3 p-4 rounded-2xl">
-                    <span className="w-10 h-10 shrink-0 rounded-xl border border-[#303030] bg-[#141414] flex items-center justify-center text-[#ddd]"><Icon size={18} /></span>
+                <div key={href} className="admin-tool-card rounded-2xl border border-[#242424] bg-[#0a0a0a] transition-colors hover:border-[#555]">
+                  <Link href={href} className="admin-tool-link group flex items-start gap-3 p-4 rounded-2xl">
+                    <span className="admin-tool-icon w-10 h-10 shrink-0 rounded-xl border border-[#303030] bg-[#141414] flex items-center justify-center text-[#ddd]"><Icon size={18} /></span>
                     <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-white">{label}</span><span className="block mt-1 text-xs text-[#999] leading-relaxed">{description}</span></span>
                     <ChevronRightIcon size={14} className="mt-3 shrink-0 text-[#888] transition-transform group-hover:translate-x-0.5" />
                   </Link>

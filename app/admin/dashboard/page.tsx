@@ -80,11 +80,11 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      {/* Greeting + health */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      {/* Workspace overview */}
+      <header className="admin-overview-hero flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
           <p className="font-gmono text-[0.65rem] uppercase tracking-[0.2em] text-[#555] mb-2">Dashboard</p>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em] text-chrome">Control center.</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em] text-chrome">Your hub.<br /><span>Under control.</span></h1>
           <p className="mt-2 text-sm text-[#999]">{greeting()}, {name || 'admin'}. Manage your library, store, and site.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -98,13 +98,14 @@ export default function AdminDashboardPage() {
             Loader: {loaderSource ? loaderText[loaderSource] : '…'}
           </Link>
         </div>
+        <div className="admin-hero-emblem" aria-hidden="true"><div /><img src="/logo.png" alt="" width="100" height="100" /></div>
       </header>
 
       <StatStrip items={[
         { label: 'Games', value: gamesError ? '—' : games ? list.length : '–', sub: 'in the library' },
         { label: 'Working', value: gamesError ? '—' : games ? working : '–', sub: 'scripts running fine', dot: 'bg-success' },
         { label: 'Updating', value: gamesError ? '—' : games ? list.length - working : '–', sub: 'need a fix', dot: list.length - working ? 'bg-warning' : 'bg-[#333]' },
-        { label: 'New this week', value: gamesError ? '—' : games ? fresh : '–', sub: 'with the just-added glow', dot: 'bg-white' },
+        { label: 'New this week', value: gamesError ? '—' : games ? fresh : '–', sub: 'added this week', dot: 'bg-white' },
       ]} />
 
       <AdminDirectory />
