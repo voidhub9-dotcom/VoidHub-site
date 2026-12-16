@@ -123,10 +123,12 @@ export default function Navbar() {
             ))}
           </div>
 
-          <Link href="/#get" className="hidden lg:inline-flex btn-white h-9 md:h-10 px-4 md:px-5 text-sm lowercase whitespace-nowrap shrink-0">
+          <div className="hidden lg:block">
+          <Link href="/#get" className="btn-white h-9 md:h-10 px-4 md:px-5 text-sm lowercase whitespace-nowrap shrink-0">
             <span>get script</span>
             <ChevronRightIcon size={15} />
           </Link>
+          </div>
         </div>
       </nav>
 
