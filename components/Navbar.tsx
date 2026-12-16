@@ -1,7 +1,10 @@
 'use client'
 
+import { fetchPublicSettings } from '@/lib/public-settings'
+
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import PublicMotion from '@/components/PublicMotion'
 import { usePathname } from 'next/navigation'
 import { HomeIcon, GamesIcon, AboutIcon, DiscordIcon, MenuIcon, XIcon, ActivityIcon, HelpIcon, ChevronRightIcon, ShopIcon, KeyIcon } from '@/components/Icons'
 import { getDiscordLink } from '@/lib/storage'
@@ -40,12 +43,12 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10)
     handleScroll()
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   useEffect(() => {
-    fetch('/api/public/settings')
+    fetchPublicSettings()
       .then(r => r.json())
       .then(data => {
         if (data.discord) setDiscordLink(data.discord)
@@ -62,6 +65,7 @@ export default function Navbar() {
 
   return (
     <>
+      <PublicMotion />
       <div className="fixed top-0 left-0 right-0 h-24 z-40 pointer-events-none bg-gradient-to-b from-black via-black/85 to-transparent" />
       <nav className="fixed top-0 left-0 right-0 z-50 px-3 md:px-4 pt-3">
         <div
@@ -81,7 +85,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1">
             {navLinks.map(link => {
               const isActive = pathname === link.href
               return (
@@ -120,7 +124,7 @@ export default function Navbar() {
       {/* Mobile bottom tab bar */}
       <div
         id="mobile-tabbar"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-black-deep/95 backdrop-blur-xl border-t border-border-dim"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-black-deep/95 backdrop-blur-xl border-t border-border-dim"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="grid grid-cols-5 h-16">
@@ -155,7 +159,7 @@ export default function Navbar() {
       </div>
 
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-[60] md:hidden">
+        <div className="fixed inset-0 z-[60] lg:hidden">
           <div className="absolute inset-0 bg-black/85 backdrop-blur-md" onClick={() => setIsMobileMenuOpen(false)} />
           <div className="absolute right-0 top-0 bottom-0 w-[280px] bg-black-surface border-l border-border-dim animate-slideUp">
             <div className="flex justify-end p-4">

@@ -854,3 +854,30 @@
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Refine the original monochrome language without replacing it. */
+.vh-library-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.vh-library-invite { grid-column: span 2; border: 1px dashed #333; background: radial-gradient(ellipse at top right, #ffffff08, transparent 65%), #090909; border-radius: 20px; padding: 32px; display: flex; align-items: flex-start; flex-direction: column; gap: 18px; }
+.vh-library-invite h3 { font-size: 30px; line-height: 1.15; letter-spacing: -.04em; }
+.vh-library-invite p { color: #999; max-width: 360px; font-size: 14px; line-height: 1.7; }
+.vh-eyebrow { font: 10px var(--font-geist-mono), monospace; letter-spacing: .12em; color: #999; }
+.vh-reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s ease-out, transform .5s cubic-bezier(.16,1,.3,1); }
+.vh-reveal.vh-in-view { opacity: 1; transform: none; }
+.btn-white:active, .btn-outline:active { transform: scale(.97); transition-duration: .12s; }
+:where(a,button,input,select,textarea):focus-visible { outline: 2px solid #ddd; outline-offset: 4px; }
+@media (max-width: 900px) { .vh-library-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .vh-library-invite { grid-column: auto; } }
+@media (max-width: 767px) {
+  .vh-library-grid { grid-template-columns: 1fr; gap: 18px; }
+  .vh-library-invite { min-height: 270px; padding: 28px; }
+  .btn-white,.btn-outline { min-height: 44px; }
+  #get { padding-top: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .vh-reveal { opacity: 1; transform: none; }
+}
+.public-page-header { animation: public-header-in .45s ease-out both; }
+@keyframes public-header-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (min-width: 768px) and (max-width: 1023px) { body:has(#mobile-tabbar) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .public-page-header { animation: none; } }

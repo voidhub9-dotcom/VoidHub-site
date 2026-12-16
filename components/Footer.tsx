@@ -1,5 +1,7 @@
 'use client'
 
+import { fetchPublicSettings } from '@/lib/public-settings'
+
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { DiscordIcon, YouTubeIcon, TikTokIcon, TelegramIcon } from '@/components/Icons'
@@ -26,7 +28,7 @@ export default function Footer() {
   const [links, setLinks] = useState<FooterLinks>(DEFAULT_FOOTER_LINKS)
 
   useEffect(() => {
-    fetch('/api/public/settings')
+    fetchPublicSettings()
       .then(r => r.json())
       .then(data => {
         if (data.discord) setDiscordLink(data.discord)

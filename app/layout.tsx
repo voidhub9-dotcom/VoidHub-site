@@ -1,22 +1,10 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Orbitron, Syne, JetBrains_Mono, Geist, Geist_Mono } from 'next/font/google'
+import { JetBrains_Mono, Geist, Geist_Mono } from 'next/font/google'
 import AntiDebug from '@/components/AntiDebug'
 import MaintenanceGate from '@/components/MaintenanceGate'
 import './globals.css'
 import { OG_IMAGE } from '@/lib/seo'
-
-const orbitron = Orbitron({
-  variable: '--font-orbitron',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
-})
-
-const syne = Syne({
-  variable: '--font-syne',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-})
 
 const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains',
@@ -88,7 +76,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${orbitron.variable} ${syne.variable} ${jetbrainsMono.variable} ${geist.variable} ${geistMono.variable} bg-black-void`}
+      className={`${jetbrainsMono.variable} ${geist.variable} ${geistMono.variable} bg-black-void`}
     >
       <body className="font-body antialiased bg-black-void text-white min-h-screen select-none">
         <AntiDebug />
