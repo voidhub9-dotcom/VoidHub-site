@@ -12,7 +12,7 @@ import { getDiscordLink } from '@/lib/storage'
 const navLinks = [
   { href: '/', label: 'home' },
   { href: '/games', label: 'games' },
-  { href: '/shop', label: 'shop' },
+  { href: '/shop', label: 'store' },
   { href: '/getkey', label: 'get key' },
   { href: '/status', label: 'status' },
   { href: '/faq', label: 'faq' },
@@ -23,7 +23,7 @@ const navLinks = [
 const tabBarLinks = [
   { href: '/', label: 'Home', icon: HomeIcon },
   { href: '/games', label: 'Games', icon: GamesIcon },
-  { href: '/shop', label: 'Shop', icon: ShopIcon },
+  { href: '/shop', label: 'Store', icon: ShopIcon },
   { href: '/status', label: 'Status', icon: ActivityIcon },
 ]
 const moreSheetLinks = [
@@ -78,9 +78,9 @@ export default function Navbar() {
               : 'bg-black-deep/50 border-border-dim'}
           `}
         >
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <Link href="/" aria-label="VoidHub home" className="flex items-center gap-2.5 shrink-0">
             <img src={logoUrl.trim() || '/logo.png'} alt="" className="w-8 h-8 object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.25)]" />
-            <span className="font-display font-semibold text-[1.05rem] tracking-tight">
+            <span className="hidden sm:inline font-display font-semibold text-[1.05rem] tracking-tight">
               {siteName === 'VoidHub' ? <>Void<span className="text-glow">Hub</span></> : <span className="text-glow">{siteName}</span>}
             </span>
           </Link>
@@ -114,7 +114,16 @@ export default function Navbar() {
             </a>
           </div>
 
-          <Link href="/#get" className="btn-white h-9 md:h-10 px-4 md:px-5 text-sm lowercase whitespace-nowrap shrink-0">
+          <div className="flex lg:hidden items-center gap-1" aria-label="Quick navigation">
+            {[{ href: '/games', label: 'Games' }, { href: '/getkey', label: 'Get Key' }, { href: '/shop', label: 'Store' }].map(link => (
+              <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}
+                className={`inline-flex items-center justify-center min-h-11 px-3 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${pathname === link.href ? "bg-white text-black" : "text-silver-light hover:bg-white/10 hover:text-white"}`}>
+                {link.label}
+              </Link>
+            ))}
+          </div>
+
+          <Link href="/#get" className="hidden lg:inline-flex btn-white h-9 md:h-10 px-4 md:px-5 text-sm lowercase whitespace-nowrap shrink-0">
             <span>get script</span>
             <ChevronRightIcon size={15} />
           </Link>
