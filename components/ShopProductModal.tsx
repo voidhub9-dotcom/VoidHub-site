@@ -156,21 +156,24 @@ export default function ShopProductModal({ product, onSave, onCancel }: ShopProd
         </div>
         <div>
           <label htmlFor="sp-currency" className={labelCls}>Currency</label>
-          <select
-            id="sp-currency"
-            value={form.currency}
-            onChange={e => set('currency', e.target.value)}
-            className={`${inputCls} appearance-none cursor-pointer uppercase`}
-          >
-            {CURRENCIES.map(c => <option key={c} value={c}>{c.toUpperCase()}</option>)}
-          </select>
+          <div className="relative">
+            <select
+              id="sp-currency"
+              value={form.currency}
+              onChange={e => set('currency', e.target.value)}
+              className={`${inputCls} appearance-none pr-8 cursor-pointer uppercase`}
+            >
+              {CURRENCIES.map(c => <option key={c} value={c}>{c.toUpperCase()}</option>)}
+            </select>
+            <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8a8a8a]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </div>
         </div>
       </div>
 
-      <p className="flex items-start gap-1.5 -mt-1 font-body text-[0.68rem] text-silver-faint">
-        <GlobeIcon size={12} className="shrink-0 mt-0.5" />
+      <p className="flex items-start gap-1.5 -mt-1 font-body text-[0.72rem] text-[#999] leading-relaxed">
+        <GlobeIcon size={13} className="shrink-0 mt-0.5 text-[#a3a3a3]" />
         International buyers automatically see and pay this converted to their local currency
-        via Stripe Adaptive Pricing (enable it once in your Stripe Dashboard — no per-country setup here).
+        via Stripe Adaptive Pricing (enable it once in your Stripe Dashboard).
       </p>
 
       <div className="grid grid-cols-2 gap-4">
@@ -204,9 +207,8 @@ export default function ShopProductModal({ product, onSave, onCancel }: ShopProd
           onChange={url => set('imageUrl', url)}
           placeholder="https://… or upload"
         />
-        <p className="font-body text-[0.68rem] text-silver-muted mt-1.5">
-          Upload it directly, or paste a permanent URL. Avoid Discord attachment links — they expire
-          after a day or so and the image will break on the live site.
+        <p className="font-body text-[0.72rem] text-[#999] mt-1.5">
+          Upload directly or paste a permanent URL. Avoid Discord attachment links — they expire after a day.
         </p>
       </div>
 
@@ -218,30 +220,32 @@ export default function ShopProductModal({ product, onSave, onCancel }: ShopProd
             </span>
             <button
               type="button"
+              data-compact
               onClick={() => setKeysRevealed(r => !r)}
-              className="flex items-center gap-1.5 font-body text-[0.65rem] text-silver-muted hover:text-white transition-colors"
+              className="flex items-center gap-1.5 h-7 px-2 rounded-md font-body text-xs text-[#a3a3a3] hover:text-white transition-colors"
             >
               {keysRevealed ? <EyeOffIcon size={12} /> : <EyeIcon size={12} />}
               {keysRevealed ? 'Hide' : 'Reveal'}
             </button>
           </div>
-          <div className="max-h-40 overflow-y-auto rounded-lg border border-border-mid bg-black-surface divide-y divide-border-dim">
+          <div className="max-h-40 overflow-y-auto rounded-xl border border-[#26262c] bg-black divide-y divide-[#1a1a1f]">
             {product.keys.map((key, i) => {
               const marked = removeKeys.has(key)
               return (
                 <div
                   key={`${key}-${i}`}
                   className={`flex items-center justify-between gap-2 px-3 py-2 font-mono text-xs transition-colors ${
-                    marked ? 'bg-danger/10 text-danger line-through' : 'text-silver-mid'
+                    marked ? 'bg-danger/10 text-danger line-through' : 'text-[#d4d4d4]'
                   }`}
                 >
                   <span className="truncate">{keysRevealed ? key : '•'.repeat(Math.min(key.length, 24))}</span>
                   <button
                     type="button"
+                    data-compact
                     onClick={() => toggleRemoveKey(key)}
                     aria-label={marked ? `Keep ${key}` : `Remove ${key}`}
-                    className={`shrink-0 p-1 rounded transition-colors ${
-                      marked ? 'text-danger hover:text-white' : 'text-silver-faint hover:text-danger'
+                    className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-md transition-colors ${
+                      marked ? 'text-danger hover:text-white' : 'text-[#8a8a8a] hover:text-danger hover:bg-danger/10'
                     }`}
                   >
                     <XIcon size={12} />
@@ -251,7 +255,7 @@ export default function ShopProductModal({ product, onSave, onCancel }: ShopProd
             })}
           </div>
           {removeKeys.size > 0 && (
-            <p className="font-body text-[0.68rem] text-danger mt-1.5">
+            <p className="font-body text-[0.72rem] text-danger mt-1.5">
               {removeKeys.size} key{removeKeys.size === 1 ? '' : 's'} marked for removal — applied when you save.
             </p>
           )}
@@ -263,7 +267,7 @@ export default function ShopProductModal({ product, onSave, onCancel }: ShopProd
           <label htmlFor="sp-keys" className={`${labelCls} !mb-0 flex items-center gap-1.5`}>
             <KeyIcon size={11} /> Add stock keys
           </label>
-          <span className="font-body text-[0.65rem] text-silver-muted">
+          <span className="font-body text-xs text-[#999]">
             Current stock: {currentStock - removeKeys.size}
           </span>
         </div>
@@ -281,17 +285,17 @@ export default function ShopProductModal({ product, onSave, onCancel }: ShopProd
         type="button"
         onClick={() => set('active', !form.active)}
         className={`flex items-center gap-3 p-3.5 rounded-xl border transition-all text-left ${
-          form.active ? 'border-success/60 bg-success/10' : 'border-border-mid hover:border-silver-faint'
+          form.active ? 'border-success/50 bg-success/10' : 'border-[#26262c] hover:border-[#444]'
         }`}
         aria-pressed={form.active}
       >
         <span className="flex-1">
           <span className={`block font-body text-sm ${form.active ? 'text-success' : 'text-white'}`}>
-            {form.active ? 'Active — visible in the shop' : 'Inactive — hidden from the shop'}
+            {form.active ? 'Active — visible in the store' : 'Inactive — hidden from the store'}
           </span>
         </span>
         <span
-          className={`rounded-full p-0.5 transition-colors ${form.active ? 'bg-success' : 'bg-black-elevated border border-border-mid'}`}
+          className={`rounded-full p-0.5 transition-colors ${form.active ? 'bg-success' : 'bg-[#262626]'}`}
           style={{ width: 40, height: 22 }}
         >
           <span
@@ -307,15 +311,15 @@ export default function ShopProductModal({ product, onSave, onCancel }: ShopProd
         </p>
       )}
 
-      <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-dim">
-        <button onClick={onCancel} className="px-4 h-10 rounded-lg text-silver-muted font-body text-sm hover:text-white transition-colors">
+      <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#181818]">
+        <button onClick={onCancel} className="px-4 h-10 rounded-full text-[#a3a3a3] font-body text-sm hover:text-white transition-colors">
           Cancel
         </button>
         <button
           onClick={handleSave}
-          className="btn-primary !h-10 !py-0"
+          className="btn-white h-10 px-5 text-sm"
         >
-          {isEdit ? 'SAVE CHANGES' : 'ADD PRODUCT'}
+          {isEdit ? 'Save changes' : 'Add product'}
         </button>
       </div>
     </div>

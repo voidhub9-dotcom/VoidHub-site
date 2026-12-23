@@ -111,9 +111,9 @@ export default function GameSheet({ game, onClose }: { game: PublicGame | null; 
 
           <div className="mt-5 rounded-2xl border border-[#1c1c1c] bg-black overflow-hidden">
             <div className="flex items-center justify-between h-9 px-4 border-b border-[#1c1c1c]">
-              <span className="font-gmono text-[0.65rem] text-[#6b6b6b]">loader.lua · works for every game</span>
+              <span className="font-gmono text-[0.65rem] text-[#8a8a8a]">loader.lua · works for every game</span>
             </div>
-            <code className="block px-4 py-3 font-gmono text-[0.75rem] text-[#d4d4d4] break-all select-text">{script}</code>
+            <code data-selectable className="block px-4 py-3 font-gmono text-[0.75rem] text-[#d4d4d4] break-all select-text">{script}</code>
           </div>
 
           <div className="mt-4 flex flex-col sm:flex-row gap-2">

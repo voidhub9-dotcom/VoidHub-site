@@ -210,19 +210,19 @@ export default function AdminExecutorsPage() {
             const ok = exec.status === 'supported'
             return (
               <li key={`${exec.name}-${exec._index}`} className="flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 sm:px-5 py-3.5">
-                <div className="flex flex-col -my-1">
-                  <button onClick={() => move(exec._index, -1)} disabled={exec._index === 0 || saving || filter !== 'all' || !!search}
-                    className="w-6 h-5 flex items-center justify-center text-[#555] hover:text-white disabled:opacity-20 text-[0.6rem]" aria-label={`Move ${exec.name} up`}>▲</button>
-                  <button onClick={() => move(exec._index, 1)} disabled={exec._index === executors.length - 1 || saving || filter !== 'all' || !!search}
-                    className="w-6 h-5 flex items-center justify-center text-[#555] hover:text-white disabled:opacity-20 text-[0.6rem]" aria-label={`Move ${exec.name} down`}>▼</button>
+                <div className="flex flex-col gap-0.5">
+                  <button data-compact onClick={() => move(exec._index, -1)} disabled={exec._index === 0 || saving || filter !== 'all' || !!search}
+                    className="w-6 h-5 rounded flex items-center justify-center text-[#8a8a8a] hover:text-white hover:bg-white/[0.06] disabled:opacity-20 text-[0.6rem] transition-colors" aria-label={`Move ${exec.name} up`}>▲</button>
+                  <button data-compact onClick={() => move(exec._index, 1)} disabled={exec._index === executors.length - 1 || saving || filter !== 'all' || !!search}
+                    className="w-6 h-5 rounded flex items-center justify-center text-[#8a8a8a] hover:text-white hover:bg-white/[0.06] disabled:opacity-20 text-[0.6rem] transition-colors" aria-label={`Move ${exec.name} down`}>▼</button>
                 </div>
                 <ExecutorIcon name={exec.name} icon={exec.icon} size={40} className="!rounded-xl" />
                 <div className="flex-1 min-w-0">
-                  <p className={`text-[0.95rem] truncate ${ok ? 'text-white' : 'text-[#8a8a8a] line-through decoration-[#555]'}`}>{exec.name}</p>
+                  <p className={`text-[0.95rem] truncate ${ok ? 'text-white' : 'text-[#8a8a8a] line-through decoration-[#666]'}`}>{exec.name}</p>
                   <div className="flex items-center gap-3 mt-0.5">
-                    {exec.websiteUrl && <a href={exec.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#6b6b6b] hover:text-white"><GlobeIcon size={11} /> Website</a>}
-                    {exec.discordUrl && <a href={exec.discordUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#6b6b6b] hover:text-white"><DiscordIcon size={11} /> Discord</a>}
-                    {!exec.websiteUrl && !exec.discordUrl && <span className="text-xs text-[#444]">No links</span>}
+                    {exec.websiteUrl && <a href={exec.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#999] hover:text-white"><GlobeIcon size={11} /> Website</a>}
+                    {exec.discordUrl && <a href={exec.discordUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#999] hover:text-white"><DiscordIcon size={11} /> Discord</a>}
+                    {!exec.websiteUrl && !exec.discordUrl && <span className="text-xs text-[#777]">No links</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-3 w-full sm:w-auto pl-9 sm:pl-0 justify-between sm:justify-end">
@@ -230,9 +230,9 @@ export default function AdminExecutorsPage() {
                     <span className={`text-xs ${ok ? 'text-success' : 'text-danger'}`}>{ok ? 'Working' : 'Not working'}</span>
                     <Switch checked={ok} onChange={() => toggleStatus(exec._index)} disabled={saving} label={`${exec.name} works`} />
                   </label>
-                  <div className="flex items-center">
-                    <button onClick={() => openEdit(exec._index)} className="w-9 h-9 flex items-center justify-center rounded-full text-[#6b6b6b] hover:text-white hover:bg-white/[0.06]" aria-label={`Edit ${exec.name}`}><EditIcon size={15} /></button>
-                    <button onClick={() => setDeleteIndex(exec._index)} className="w-9 h-9 flex items-center justify-center rounded-full text-[#6b6b6b] hover:text-danger hover:bg-danger/10" aria-label={`Delete ${exec.name}`}><TrashIcon size={15} /></button>
+                  <div className="flex items-center gap-1">
+                    <button data-compact onClick={() => openEdit(exec._index)} className="w-9 h-9 flex items-center justify-center rounded-full text-[#a3a3a3] hover:text-white hover:bg-white/[0.08] transition-colors" aria-label={`Edit ${exec.name}`}><EditIcon size={15} /></button>
+                    <button data-compact onClick={() => setDeleteIndex(exec._index)} className="w-9 h-9 flex items-center justify-center rounded-full text-[#a3a3a3] hover:text-danger hover:bg-danger/10 transition-colors" aria-label={`Delete ${exec.name}`}><TrashIcon size={15} /></button>
                   </div>
                 </div>
               </li>

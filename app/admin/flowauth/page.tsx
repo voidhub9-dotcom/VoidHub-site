@@ -161,13 +161,13 @@ export default function FlowAuthAdminPage() {
   const connected = Boolean(cfg?.hasToken && data?.project)
 
   return (
-    <div>
+    <div className="max-w-6xl mx-auto">
       <PageHead
         eyebrow="Integrations"
         title="FlowAuth"
         subtitle="Aqua Hub is wired into this site through FlowAuth. Keys, devices and loader delivery all run through your FlowAuth project."
         actions={
-          <button onClick={load} className="btn-outline h-9 px-4 text-sm">
+          <button onClick={load} className="btn-outline h-10 px-4 text-sm">
             <RefreshIcon size={14} /> Refresh
           </button>
         }

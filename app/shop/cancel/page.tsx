@@ -5,23 +5,25 @@ import { XIcon } from '@/components/Icons'
 
 export default function ShopCancelPage() {
   return (
-    <div className="min-h-screen bg-black-void">
+    <div className="min-h-screen flex flex-col bg-black font-display">
       <Navbar />
-      <main className="pt-32 pb-20 px-4 min-h-[70vh]">
-        <div className="max-w-md mx-auto">
-          <div className="void-card p-8 text-center">
-            <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-black-surface border border-border-mid flex items-center justify-center">
-              <XIcon size={24} className="text-silver-mid" />
-            </div>
-            <h1 className="font-heading text-xl text-white mb-2">Checkout cancelled</h1>
-            <p className="font-body text-silver-mid text-sm mb-6">
-              No payment was made. You can head back to the shop and try again anytime.
+      <main className="flex-1 relative px-4 pt-32 md:pt-40 pb-24 flex items-center justify-center mono-grain">
+        <div className="absolute inset-0 mono-spot pointer-events-none" />
+        <div className="absolute inset-0 mono-dots pointer-events-none" />
+        <div className="relative w-full max-w-md mx-auto">
+          <div className="mono-card p-8 text-center flex flex-col items-center">
+            <span className="w-12 h-12 rounded-2xl border border-[#262626] bg-white/[0.03] flex items-center justify-center mb-5">
+              <XIcon size={22} className="text-[#a3a3a3]" />
+            </span>
+            <h1 className="text-2xl font-semibold tracking-tight text-white">Checkout cancelled</h1>
+            <p className="mt-2 text-sm text-[#999] leading-relaxed max-w-xs">
+              No payment was made. You can head back to the store and try again anytime.
             </p>
             <Link
               href="/shop"
-              className="btn-primary !px-5 !py-2.5"
+              className="btn-white h-11 px-6 mt-6 text-sm"
             >
-              Back to shop
+              Back to store
             </Link>
           </div>
         </div>

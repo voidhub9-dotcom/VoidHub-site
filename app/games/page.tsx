@@ -92,17 +92,17 @@ export default function GamesPage() {
           subtitle="Tap any game for details. They all run off the same loadstring."
         >
           <div className="relative w-full max-w-md">
-            <SearchIcon size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6b6b6b]" />
+            <SearchIcon size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8a8a8a]" />
             <input
               type="search"
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search games…"
               aria-label="Search games"
-              className="w-full h-12 pl-11 pr-10 rounded-full bg-[#0a0a0a] border border-[#262626] text-white text-[16px] md:text-sm placeholder:text-[#6b6b6b] focus:outline-none focus:border-[#6b6b6b] focus:shadow-[0_0_0_4px_rgba(255,255,255,0.05)] transition-all"
+              className="w-full h-12 pl-11 pr-11 rounded-full bg-[#0a0a0a] border border-[#262626] text-white text-[16px] md:text-sm placeholder:text-[#777] focus:outline-none focus:border-[#6b6b6b] focus:shadow-[0_0_0_4px_rgba(255,255,255,0.05)] transition-all"
             />
             {query && (
-              <button onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-white">
+              <button onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full text-[#8a8a8a] hover:text-white hover:bg-white/10 transition-colors">
                 <XIcon size={15} />
               </button>
             )}
@@ -113,12 +113,12 @@ export default function GamesPage() {
           <div className="max-w-6xl mx-auto">
             {/* Filter bar: scrolls sideways on phones, sticks under the nav */}
             {games.length > 0 && (
-              <div className="sticky top-[76px] z-30 -mx-4 px-4 py-3 mb-6 bg-black/80 backdrop-blur-xl border-y border-[#141414] md:rounded-full md:border md:mx-0 md:px-2 md:py-2">
+              <div className="sticky top-[76px] z-30 -mx-4 px-4 py-3 mb-6 bg-black/85 backdrop-blur-xl border-y border-[#141414] md:rounded-full md:border md:mx-0 md:px-2 md:py-2">
                 <div className="flex items-center gap-2">
                   <div className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
                     {([['all', 'All'], ['active', 'Working'], ['outdated', 'Updating']] as const).map(([key, label]) => (
                       <button key={key} onClick={() => setStatus(key)} className={chip(status === key)}>
-                        {label} <span className={status === key ? 'text-black/50' : 'text-[#555]'}>{counts[key]}</span>
+                        {label} <span className={status === key ? 'text-black/60' : 'text-[#777]'}>{counts[key]}</span>
                       </button>
                     ))}
                     {categories.length > 1 && <span className="shrink-0 w-px h-5 bg-[#262626] mx-1" />}
@@ -126,15 +126,18 @@ export default function GamesPage() {
                       <button key={c} onClick={() => setCategory(category === c ? 'all' : c)} className={chip(category === c)}>{c}</button>
                     ))}
                   </div>
-                  <select
-                    value={sort}
-                    onChange={e => setSort(e.target.value as Sort)}
-                    aria-label="Sort games"
-                    className="shrink-0 h-9 pl-3 pr-8 rounded-full bg-[#0a0a0a] border border-[#262626] text-[0.82rem] text-[#d4d4d4] focus:outline-none"
-                  >
-                    <option value="newest">Newest</option>
-                    <option value="name">A–Z</option>
-                  </select>
+                  <div className="relative shrink-0">
+                    <select
+                      value={sort}
+                      onChange={e => setSort(e.target.value as Sort)}
+                      aria-label="Sort games"
+                      className="appearance-none h-9 pl-3.5 pr-8 rounded-full bg-[#0a0a0a] border border-[#262626] text-[0.82rem] text-[#d4d4d4] hover:border-[#444] focus:outline-none focus:border-[#6b6b6b] cursor-pointer transition-colors"
+                    >
+                      <option value="newest">Newest</option>
+                      <option value="name">A–Z</option>
+                    </select>
+                    <svg className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8a8a8a]" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </div>
                 </div>
               </div>
             )}

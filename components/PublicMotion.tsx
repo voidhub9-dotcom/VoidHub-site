@@ -14,7 +14,7 @@ export default function PublicMotion() {
         entry.target.classList.add('vh-in-view')
         observer.unobserve(entry.target)
       }
-    }, { threshold: 0.08 })
+    }, { threshold: 0.01, rootMargin: '0px 0px -24px 0px' })
     const elements = document.querySelectorAll('main section, section:not(#get)')
     elements.forEach(element => {
       if (element.getBoundingClientRect().top <= window.innerHeight) return

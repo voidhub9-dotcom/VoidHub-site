@@ -345,7 +345,7 @@ export default function SettingsPage() {
         </nav>
 
         <div className="flex flex-col gap-6 min-w-0">
-          <div id="general" className="scroll-mt-24">
+          <div id="general" className="scroll-mt-36 lg:scroll-mt-24">
             <Section title="General" description="The basics shown across the public site.">
               <div className="flex flex-col gap-5">
                 <Field label="Discord invite" htmlFor="st-discord" hint="Used by every Discord button and the member widget.">
@@ -357,7 +357,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between gap-4 rounded-xl border border-[#1f1f1f] bg-black px-4 py-3.5">
                   <div>
                     <p className="text-sm text-white">Maintenance mode</p>
-                    <p className="text-xs text-[#6b6b6b]">Shows a maintenance screen to every visitor. Saves instantly.</p>
+                    <p className="text-xs text-[#999]">Shows a maintenance screen to every visitor. Saves instantly.</p>
                   </div>
                   <Switch checked={maintenance} onChange={handleToggleMaintenance} label="Maintenance mode" />
                 </div>
@@ -365,7 +365,7 @@ export default function SettingsPage() {
             </Section>
           </div>
 
-          <div id="branding" className="scroll-mt-24">
+          <div id="branding" className="scroll-mt-36 lg:scroll-mt-24">
             <Section title="Links & branding" description="Leave a link empty to hide its button.">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <Field label="Site name" htmlFor="lb-sitename">
@@ -390,7 +390,7 @@ export default function SettingsPage() {
             </Section>
           </div>
 
-          <div id="config" className="scroll-mt-24">
+          <div id="config" className="scroll-mt-36 lg:scroll-mt-24">
             <Section title="Discord config" description="Stored in Cloudflare R2 — no redeployment needed when you change servers. Sensitive fields are masked after saving.">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <Field label="Client ID" htmlFor="cfg-clientid">
@@ -459,26 +459,28 @@ export default function SettingsPage() {
                 </button>
                 {configSaved && <span className="text-xs text-success">Saved.</span>}
               </div>
-              <p className="mt-4 text-xs text-[#555] leading-relaxed">
+              <p className="mt-4 text-xs text-[#999] leading-relaxed">
                 Leave a field blank to fall back to the matching Vercel env var.
                 Clearing a field (erasing it and saving) removes the R2 override — env var wins again.
               </p>
 
               {/* Generated URLs */}
               {origin && (
-                <div className="mt-5 rounded-xl border border-[#1f1f1f] bg-black p-4 space-y-4">
-                  <p className="font-gmono text-[0.58rem] uppercase tracking-[0.18em] text-[#444]">Generated URLs</p>
+                <div className="mt-5 rounded-xl border border-[#26262c] bg-black p-4 space-y-4">
+                  <p className="font-gmono text-[0.62rem] uppercase tracking-[0.18em] text-[#999]">Generated URLs</p>
 
                   {/* Redirect URI — always shown */}
                   <div>
-                    <p className="font-gmono text-[0.6rem] uppercase tracking-wider text-[#3a3a3a] mb-1.5">Redirect URI — add this in Discord Developer Portal</p>
+                    <p className="font-gmono text-[0.62rem] uppercase tracking-wider text-[#8a8a8a] mb-1.5">Redirect URI — add this in Discord Developer Portal</p>
                     <div className="flex items-center gap-2">
-                      <code className="flex-1 min-w-0 text-xs text-[#777] bg-white/[0.02] border border-[#1a1a1a] rounded-lg px-3 py-2 font-gmono break-all">
+                      <code data-selectable className="flex-1 min-w-0 text-xs text-[#d4d4d4] bg-white/[0.03] border border-[#26262c] rounded-lg px-3 py-2 font-gmono break-all select-text">
                         {origin}/api/discord/callback
                       </code>
                       <button
-                        onClick={() => navigator.clipboard.writeText(`${origin}/api/discord/callback`)}
-                        className="shrink-0 h-8 px-3 rounded-lg text-xs text-[#555] hover:text-white hover:bg-white/[0.04] border border-[#1f1f1f] transition-all"
+                        type="button"
+                        data-compact
+                        onClick={() => navigator.clipboard.writeText(`${origin}/api/discord/callback`).then(() => showToast('Redirect URI copied', 'success')).catch(() => showToast('Could not copy', 'error'))}
+                        className="btn-outline shrink-0 h-9 px-3 text-xs"
                       >
                         Copy
                       </button>
@@ -487,31 +489,35 @@ export default function SettingsPage() {
 
                   {/* Verify page + Bot invite */}
                   <div>
-                    <p className="font-gmono text-[0.6rem] uppercase tracking-wider text-[#3a3a3a] mb-1.5">Verify page — share this link with your members</p>
+                    <p className="font-gmono text-[0.62rem] uppercase tracking-wider text-[#8a8a8a] mb-1.5">Verify page — share this link with your members</p>
                     <div className="flex items-center gap-2">
-                      <code className="flex-1 min-w-0 text-xs text-[#777] bg-white/[0.02] border border-[#1a1a1a] rounded-lg px-3 py-2 font-gmono break-all">
+                      <code data-selectable className="flex-1 min-w-0 text-xs text-[#d4d4d4] bg-white/[0.03] border border-[#26262c] rounded-lg px-3 py-2 font-gmono break-all select-text">
                         {origin}/-verify
                       </code>
                       <button
-                        onClick={() => navigator.clipboard.writeText(`${origin}/-verify`)}
-                        className="shrink-0 h-8 px-3 rounded-lg text-xs text-[#555] hover:text-white hover:bg-white/[0.04] border border-[#1f1f1f] transition-all"
+                        type="button"
+                        data-compact
+                        onClick={() => navigator.clipboard.writeText(`${origin}/-verify`).then(() => showToast('Verify link copied', 'success')).catch(() => showToast('Could not copy', 'error'))}
+                        className="btn-outline shrink-0 h-9 px-3 text-xs"
                       >
                         Copy
                       </button>
                     </div>
-                    <p className="mt-1.5 text-[0.65rem] text-[#3a3a3a]">Members click Verify on that page — do not share the raw Discord OAuth URL directly.</p>
+                    <p className="mt-1.5 text-[0.72rem] text-[#8a8a8a]">Members click Verify on that page — do not share the raw Discord OAuth URL directly.</p>
                   </div>
 
                   {config.discordClientId && config.discordClientId !== '••••••••' && (
                     <div>
-                      <p className="font-gmono text-[0.6rem] uppercase tracking-wider text-[#3a3a3a] mb-1.5">Bot invite URL — add bot to your server first</p>
+                      <p className="font-gmono text-[0.62rem] uppercase tracking-wider text-[#8a8a8a] mb-1.5">Bot invite URL — add bot to your server first</p>
                       <div className="flex items-center gap-2">
-                        <code className="flex-1 min-w-0 text-xs text-[#777] bg-white/[0.02] border border-[#1a1a1a] rounded-lg px-3 py-2 font-gmono break-all">
+                        <code data-selectable className="flex-1 min-w-0 text-xs text-[#d4d4d4] bg-white/[0.03] border border-[#26262c] rounded-lg px-3 py-2 font-gmono break-all select-text">
                           {`https://discord.com/oauth2/authorize?client_id=${config.discordClientId}&permissions=8&scope=bot%20applications.commands`}
                         </code>
                         <button
-                          onClick={() => navigator.clipboard.writeText(`https://discord.com/oauth2/authorize?client_id=${config.discordClientId}&permissions=8&scope=bot%20applications.commands`)}
-                          className="shrink-0 h-8 px-3 rounded-lg text-xs text-[#555] hover:text-white hover:bg-white/[0.04] border border-[#1f1f1f] transition-all"
+                          type="button"
+                          data-compact
+                          onClick={() => navigator.clipboard.writeText(`https://discord.com/oauth2/authorize?client_id=${config.discordClientId}&permissions=8&scope=bot%20applications.commands`).then(() => showToast('Bot invite URL copied', 'success')).catch(() => showToast('Could not copy', 'error'))}
+                          className="btn-outline shrink-0 h-9 px-3 text-xs"
                         >
                           Copy
                         </button>
@@ -523,7 +529,7 @@ export default function SettingsPage() {
             </Section>
           </div>
 
-          <div id="data" className="scroll-mt-24">
+          <div id="data" className="scroll-mt-36 lg:scroll-mt-24">
             <Section title="Data" description="Back up or restore the games list and basic settings as a JSON file.">
               <div className="flex flex-wrap gap-2">
                 <button onClick={handleExport} className="btn-outline h-11 px-5 text-sm"><DownloadIcon size={15} /> Export backup</button>
@@ -532,7 +538,7 @@ export default function SettingsPage() {
               </div>
               <div className="mt-6 rounded-xl border border-danger/25 bg-danger/[0.03] p-4">
                 <p className="text-sm text-white">Delete every game</p>
-                <p className="mt-0.5 text-xs text-[#8a8a8a]">Can&apos;t be undone. Export a backup first. Type <code className="font-gmono text-danger">DELETE</code> to confirm.</p>
+                <p className="mt-0.5 text-xs text-[#a3a3a3]">Can&apos;t be undone. Export a backup first. Type <code className="font-gmono text-danger">DELETE</code> to confirm.</p>
                 <div className="mt-3 flex flex-col sm:flex-row gap-2">
                   <input value={deleteConfirm} onChange={e => setDeleteConfirm(e.target.value)} placeholder="DELETE" className={`${inputCls} sm:max-w-[200px] font-gmono`} />
                   <button onClick={handleClearGames} disabled={deleteConfirm !== 'DELETE'} className={btnDanger + ' !h-11'}><TrashIcon size={14} /> Delete all games</button>
@@ -541,7 +547,7 @@ export default function SettingsPage() {
             </Section>
           </div>
 
-          <div id="account" className="scroll-mt-24">
+          <div id="account" className="scroll-mt-36 lg:scroll-mt-24">
             <Section title="Account">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <span className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center font-semibold uppercase shrink-0">{(username || 'v').slice(0, 1)}</span>

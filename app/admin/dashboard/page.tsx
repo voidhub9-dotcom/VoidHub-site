@@ -87,14 +87,14 @@ export default function AdminDashboardPage() {
           <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em] text-chrome">Your hub.<br /><span>Under control.</span></h1>
           <p className="mt-2 text-sm text-[#999]">{greeting()}, {name || 'admin'}. Manage your library, store, and site.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setRefresh(value => value + 1)} className="btn-outline h-11 px-3.5 text-xs"><RefreshIcon size={14} /> Refresh overview</button>
-          <span className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-[#1f1f1f] bg-[#0a0a0a] text-xs text-[#a3a3a3]">
-            <span className={`w-1.5 h-1.5 rounded-full ${storage === null ? 'bg-[#444]' : storage.ok ? 'bg-success' : 'bg-danger'}`} />
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setRefresh(value => value + 1)} className="btn-outline h-10 px-3.5 text-xs"><RefreshIcon size={14} /> Refresh overview</button>
+          <span className="inline-flex items-center gap-2 h-10 px-3.5 rounded-full border border-[#1f1f1f] bg-[#0a0a0a] text-xs text-[#c4c4cf]">
+            <span className={`w-1.5 h-1.5 rounded-full ${storage === null ? 'bg-[#555]' : storage.ok ? 'bg-success' : 'bg-danger'}`} />
             {storage === null ? 'Checking R2…' : storage.ok ? `R2 online${storage.latencyMs != null ? ` · ${storage.latencyMs}ms` : ''}` : 'R2 offline'}
           </span>
-          <Link href="/admin/loader" className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-[#1f1f1f] bg-[#0a0a0a] text-xs text-[#a3a3a3] hover:text-white">
-            <span className={`w-1.5 h-1.5 rounded-full ${loaderSource === null ? 'bg-[#444]' : loaderSource === 'raw-url' || loaderSource === 'database' ? 'bg-success' : 'bg-warning'}`} />
+          <Link href="/admin/loader" className="inline-flex items-center gap-2 h-10 px-3.5 rounded-full border border-[#1f1f1f] bg-[#0a0a0a] text-xs text-[#c4c4cf] hover:text-white transition-colors">
+            <span className={`w-1.5 h-1.5 rounded-full ${loaderSource === null ? 'bg-[#555]' : loaderSource === 'raw-url' || loaderSource === 'database' ? 'bg-success' : 'bg-warning'}`} />
             Loader: {loaderSource ? loaderText[loaderSource] : '…'}
           </Link>
         </div>
@@ -104,19 +104,19 @@ export default function AdminDashboardPage() {
       <StatStrip items={[
         { label: 'Games', value: gamesError ? '—' : games ? list.length : '–', sub: 'in the library' },
         { label: 'Working', value: gamesError ? '—' : games ? working : '–', sub: 'scripts running fine', dot: 'bg-success' },
-        { label: 'Updating', value: gamesError ? '—' : games ? list.length - working : '–', sub: 'need a fix', dot: list.length - working ? 'bg-warning' : 'bg-[#333]' },
+        { label: 'Updating', value: gamesError ? '—' : games ? list.length - working : '–', sub: 'need a fix', dot: list.length - working ? 'bg-warning' : 'bg-[#444]' },
         { label: 'New this week', value: gamesError ? '—' : games ? fresh : '–', sub: 'added this week', dot: 'bg-white' },
       ]} />
 
       <AdminDirectory />
 
-      <h2 className="text-xl font-semibold tracking-tight mb-4">Recent changes & shortcuts</h2>
+      <h2 className="text-xl font-semibold tracking-tight mb-4">Recent changes &amp; shortcuts</h2>
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 items-start">
         {/* Recent games */}
         <section className="rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden">
           <div className="flex items-center justify-between px-5 h-14 border-b border-[#161616]">
             <h2 className="text-base font-semibold tracking-tight text-white">Latest games</h2>
-            <Link href="/admin/games" className="text-xs text-[#8a8a8a] hover:text-white flex items-center gap-1">All games <ChevronRightIcon size={12} /></Link>
+            <Link href="/admin/games" className="text-xs text-[#a3a3a3] hover:text-white flex items-center gap-1">All games <ChevronRightIcon size={12} /></Link>
           </div>
           {gamesError ? (
             <div className="px-5 py-8" role="alert"><p className="text-white">Game data is unavailable</p><p className="mt-2 text-sm text-[#999]">Refresh the overview or check your session. Existing games have not been removed.</p></div>
@@ -125,7 +125,7 @@ export default function AdminDashboardPage() {
           ) : list.length === 0 ? (
             <div className="px-5 py-12 text-center">
               <p className="text-white">No games yet</p>
-              <p className="mt-1 text-sm text-[#6b6b6b]">Paste a Roblox link and it fills itself in.</p>
+              <p className="mt-1 text-sm text-[#999]">Paste a Roblox link and it fills itself in.</p>
               <Link href="/admin/games?action=add" className="btn-white h-10 px-5 mt-5 text-sm"><PlusIcon size={14} /> Add your first game</Link>
             </div>
           ) : (
@@ -137,7 +137,7 @@ export default function AdminDashboardPage() {
 
         <div className="flex flex-col gap-6">
           {/* Quick actions */}
-          <section className="grid grid-cols-2 gap-2">
+          <section className="admin-bare-section grid grid-cols-2 gap-2.5" aria-label="Quick actions">
             {[
               { href: '/admin/games?action=add', icon: PlusIcon, label: 'Add game', primary: true },
               { href: '/admin/loader', icon: TerminalIcon, label: 'Edit loader' },
@@ -147,10 +147,10 @@ export default function AdminDashboardPage() {
               <Link
                 key={a.href}
                 href={a.href}
-                className={`group rounded-2xl border p-4 flex flex-col gap-6 transition-colors ${a.primary ? 'bg-white text-black border-white hover:bg-[#e9e9e9]' : 'border-[#1c1c1c] bg-[#070707] text-white hover:border-[#333]'}`}
+                className={`group rounded-2xl border p-4 flex flex-col gap-6 transition-all ${a.primary ? 'bg-white text-black border-white hover:bg-[#e9e9e9]' : 'border-[#323239] bg-gradient-to-br from-[#1d1d21] to-[#121214] text-white hover:border-[#666674]'}`}
               >
                 <a.icon size={18} />
-                <span className="flex items-center justify-between text-sm font-medium">{a.label}<ChevronRightIcon size={14} className="opacity-50 group-hover:translate-x-0.5 transition-transform" /></span>
+                <span className="flex items-center justify-between text-sm font-medium">{a.label}<ChevronRightIcon size={14} className="opacity-60 group-hover:translate-x-0.5 transition-transform" /></span>
               </Link>
             ))}
           </section>
@@ -159,9 +159,9 @@ export default function AdminDashboardPage() {
           <section className="rounded-2xl border border-[#1c1c1c] bg-[#070707] p-5">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-base font-semibold tracking-tight text-white">Public loadstring</h2>
-              <span className="font-gmono text-[0.62rem] text-[#6b6b6b]">{copies} copies here</span>
+              <span className="font-gmono text-[0.62rem] text-[#999]">{copies} copies here</span>
             </div>
-            <code className="block rounded-xl border border-[#1a1a1a] bg-black px-3.5 py-3 font-gmono text-[0.72rem] text-[#d4d4d4] break-all">{loadstring}</code>
+            <code data-selectable className="block rounded-xl border border-[#26262c] bg-black px-3.5 py-3 font-gmono text-[0.72rem] text-[#d4d4d4] break-all select-text">{loadstring}</code>
             <div className="mt-3 flex gap-2">
               <button onClick={copyLoadstring} className="btn-outline h-9 px-4 text-xs"><CopyIcon size={13} /> Copy</button>
               <a href="/" target="_blank" rel="noopener noreferrer" className="btn-outline h-9 px-4 text-xs"><ExternalIcon size={13} /> View site</a>

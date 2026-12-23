@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { SearchIcon, RefreshIcon, TrashIcon, DiscordIcon } from '@/components/Icons'
+import { PageHead, StatStrip, Empty, inputCls } from '@/components/AdminUI'
 import { useToast } from '@/components/Toast'
 import type { DiscordMember } from '@/lib/kv'
 
@@ -45,24 +46,11 @@ function Avatar({ member, size = 38 }: { member: DiscordMember; size?: number })
     />
   ) : (
     <span
-      className="rounded-full bg-[#5865F2]/15 text-[#7289da] flex items-center justify-center shrink-0 font-semibold ring-1 ring-[#5865F2]/20"
+      className="rounded-full bg-[#5865F2]/15 text-[#8ea1e1] flex items-center justify-center shrink-0 font-semibold ring-1 ring-[#5865F2]/25"
       style={{ width: size, height: size, fontSize: size * 0.38 }}
     >
       {initials}
     </span>
-  )
-}
-
-function Stat({ label, value, sub, dot }: { label: string; value: string | number; sub: string; dot?: string }) {
-  return (
-    <div className="flex flex-col gap-1 p-5 rounded-2xl border border-[#1c1c1c] bg-[#070707]">
-      <div className="flex items-center gap-2">
-        {dot && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} />}
-        <span className="font-gmono text-[0.6rem] uppercase tracking-[0.18em] text-[#555]">{label}</span>
-      </div>
-      <p className="text-3xl font-semibold tracking-[-0.03em] text-chrome">{value}</p>
-      <p className="text-xs text-[#555]">{sub}</p>
-    </div>
   )
 }
 
@@ -72,70 +60,75 @@ function MemberRow({ m, acting, onManage }: {
   onManage: (action: string) => void
 }) {
   return (
-    <li className={`group flex items-center gap-3.5 px-5 py-3.5 transition-colors hover:bg-white/[0.02] ${m.banned ? 'opacity-40' : ''}`}>
+    <li className={`group flex flex-wrap sm:flex-nowrap items-center gap-3.5 px-5 py-3.5 transition-colors hover:bg-white/[0.02] ${m.banned ? 'opacity-50' : ''}`}>
       <Avatar member={m} size={38} />
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-[0.9rem] font-medium text-white truncate">{m.displayName}</span>
           {m.displayName !== m.username && (
-            <span className="text-[0.72rem] text-[#4a4a4a] truncate">@{m.username}</span>
+            <span className="text-[0.75rem] text-[#999] truncate">@{m.username}</span>
           )}
           {m.accessToken && (
-            <span className="inline-flex items-center h-[18px] px-2 rounded-full bg-success/10 border border-success/20 font-gmono text-[0.5rem] uppercase tracking-wider text-success">
+            <span className="inline-flex items-center h-[18px] px-2 rounded-full bg-success/10 border border-success/25 font-gmono text-[0.52rem] uppercase tracking-wider text-success">
               verified
             </span>
           )}
           {m.banned && (
-            <span className="inline-flex items-center h-[18px] px-2 rounded-full bg-danger/10 border border-danger/20 font-gmono text-[0.5rem] uppercase tracking-wider text-danger">
+            <span className="inline-flex items-center h-[18px] px-2 rounded-full bg-danger/10 border border-danger/25 font-gmono text-[0.52rem] uppercase tracking-wider text-danger">
               banned
             </span>
           )}
         </div>
-        <p className="mt-0.5 text-[0.7rem] text-[#444] font-gmono">
+        <p className="mt-0.5 text-[0.72rem] text-[#8a8a8a] font-gmono">
           {m.discordId}
-          <span className="mx-1.5 text-[#2a2a2a]">·</span>
+          <span className="mx-1.5 text-[#555]">·</span>
           {timeAgo(m.verifiedAt)}
           {m.roles.length > 0 && (
-            <><span className="mx-1.5 text-[#2a2a2a]">·</span>{m.roles.length} role{m.roles.length !== 1 ? 's' : ''}</>
+            <><span className="mx-1.5 text-[#555]">·</span>{m.roles.length} role{m.roles.length !== 1 ? 's' : ''}</>
           )}
         </p>
       </div>
 
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-1 w-full sm:w-auto justify-end sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
         {!m.banned ? (
           <>
             <button
+              data-compact
               onClick={() => onManage('kick')}
               disabled={acting}
-              className="h-8 px-3 rounded-lg text-xs text-[#6b6b6b] hover:text-warning hover:bg-warning/8 transition-all disabled:opacity-30"
+              className="h-8 px-3 rounded-lg text-xs text-[#a3a3a3] hover:text-warning hover:bg-warning/10 transition-all disabled:opacity-30"
             >
               Kick
             </button>
             <button
+              data-compact
               onClick={() => onManage('ban')}
               disabled={acting}
-              className="h-8 px-3 rounded-lg text-xs text-[#6b6b6b] hover:text-danger hover:bg-danger/8 transition-all disabled:opacity-30"
+              className="h-8 px-3 rounded-lg text-xs text-[#a3a3a3] hover:text-danger hover:bg-danger/10 transition-all disabled:opacity-30"
             >
               Ban
             </button>
           </>
         ) : (
           <button
+            data-compact
             onClick={() => onManage('unban')}
             disabled={acting}
-            className="h-8 px-3 rounded-lg text-xs text-[#6b6b6b] hover:text-success hover:bg-success/8 transition-all disabled:opacity-30"
+            className="h-8 px-3 rounded-lg text-xs text-[#a3a3a3] hover:text-success hover:bg-success/10 transition-all disabled:opacity-30"
           >
             Unban
           </button>
         )}
         <button
+          data-compact
           onClick={() => onManage('remove_member')}
           disabled={acting}
           title="Remove from database"
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-[#3a3a3a] hover:text-danger hover:bg-danger/8 transition-all disabled:opacity-30"
+          aria-label={`Remove ${m.displayName}`}
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-[#8a8a8a] hover:text-danger hover:bg-danger/10 transition-all disabled:opacity-30"
         >
-          <TrashIcon size={13} />
+          <TrashIcon size={14} />
         </button>
       </div>
     </li>
@@ -201,96 +194,76 @@ export default function AdminDiscordPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <p className="font-gmono text-[0.62rem] uppercase tracking-[0.2em] text-[#555] mb-2">Manage</p>
-          <h1 className="text-3xl font-semibold tracking-[-0.035em] text-chrome">Discord Members</h1>
-          <p className="mt-1.5 text-sm text-[#6b6b6b] max-w-md">
-            Members who verified through the site or were synced from your Discord server.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={load}
-            disabled={loading}
-            className="btn-outline h-10 px-4 text-sm gap-2"
-          >
-            <RefreshIcon size={14} className={loading ? 'animate-spin' : ''} />
-            Refresh
-          </button>
-          <button
-            onClick={sync}
-            disabled={syncing}
-            className="btn-white h-10 px-5 text-sm gap-2"
-          >
-            {syncing
-              ? <RefreshIcon size={14} className="animate-spin" />
-              : <DiscordIcon size={14} />}
-            {syncing ? 'Syncing…' : 'Sync Discord'}
-          </button>
-        </div>
-      </header>
+      <PageHead
+        eyebrow="Manage"
+        title="Discord members"
+        subtitle="Members who verified through the site or were synced from your Discord server."
+        actions={
+          <>
+            <button onClick={load} disabled={loading} className="btn-outline h-10 px-4 text-sm">
+              <RefreshIcon size={14} className={loading ? 'animate-spin' : ''} />
+              Refresh
+            </button>
+            <button onClick={sync} disabled={syncing} className="btn-white h-10 px-5 text-sm">
+              {syncing ? <RefreshIcon size={14} className="animate-spin" /> : <DiscordIcon size={14} />}
+              {syncing ? 'Syncing…' : 'Sync Discord'}
+            </button>
+          </>
+        }
+      />
 
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-3 mb-6">
-        <Stat label="Total" value={loading ? '–' : members.length} sub="in database" />
-        <Stat label="Verified" value={loading ? '–' : verified} sub="via site OAuth" dot="bg-success" />
-        <Stat label="Banned" value={loading ? '–' : banned} sub="flagged" dot={banned ? 'bg-danger' : 'bg-[#2a2a2a]'} />
-      </div>
+      <StatStrip items={[
+        { label: 'Total', value: loading ? '–' : members.length, sub: 'in database' },
+        { label: 'Verified', value: loading ? '–' : verified, sub: 'via site OAuth', dot: 'bg-success' },
+        { label: 'Banned', value: loading ? '–' : banned, sub: 'flagged', dot: banned ? 'bg-danger' : 'bg-[#444]' },
+      ]} />
 
       {/* Search */}
       <div className="relative mb-4">
-        <SearchIcon size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#444] pointer-events-none" />
+        <SearchIcon size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8a8a8a] pointer-events-none" />
         <input
           type="search"
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search by name or ID…"
-          className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#080808] border border-[#1f1f1f] text-sm text-white placeholder:text-[#3a3a3a] focus:outline-none focus:border-[#333] transition-colors"
+          className={`${inputCls} !pl-10`}
         />
       </div>
 
       {/* List */}
       {loading ? (
-        <div className="rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden divide-y divide-[#121212]">
+        <div className="admin-section rounded-2xl border border-[#26262c] overflow-hidden divide-y divide-[#1a1a1f]">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="flex items-center gap-3.5 px-5 py-3.5">
-              <div className="w-[38px] h-[38px] rounded-full bg-[#111] animate-pulse shrink-0" />
+              <div className="w-[38px] h-[38px] rounded-full bg-[#18181c] animate-pulse shrink-0" />
               <div className="flex-1 space-y-2">
-                <div className="h-3 w-36 rounded-full bg-[#111] animate-pulse" />
-                <div className="h-2.5 w-52 rounded-full bg-[#0d0d0d] animate-pulse" />
+                <div className="h-3 w-36 rounded-full bg-[#18181c] animate-pulse" />
+                <div className="h-2.5 w-52 rounded-full bg-[#141418] animate-pulse" />
               </div>
             </div>
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-2xl border border-[#1c1c1c] bg-[#070707] flex flex-col items-center justify-center py-16 px-6 text-center">
-          <span className="w-12 h-12 rounded-2xl bg-[#0f0f0f] border border-[#1a1a1a] flex items-center justify-center mb-4">
-            <DiscordIcon size={20} className="text-[#3a3a3a]" />
-          </span>
-          <p className="text-[0.95rem] font-medium text-white">
-            {members.length === 0 ? 'No members yet' : 'No results'}
-          </p>
-          <p className="mt-1.5 text-sm text-[#555] max-w-xs">
-            {members.length === 0
-              ? 'Members show up here after verifying on /-verify or after a Discord sync.'
-              : 'Nothing matched that search. Try a username or Discord ID.'}
-          </p>
-          {members.length === 0 && (
-            <button onClick={sync} disabled={syncing} className="btn-outline h-9 px-4 text-xs mt-5 gap-2">
+        <Empty
+          icon={<DiscordIcon size={20} />}
+          title={members.length === 0 ? 'No members yet' : 'No results'}
+          body={members.length === 0
+            ? 'Members show up here after verifying on /-verify or after a Discord sync.'
+            : 'Nothing matched that search. Try a username or Discord ID.'}
+          action={members.length === 0 ? (
+            <button onClick={sync} disabled={syncing} className="btn-outline h-10 px-4 text-xs">
               <DiscordIcon size={13} /> Sync from Discord
             </button>
-          )}
-        </div>
+          ) : undefined}
+        />
       ) : (
-        <div className="rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden divide-y divide-[#111]">
-          <div className="flex items-center justify-between px-5 h-11 border-b border-[#141414]">
-            <span className="font-gmono text-[0.58rem] uppercase tracking-[0.18em] text-[#444]">
+        <div className="admin-section rounded-2xl border border-[#26262c] overflow-hidden divide-y divide-[#1c1c22]">
+          <div className="flex items-center justify-between px-5 h-11">
+            <span className="font-gmono text-[0.62rem] uppercase tracking-[0.18em] text-[#999]">
               {visible.length} member{visible.length !== 1 ? 's' : ''}{search && ` matching "${search}"`}
             </span>
           </div>
-          <ul>
+          <ul className="divide-y divide-[#1c1c22]">
             {visible.map(m => (
               <MemberRow
                 key={m.discordId}
@@ -304,23 +277,23 @@ export default function AdminDiscordPage() {
       )}
 
       {/* Setup callout */}
-      <div className="mt-6 rounded-2xl border border-[#1a1a1a] bg-[#060606] p-5">
-        <p className="font-gmono text-[0.58rem] uppercase tracking-[0.2em] text-[#444] mb-3">Setup</p>
-        <div className="space-y-2 text-xs text-[#555] leading-relaxed">
+      <div className="mt-6 rounded-2xl border border-[#26262c] bg-[#111114] p-5">
+        <p className="font-gmono text-[0.62rem] uppercase tracking-[0.2em] text-[#999] mb-3">Setup</p>
+        <div className="space-y-2 text-xs text-[#a3a3a3] leading-relaxed">
           <p>
             Enter your Bot Token, Guild ID, Client ID, Client Secret and Verified Role ID in{' '}
-            <a href="/admin/settings#config" className="text-[#888] hover:text-white underline underline-offset-2 transition-colors">
+            <a href="/admin/settings#config" className="text-white hover:underline underline-offset-2 transition-colors">
               Settings → Discord config
             </a>
             {' '}— saved to R2, no redeployment needed when you switch servers.
           </p>
           <p>
             Only{' '}
-            <code className="font-gmono text-[#888] bg-white/[0.04] px-1 py-px rounded">NEXT_PUBLIC_SITE_URL</code>{' '}
+            <code className="font-gmono text-white bg-white/[0.06] px-1.5 py-0.5 rounded">NEXT_PUBLIC_SITE_URL</code>{' '}
             still needs to be a Vercel env var. Add{' '}
-            <code className="font-gmono text-[#888] bg-white/[0.04] px-1 py-px rounded">/api/discord/callback</code>{' '}
-            to your Discord app's redirect URIs. Verify page lives at{' '}
-            <code className="font-gmono text-[#888] bg-white/[0.04] px-1 py-px rounded">/-verify</code>.
+            <code className="font-gmono text-white bg-white/[0.06] px-1.5 py-0.5 rounded">/api/discord/callback</code>{' '}
+            to your Discord app&apos;s redirect URIs. Verify page lives at{' '}
+            <code className="font-gmono text-white bg-white/[0.06] px-1.5 py-0.5 rounded">/-verify</code>.
           </p>
         </div>
       </div>

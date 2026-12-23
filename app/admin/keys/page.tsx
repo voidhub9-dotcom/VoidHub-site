@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { KeyIcon, PlusIcon, TrashIcon, CheckIcon, EditIcon, RefreshIcon } from '@/components/Icons'
+import { KeyIcon, PlusIcon, TrashIcon, CheckIcon, EditIcon, RefreshIcon, ExternalIcon } from '@/components/Icons'
 import Modal from '@/components/Modal'
+import { PageHead, StatStrip, Section, Badge, Field, Switch, Empty, inputCls, textareaCls, btnDanger } from '@/components/AdminUI'
 import { useToast } from '@/components/Toast'
 import ImageUploadInput from '@/components/ImageUploadInput'
 
@@ -171,458 +172,395 @@ export default function AdminKeysPage() {
 
   if (loading || !config) {
     return (
-      <div className="void-card p-10 text-center">
-        <RefreshIcon size={22} className="text-silver-muted animate-spin mx-auto" />
+      <div className="max-w-5xl mx-auto py-24 flex justify-center">
+        <div className="w-8 h-8 border-2 border-white/15 border-t-white rounded-full animate-spin" />
         <span className="sr-only">Loading</span>
       </div>
     )
   }
 
+  const activeProviders = config.providers.filter(p => p.enabled).length
+
   return (
-    <div>
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-          <h1 className="font-heading text-xl text-white tracking-wider">KEY PAGE</h1>
-          <p className="font-body text-sm text-silver-muted mt-1">
-            Control the public <span className="font-mono text-white">/getkey</span> page — texts, links, and options are all editable here
-          </p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <a href="/getkey" target="_blank" rel="noopener noreferrer" className="btn-ghost">
-            VIEW PAGE
-          </a>
-          <button onClick={openAdd} className="btn-primary flex items-center gap-2">
-            <PlusIcon size={16} />
-            ADD OPTION
-          </button>
-        </div>
-      </div>
+    <div className="max-w-5xl mx-auto">
+      <PageHead
+        eyebrow="Content"
+        title="Key page"
+        subtitle={<>Control the public <code className="font-gmono text-white">/getkey</code> page — copy, Discord gate, and provider links.</>}
+        actions={
+          <>
+            <a href="/getkey" target="_blank" rel="noopener noreferrer" className="btn-outline h-10 px-4 text-sm">
+              <ExternalIcon size={14} /> View page
+            </a>
+            <button onClick={openAdd} className="btn-white h-10 px-5 text-sm">
+              <PlusIcon size={14} /> Add option
+            </button>
+          </>
+        }
+      />
 
-      {/* Master toggle banner */}
-      <div className={`rounded-lg border p-4 mb-6 flex flex-col sm:flex-row sm:items-center gap-4 ${
-        config.enabled ? 'border-success/40 bg-success/5' : 'border-border-dim bg-black-card'
-      }`}>
-        <div className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${
-          config.enabled ? 'bg-success/15 text-success' : 'bg-black-elevated text-silver-muted'
-        }`}>
-          <KeyIcon size={22} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="font-body text-sm text-white">
-            Key page is{' '}
-            <span className={config.enabled ? 'text-success font-semibold' : 'text-silver-muted font-semibold'}>
-              {config.enabled ? 'LIVE' : 'HIDDEN'}
-            </span>
-          </p>
-          <p className="font-body text-xs text-silver-muted mt-0.5">
-            {config.enabled
-              ? 'Visitors can access /getkey and the GET KEY button shows in the navbar.'
-              : 'The /getkey page shows a "not available" message and the navbar button is hidden.'}
-          </p>
-        </div>
-        <button
-          onClick={() => persist({ ...config, enabled: !config.enabled }, config.enabled ? 'Key page hidden' : 'Key page is now live')}
-          disabled={saving}
-          className={`shrink-0 px-5 py-2.5 rounded-md font-heading text-xs tracking-wider transition-all duration-200 border ${
-            config.enabled
-              ? 'border-danger/40 text-danger hover:bg-danger/10'
-              : 'border-success/40 text-success hover:bg-success/10'
-          } disabled:opacity-50`}
-        >
-          {saving ? '...' : config.enabled ? 'HIDE PAGE' : 'GO LIVE'}
-        </button>
-      </div>
+      <StatStrip items={[
+        { label: 'Status', value: config.enabled ? 'Live' : 'Hidden', sub: 'public /getkey page', dot: config.enabled ? 'bg-success' : 'bg-[#555]' },
+        { label: 'Options', value: config.providers.length, sub: 'total providers' },
+        { label: 'Active', value: activeProviders, sub: 'visible to visitors', dot: 'bg-success' },
+        { label: 'Discord gate', value: config.requireDiscord ? 'On' : 'Off', sub: 'join before keys', dot: config.requireDiscord ? 'bg-white' : 'bg-[#555]' },
+      ]} />
 
-      {/* Page settings */}
-      <div className="admin-panel p-5 mb-6 flex flex-col gap-4">
-        <h2 className="font-heading text-sm text-white tracking-wider">PAGE TEXT</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="kp-title" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-              Title
-            </label>
-            <input
-              id="kp-title"
-              type="text"
-              value={config.title}
-              onChange={e => updateField('title', e.target.value)}
-              placeholder="Get Your Key"
-              className="void-input"
-            />
+      {/* Master visibility toggle */}
+      <Section
+        title="Public visibility"
+        badge={<Badge tone={config.enabled ? 'good' : 'neutral'}>{config.enabled ? 'Live' : 'Hidden'}</Badge>}
+        description={
+          config.enabled
+            ? 'Visitors can open /getkey and pick from your active key options.'
+            : 'The /getkey page currently shows an offline notice.'
+        }
+        actions={
+          <Switch
+            checked={config.enabled}
+            disabled={saving}
+            label="Key page live"
+            onChange={v => persist({ ...config, enabled: v }, v ? 'Key page is now live' : 'Key page hidden')}
+          />
+        }
+        className="mb-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#26262c] bg-black px-4 py-3.5">
+          <div className="min-w-0">
+            <p className="text-sm text-white">Discord gate</p>
+            <p className="text-xs text-[#999] mt-0.5">Require visitors to join your Discord before showing key options.</p>
           </div>
-          <div>
-            <label htmlFor="kp-subtitle" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-              Subtitle
-            </label>
-            <input
-              id="kp-subtitle"
-              type="text"
-              value={config.subtitle}
-              onChange={e => updateField('subtitle', e.target.value)}
-              placeholder="Complete one of the options below to receive your key."
-              className="void-input"
-            />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="kp-instructions" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-            Extra instructions <span className="text-silver-faint normal-case">(optional)</span>
-          </label>
-          <textarea
-            id="kp-instructions"
-            value={config.instructions}
-            onChange={e => updateField('instructions', e.target.value)}
-            placeholder="e.g. Keys last 24 hours. Do not share your key."
-            className="void-input min-h-[70px] resize-y"
+          <Switch
+            checked={config.requireDiscord}
+            onChange={v => updateField('requireDiscord', v)}
+            label="Require Discord join"
           />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="kp-banner" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-              Banner image <span className="text-silver-faint normal-case">(optional)</span>
-            </label>
-            <ImageUploadInput
-              id="kp-banner"
-              value={config.bannerImageUrl}
-              onChange={url => updateField('bannerImageUrl', url)}
-              placeholder="https://... or upload"
-            />
-          </div>
-          <div>
-            <label htmlFor="kp-footer" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-              Footer note <span className="text-silver-faint normal-case">(optional)</span>
-            </label>
-            <input
-              id="kp-footer"
-              type="text"
-              value={config.footerNote}
-              onChange={e => updateField('footerNote', e.target.value)}
-              placeholder="e.g. Keys reset daily at 00:00 UTC"
-              className="void-input"
-            />
-          </div>
-        </div>
-        {config.bannerImageUrl.trim() && (
-          <div className="rounded-lg overflow-hidden border border-border-dim">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={config.bannerImageUrl} alt="Banner preview" className="w-full max-h-36 object-cover" />
+        {config.requireDiscord && (
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Gate text" htmlFor="kp-gate">
+              <input
+                id="kp-gate"
+                type="text"
+                value={config.discordGateText}
+                onChange={e => updateField('discordGateText', e.target.value)}
+                placeholder="You need to join our Discord server before you can access the key system."
+                className={inputCls}
+              />
+            </Field>
+            <Field label="Discord link override" htmlFor="kp-discord" hint="Optional — uses site Discord invite if empty.">
+              <input
+                id="kp-discord"
+                type="url"
+                value={config.discordUrlOverride}
+                onChange={e => updateField('discordUrlOverride', e.target.value)}
+                placeholder="https://discord.gg/…"
+                className={inputCls}
+              />
+            </Field>
           </div>
         )}
+      </Section>
 
-        <div className="border-t border-border-dim pt-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="font-body text-sm text-white">Discord gate</p>
-              <p className="font-body text-xs text-silver-muted mt-0.5">
-                Require visitors to join your Discord before showing the key options
-              </p>
-            </div>
-            <button
-              onClick={() => updateField('requireDiscord', !config.requireDiscord)}
-              aria-pressed={config.requireDiscord}
-              className={`shrink-0 px-4 py-2 rounded-md font-heading text-xs tracking-wider border transition-colors duration-200 ${
-                config.requireDiscord
-                  ? 'border-success/40 text-success bg-success/10'
-                  : 'border-border-dim text-silver-muted hover:text-white'
-              }`}
-            >
-              {config.requireDiscord ? 'ON' : 'OFF'}
-            </button>
+      {/* Page settings */}
+      <Section title="Page content" description="Text, instructions, and optional banner shown on /getkey." className="mb-6">
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Title" htmlFor="kp-title">
+              <input
+                id="kp-title"
+                type="text"
+                value={config.title}
+                onChange={e => updateField('title', e.target.value)}
+                placeholder="Get Your Key"
+                className={inputCls}
+              />
+            </Field>
+            <Field label="Subtitle" htmlFor="kp-subtitle">
+              <input
+                id="kp-subtitle"
+                type="text"
+                value={config.subtitle}
+                onChange={e => updateField('subtitle', e.target.value)}
+                placeholder="Complete one of the options below to receive your key."
+                className={inputCls}
+              />
+            </Field>
           </div>
-          {config.requireDiscord && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="kp-gate" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-                  Gate text
-                </label>
-                <input
-                  id="kp-gate"
-                  type="text"
-                  value={config.discordGateText}
-                  onChange={e => updateField('discordGateText', e.target.value)}
-                  placeholder="You need to join our Discord server before you can access the key system."
-                  className="void-input"
-                />
-              </div>
-              <div>
-                <label htmlFor="kp-discord" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-                  Discord link override <span className="text-silver-faint normal-case">(optional — uses site Discord if empty)</span>
-                </label>
-                <input
-                  id="kp-discord"
-                  type="url"
-                  value={config.discordUrlOverride}
-                  onChange={e => updateField('discordUrlOverride', e.target.value)}
-                  placeholder="https://discord.gg/..."
-                  className="void-input"
-                />
-              </div>
+
+          <Field label="Extra instructions" htmlFor="kp-instructions" hint="Optional callout shown above the options list.">
+            <textarea
+              id="kp-instructions"
+              value={config.instructions}
+              onChange={e => updateField('instructions', e.target.value)}
+              placeholder="e.g. Keys last 24 hours. Do not share your key."
+              rows={2}
+              className={textareaCls}
+            />
+          </Field>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Banner image" htmlFor="kp-banner" hint="Optional wide image displayed at the top.">
+              <ImageUploadInput
+                id="kp-banner"
+                value={config.bannerImageUrl}
+                onChange={url => updateField('bannerImageUrl', url)}
+                placeholder="https://… or upload"
+              />
+            </Field>
+            <Field label="Footer note" htmlFor="kp-footer" hint="Optional note shown below the options.">
+              <input
+                id="kp-footer"
+                type="text"
+                value={config.footerNote}
+                onChange={e => updateField('footerNote', e.target.value)}
+                placeholder="e.g. Keys reset daily at 00:00 UTC"
+                className={inputCls}
+              />
+            </Field>
+          </div>
+
+          {config.bannerImageUrl.trim() && (
+            <div className="rounded-xl overflow-hidden border border-[#26262c]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={config.bannerImageUrl} alt="Banner preview" className="w-full max-h-36 object-cover" />
             </div>
           )}
-        </div>
 
-        <button
-          onClick={() => persist(config, 'Page settings saved')}
-          disabled={saving}
-          className="btn-primary self-end disabled:opacity-50"
-        >
-          {saving ? 'SAVING...' : 'SAVE SETTINGS'}
-        </button>
-      </div>
+          <div className="flex justify-end pt-2">
+            <button
+              onClick={() => persist(config, 'Page settings saved')}
+              disabled={saving}
+              className="btn-white h-10 px-5 text-sm disabled:opacity-50"
+            >
+              {saving ? <RefreshIcon size={14} className="animate-spin" /> : <CheckIcon size={14} />}
+              {saving ? 'Saving…' : 'Save settings'}
+            </button>
+          </div>
+        </div>
+      </Section>
 
       {/* Key options */}
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="font-heading text-sm text-white tracking-wider">
-          KEY OPTIONS <span className="text-silver-muted">({config.providers.length})</span>
-        </h2>
-      </div>
-
-      {config.providers.length === 0 ? (
-        <div className="void-card p-10 text-center">
-          <KeyIcon size={28} className="text-silver-faint mx-auto mb-3" />
-          <p className="font-body text-sm text-silver-muted">No key options yet.</p>
-          <p className="font-body text-xs text-silver-faint mt-1">
-            Add options like Linkvertise, Work.ink, Lootlabs, or a direct Discord link.
-          </p>
-          <button onClick={openAdd} className="btn-primary mt-4 inline-flex items-center gap-2">
-            <PlusIcon size={16} />
-            ADD YOUR FIRST OPTION
+      <Section
+        title="Key options"
+        badge={<Badge>{config.providers.length}</Badge>}
+        description="Linkvertise, Work.ink, Lootlabs, or direct links shown to visitors."
+        actions={
+          <button onClick={openAdd} className="btn-outline h-9 px-3.5 text-xs">
+            <PlusIcon size={13} /> Add option
           </button>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {config.providers.map((p, i) => (
-            <div
-              key={p.id}
-              className={`void-card p-4 flex items-center gap-3 ${p.enabled ? '' : 'opacity-50'}`}
-            >
-              {/* Reorder */}
-              <div className="flex flex-col shrink-0">
-                <button
-                  onClick={() => moveProvider(i, -1)}
-                  disabled={i === 0 || saving}
-                  className="text-silver-muted hover:text-white disabled:opacity-30 text-[0.6rem] leading-tight px-1 transition-colors duration-200"
-                  aria-label={`Move ${p.name} up`}
-                >
-                  ▲
-                </button>
-                <button
-                  onClick={() => moveProvider(i, 1)}
-                  disabled={i === config.providers.length - 1 || saving}
-                  className="text-silver-muted hover:text-white disabled:opacity-30 text-[0.6rem] leading-tight px-1 transition-colors duration-200"
-                  aria-label={`Move ${p.name} down`}
-                >
-                  ▼
-                </button>
-              </div>
-
-              {/* Icon */}
-              {p.iconUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.iconUrl} alt="" className="w-10 h-10 rounded-md object-cover shrink-0" />
-              ) : (
-                <div className="w-10 h-10 rounded-md bg-black-elevated text-white font-heading flex items-center justify-center shrink-0">
-                  {p.name.charAt(0).toUpperCase() || '?'}
+        }
+      >
+        {config.providers.length === 0 ? (
+          <Empty
+            icon={<KeyIcon size={20} />}
+            title="No key options yet"
+            body="Add options like Linkvertise, Work.ink, Lootlabs, or a direct Discord link."
+            action={
+              <button onClick={openAdd} className="btn-white h-10 px-5 text-sm">
+                <PlusIcon size={14} /> Add your first option
+              </button>
+            }
+          />
+        ) : (
+          <ul className="rounded-xl border border-[#26262c] bg-black/40 divide-y divide-[#1c1c22] overflow-hidden">
+            {config.providers.map((p, i) => (
+              <li
+                key={p.id}
+                className={`flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 py-3.5 transition-opacity ${p.enabled ? '' : 'opacity-55'}`}
+              >
+                {/* Reorder */}
+                <div className="flex flex-col gap-0.5 shrink-0">
+                  <button
+                    data-compact
+                    onClick={() => moveProvider(i, -1)}
+                    disabled={i === 0 || saving}
+                    className="w-6 h-5 rounded flex items-center justify-center text-[#8a8a8a] hover:text-white hover:bg-white/[0.06] disabled:opacity-20 text-[0.6rem] transition-colors"
+                    aria-label={`Move ${p.name} up`}
+                  >
+                    ▲
+                  </button>
+                  <button
+                    data-compact
+                    onClick={() => moveProvider(i, 1)}
+                    disabled={i === config.providers.length - 1 || saving}
+                    className="w-6 h-5 rounded flex items-center justify-center text-[#8a8a8a] hover:text-white hover:bg-white/[0.06] disabled:opacity-20 text-[0.6rem] transition-colors"
+                    aria-label={`Move ${p.name} down`}
+                  >
+                    ▼
+                  </button>
                 </div>
-              )}
 
-              {/* Info */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-body text-sm font-semibold text-white truncate">{p.name}</span>
-                  {p.badge && (
-                    <span className="px-1.5 py-0.5 rounded border border-success/40 bg-success/10 text-success font-body text-[0.6rem] uppercase tracking-wider">
-                      {p.badge}
-                    </span>
-                  )}
+                {/* Icon */}
+                {p.iconUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.iconUrl} alt="" className="w-10 h-10 rounded-xl object-cover shrink-0 border border-[#26262c]" />
+                ) : (
+                  <div className="w-10 h-10 rounded-xl border border-[#26262c] bg-[#141418] text-white font-semibold text-sm flex items-center justify-center shrink-0">
+                    {p.name.charAt(0).toUpperCase() || '?'}
+                  </div>
+                )}
+
+                {/* Info */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-medium text-white truncate">{p.name}</span>
+                    {p.badge && <Badge tone="good">{p.badge}</Badge>}
+                  </div>
+                  <p className="text-xs text-[#999] truncate mt-0.5">{p.description || p.url}</p>
                 </div>
-                <p className="font-body text-xs text-silver-muted truncate mt-0.5">
-                  {p.description || p.url}
-                </p>
-              </div>
 
-              {/* Actions */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  onClick={() => toggleProvider(i)}
-                  disabled={saving}
-                  aria-pressed={p.enabled}
-                  className={`px-2.5 py-1 rounded border font-body text-[0.65rem] uppercase tracking-wider transition-colors duration-200 ${
-                    p.enabled
-                      ? 'border-success/40 text-success bg-success/10'
-                      : 'border-border-dim text-silver-muted hover:text-white'
-                  }`}
-                >
-                  {p.enabled ? 'On' : 'Off'}
-                </button>
-                <button
-                  onClick={() => openEdit(i)}
-                  className="p-1.5 rounded text-silver-muted hover:text-white hover:bg-black-elevated transition-colors duration-200"
-                  aria-label={`Edit ${p.name}`}
-                >
-                  <EditIcon size={15} />
-                </button>
-                <button
-                  onClick={() => setDeleteIndex(i)}
-                  className="p-1.5 rounded text-silver-muted hover:text-danger hover:bg-danger/10 transition-colors duration-200"
-                  aria-label={`Delete ${p.name}`}
-                >
-                  <TrashIcon size={15} />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                {/* Actions */}
+                <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end pl-9 sm:pl-0">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <span className={`text-xs ${p.enabled ? 'text-success' : 'text-[#8a8a8a]'}`}>{p.enabled ? 'On' : 'Off'}</span>
+                    <Switch checked={p.enabled} onChange={() => toggleProvider(i)} disabled={saving} label={`${p.name} enabled`} />
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <button
+                      data-compact
+                      onClick={() => openEdit(i)}
+                      className="w-9 h-9 flex items-center justify-center rounded-full text-[#a3a3a3] hover:text-white hover:bg-white/[0.08] transition-colors"
+                      aria-label={`Edit ${p.name}`}
+                    >
+                      <EditIcon size={15} />
+                    </button>
+                    <button
+                      data-compact
+                      onClick={() => setDeleteIndex(i)}
+                      className="w-9 h-9 flex items-center justify-center rounded-full text-[#a3a3a3] hover:text-danger hover:bg-danger/10 transition-colors"
+                      aria-label={`Delete ${p.name}`}
+                    >
+                      <TrashIcon size={15} />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
 
       {/* Add/Edit option modal */}
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editIndex === null ? 'ADD KEY OPTION' : 'EDIT KEY OPTION'}
+        title={editIndex === null ? 'Add key option' : 'Edit key option'}
+        maxWidth="max-w-[560px]"
       >
         <div className="flex flex-col gap-4">
-          <div>
-            <label htmlFor="prov-name" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-              Name *
-            </label>
+          <Field label="Name *" htmlFor="prov-name">
             <input
               id="prov-name"
               type="text"
               value={form.name}
               onChange={e => setForm({ ...form, name: e.target.value })}
               placeholder="e.g. Linkvertise"
-              className="void-input"
+              className={inputCls}
+              autoFocus
             />
-          </div>
-          <div>
-            <label htmlFor="prov-url" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-              Link URL *
-            </label>
+          </Field>
+          <Field label="Link URL *" htmlFor="prov-url">
             <input
               id="prov-url"
               type="url"
               value={form.url}
               onChange={e => setForm({ ...form, url: e.target.value })}
-              placeholder="https://..."
-              className="void-input"
+              placeholder="https://…"
+              className={inputCls}
             />
-          </div>
-          <div>
-            <label htmlFor="prov-desc" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-              Description <span className="text-silver-faint normal-case">(optional)</span>
-            </label>
+          </Field>
+          <Field label="Description" htmlFor="prov-desc" hint="Optional short note shown under the name.">
             <input
               id="prov-desc"
               type="text"
               value={form.description}
               onChange={e => setForm({ ...form, description: e.target.value })}
-              placeholder="e.g. Complete 2 ads — key lasts 24 hours"
-              className="void-input"
+              placeholder="e.g. Complete 2 steps — key lasts 24 hours"
+              className={inputCls}
             />
-          </div>
+          </Field>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="prov-badge" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-                Badge <span className="text-silver-faint normal-case">(optional)</span>
-              </label>
+            <Field label="Badge" htmlFor="prov-badge">
               <input
                 id="prov-badge"
                 type="text"
                 value={form.badge}
                 onChange={e => setForm({ ...form, badge: e.target.value })}
-                placeholder="e.g. FASTEST"
-                className="void-input"
+                placeholder="e.g. Fastest"
+                className={inputCls}
               />
-            </div>
-            <div>
-              <label htmlFor="prov-icon" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-                Icon <span className="text-silver-faint normal-case">(optional)</span>
-              </label>
+            </Field>
+            <Field label="Icon" htmlFor="prov-icon">
               <ImageUploadInput
                 id="prov-icon"
                 value={form.iconUrl}
                 onChange={url => setForm({ ...form, iconUrl: url })}
-                placeholder="https://... or upload"
+                placeholder="https://… or upload"
               />
-            </div>
+            </Field>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="prov-duration" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-                Key duration <span className="text-silver-faint normal-case">(optional)</span>
-              </label>
+            <Field label="Key duration" htmlFor="prov-duration">
               <input
                 id="prov-duration"
                 type="text"
                 value={form.keyDuration}
                 onChange={e => setForm({ ...form, keyDuration: e.target.value })}
-                placeholder="e.g. 24 hours"
-                className="void-input"
+                placeholder="24 hours"
+                className={inputCls}
               />
-            </div>
-            <div>
-              <label htmlFor="prov-checkpoints" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-                Checkpoints <span className="text-silver-faint normal-case">(optional)</span>
-              </label>
+            </Field>
+            <Field label="Checkpoints" htmlFor="prov-checkpoints">
               <input
                 id="prov-checkpoints"
                 type="text"
                 value={form.checkpoints}
                 onChange={e => setForm({ ...form, checkpoints: e.target.value })}
-                placeholder="e.g. 2 checkpoints"
-                className="void-input"
+                placeholder="2 checkpoints"
+                className={inputCls}
               />
-            </div>
-            <div>
-              <label htmlFor="prov-btntext" className="font-body text-xs text-silver-muted tracking-wider uppercase block mb-1.5">
-                Button text <span className="text-silver-faint normal-case">(optional)</span>
-              </label>
+            </Field>
+            <Field label="Button text" htmlFor="prov-btntext">
               <input
                 id="prov-btntext"
                 type="text"
                 value={form.buttonText}
                 onChange={e => setForm({ ...form, buttonText: e.target.value })}
-                placeholder="Get Key"
-                className="void-input"
+                placeholder="Get key"
+                className={inputCls}
               />
-            </div>
+            </Field>
           </div>
 
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={() => setModalOpen(false)} className="btn-ghost">
-              CANCEL
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#181818]">
+            <button onClick={() => setModalOpen(false)} className="h-10 px-4 rounded-full text-sm text-[#a3a3a3] hover:text-white">
+              Cancel
             </button>
-            <button onClick={submitProvider} className="btn-primary flex items-center gap-2">
+            <button onClick={submitProvider} className="btn-white h-10 px-5 text-sm">
               <CheckIcon size={15} />
-              {editIndex === null ? 'ADD OPTION' : 'SAVE CHANGES'}
+              {editIndex === null ? 'Add option' : 'Save changes'}
             </button>
           </div>
         </div>
       </Modal>
 
       {/* Delete confirm modal */}
-      <Modal isOpen={deleteIndex !== null} onClose={() => setDeleteIndex(null)} title="DELETE OPTION">
-        <div className="flex flex-col gap-4">
-          <p className="font-body text-sm text-silver-mid">
-            Delete{' '}
-            <span className="font-semibold text-white">
-              {deleteIndex !== null ? config.providers[deleteIndex]?.name : ''}
-            </span>
-            ? This cannot be undone.
-          </p>
-          <div className="flex justify-end gap-2">
-            <button onClick={() => setDeleteIndex(null)} className="btn-ghost">
-              CANCEL
-            </button>
-            <button
-              onClick={confirmDelete}
-              className="px-4 py-2 rounded-md border border-danger/40 text-danger font-heading text-xs tracking-wider hover:bg-danger/10 transition-colors duration-200"
-            >
-              DELETE
-            </button>
-          </div>
+      <Modal isOpen={deleteIndex !== null} onClose={() => setDeleteIndex(null)} title="Delete option?" maxWidth="max-w-[420px]">
+        <p className="text-sm text-[#a3a3a3]">
+          Delete{' '}
+          <span className="font-medium text-white">
+            {deleteIndex !== null ? config.providers[deleteIndex]?.name : ''}
+          </span>
+          ? This cannot be undone.
+        </p>
+        <div className="flex justify-end gap-2 mt-6">
+          <button onClick={() => setDeleteIndex(null)} className="h-10 px-4 rounded-full text-sm text-[#a3a3a3] hover:text-white">
+            Cancel
+          </button>
+          <button onClick={confirmDelete} className={btnDanger}>
+            <TrashIcon size={14} /> Delete
+          </button>
         </div>
       </Modal>
     </div>

@@ -43,7 +43,7 @@ export default function Footer() {
       items: [
         { label: 'Home', href: '/' },
         { label: 'Games', href: '/games' },
-        { label: 'Shop', href: '/shop' },
+        { label: 'Store', href: '/shop' },
         { label: 'Status', href: '/status' },
         { label: 'About', href: '/about' },
       ],
@@ -135,9 +135,9 @@ export default function Footer() {
         ))}
       </div>
 
-      {/* Extra bottom clearance on mobile so the fixed tab bar never covers it */}
+      {/* Bottom bar — mobile tab bar clearance is handled globally by body:has(#mobile-tabbar) */}
       <div className="border-t border-border-dim">
-        <div className="max-w-7xl mx-auto px-4 pt-6 pb-24 md:py-6 flex flex-col md:flex-row justify-between items-center gap-2 text-center">
+        <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center gap-2 text-center">
           <p className="font-body text-xs text-silver-muted">
             &copy; {new Date().getFullYear()} {links.siteName}. Free scripts, no ads.
           </p>

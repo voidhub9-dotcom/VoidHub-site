@@ -96,8 +96,8 @@ export default function ActivityPage() {
       ) : (
         <div className="flex flex-col gap-8">
           {groups.map(g => (
-            <section key={g.day}>
-              <h2 className="mb-3 font-gmono text-[0.65rem] uppercase tracking-[0.2em] text-[#6b6b6b]">{g.day}</h2>
+            <section key={g.day} className="admin-bare-section">
+              <h2 className="mb-3 font-gmono text-[0.65rem] uppercase tracking-[0.2em] text-[#999]">{g.day}</h2>
               <ol className="relative ml-[18px] border-l border-[#1f1f1f]">
                 {g.items.map(entry => {
                   const t = TYPE[entry.type] ?? { icon: ActivityIcon, label: entry.type }

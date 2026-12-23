@@ -163,11 +163,11 @@ function Inner() {
             <h2 className="mt-10 mb-3 text-lg font-semibold tracking-tight text-white">Query parameters</h2>
             <div className="rounded-2xl border border-[#1c1c1c] divide-y divide-[#161616] overflow-hidden">
               {PARAMS.map(p => (
-                <div key={p.name} className="px-4 py-3.5 grid grid-cols-[110px_1fr] gap-3">
+                <div key={p.name} className="px-4 py-3.5 grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-1.5 sm:gap-3">
                   <code className="font-gmono text-sm text-white">{p.name}</code>
                   <div>
-                    <span className="font-gmono text-[0.7rem] text-[#6b6b6b]">{p.type}</span>
-                    <p className="text-sm text-[#9a9a9a]">{p.desc}</p>
+                    <span className="font-gmono text-[0.7rem] text-[#8a8a8a]">{p.type}</span>
+                    <p className="text-sm text-[#a3a3a3]">{p.desc}</p>
                   </div>
                 </div>
               ))}
@@ -176,17 +176,17 @@ function Inner() {
             <h2 className="mt-10 mb-3 text-lg font-semibold tracking-tight text-white">Response fields</h2>
             <div className="rounded-2xl border border-[#1c1c1c] divide-y divide-[#161616] overflow-hidden">
               {FIELDS.map(f => (
-                <div key={f.name} className="px-4 py-3 grid grid-cols-[110px_1fr] gap-3">
+                <div key={f.name} className="px-4 py-3 grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-1 sm:gap-3">
                   <code className="font-gmono text-sm text-white">{f.name}</code>
-                  <p className="text-sm text-[#9a9a9a]"><span className="font-gmono text-[0.7rem] text-[#555] mr-2">{f.type}</span>{f.desc}</p>
+                  <p className="text-sm text-[#a3a3a3]"><span className="font-gmono text-[0.7rem] text-[#777] mr-2">{f.type}</span>{f.desc}</p>
                 </div>
               ))}
             </div>
 
             <h2 className="mt-10 mb-3 text-lg font-semibold tracking-tight text-white">Errors</h2>
-            <div className="rounded-2xl border border-[#1c1c1c] px-4 py-3.5 grid grid-cols-[110px_1fr] gap-3">
+            <div className="rounded-2xl border border-[#1c1c1c] px-4 py-3.5 grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-1 sm:gap-3">
               <code className="font-gmono text-sm text-white">429</code>
-              <p className="text-sm text-[#9a9a9a]">Over 60 requests a minute. Wait for the <code className="font-gmono text-xs text-white">Retry-After</code> seconds and try again.</p>
+              <p className="text-sm text-[#a3a3a3]">Over 60 requests a minute. Wait for the <code className="font-gmono text-xs text-white">Retry-After</code> seconds and try again.</p>
             </div>
           </div>
 
@@ -197,13 +197,13 @@ function Inner() {
               right={
                 <div className="flex items-center gap-1">
                   {Object.keys(SNIPPETS).map(k => (
-                    <button key={k} onClick={() => setLang(k)} className={`h-7 px-2.5 rounded-lg text-[0.7rem] ${lang === k ? 'bg-white text-black' : 'text-[#8a8a8a] hover:text-white'}`}>{k}</button>
+                    <button key={k} onClick={() => setLang(k)} className={`h-7 px-2.5 rounded-lg text-[0.7rem] transition-colors ${lang === k ? 'bg-white text-black font-medium' : 'text-[#a3a3a3] hover:text-white'}`}>{k}</button>
                   ))}
                 </div>
               }
             >
               <div className="relative">
-                <pre className="overflow-x-auto p-4 pr-20 font-gmono text-[0.78rem] leading-relaxed text-[#d4d4d4]"><code>{SNIPPETS[lang]}</code></pre>
+                <pre data-selectable className="overflow-x-auto p-4 pr-20 font-gmono text-[0.78rem] leading-relaxed text-[#d4d4d4] select-text"><code>{SNIPPETS[lang]}</code></pre>
                 <div className="absolute top-3 right-3"><CopyButton text={SNIPPETS[lang]} /></div>
               </div>
             </Panel>
@@ -211,12 +211,12 @@ function Inner() {
             <Panel
               title={live ? `Live response · ${live.status} · ${live.ms}ms` : 'Example response'}
               right={
-                <button onClick={tryIt} disabled={trying} className="btn-white h-7 px-3 text-[0.7rem]">
+                <button onClick={tryIt} disabled={trying} data-compact className="btn-white h-7 px-3 text-[0.7rem]">
                   <RefreshIcon size={11} className={trying ? 'animate-spin' : ''} /> {live ? 'Run again' : 'Send request'}
                 </button>
               }
             >
-              <pre className="overflow-auto max-h-[420px] p-4 font-gmono text-[0.76rem] leading-relaxed"><code><Json text={live?.body ?? EXAMPLE_RESPONSE} /></code></pre>
+              <pre data-selectable className="overflow-auto max-h-[420px] p-4 font-gmono text-[0.76rem] leading-relaxed select-text"><code><Json text={live?.body ?? EXAMPLE_RESPONSE} /></code></pre>
             </Panel>
           </div>
         </div>

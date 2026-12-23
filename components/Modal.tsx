@@ -30,7 +30,12 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end md:items-start justify-center md:p-6 md:pt-16 overflow-y-auto font-display">
+    <div
+      className="fixed inset-0 z-[70] flex items-end md:items-start justify-center md:p-6 md:pt-16 overflow-y-auto font-display"
+      role="dialog"
+      aria-modal="true"
+      aria-label={tidy(title)}
+    >
       <div className="sheet-backdrop fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
       <div
         className={`sheet-panel relative z-10 w-full ${maxWidth} max-h-[94vh] md:max-h-none overflow-y-auto md:overflow-visible
@@ -39,7 +44,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
       >
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 md:px-6 h-16 border-b border-[#181818] bg-[#080808]/95 backdrop-blur rounded-t-[28px] md:rounded-t-[24px]">
           <h2 className="text-lg font-semibold tracking-tight text-white">{tidy(title)}</h2>
-          <button onClick={onClose} aria-label="Close" className="w-9 h-9 flex items-center justify-center rounded-full text-[#8a8a8a] hover:text-white hover:bg-white/[0.06] transition-colors">
+          <button onClick={onClose} data-compact aria-label="Close" className="w-9 h-9 flex items-center justify-center rounded-full text-[#8a8a8a] hover:text-white hover:bg-white/[0.06] transition-colors">
             <XIcon size={18} />
           </button>
         </div>

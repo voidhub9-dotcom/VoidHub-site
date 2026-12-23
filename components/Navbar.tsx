@@ -59,9 +59,23 @@ export default function Navbar() {
   }, [])
 
   useEffect(() => {
+    setIsMobileMenuOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    if (!isMobileMenuOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      document.removeEventListener('keydown', onKey)
+    }
   }, [isMobileMenuOpen])
+
+  const isMoreActive = isMobileMenuOpen || moreSheetLinks.some(l => l.href === pathname)
 
   return (
     <>
@@ -157,28 +171,38 @@ export default function Navbar() {
             )
           })}
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(true)}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-more-drawer"
             className={`relative flex flex-col items-center justify-center gap-1 transition-colors duration-200 ${
-              isMobileMenuOpen || moreSheetLinks.some(l => l.href === pathname)
-                ? 'text-white' : 'text-silver-muted active:text-silver-light'
+              isMoreActive ? 'text-white' : 'text-silver-muted active:text-silver-light'
             }`}
           >
             <MenuIcon size={20} />
             <span className="font-body text-[0.65rem]">More</span>
+            {isMoreActive && <span className="absolute top-0 w-8 h-0.5 rounded-full bg-white" />}
           </button>
         </div>
       </div>
 
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-[60] lg:hidden">
-          <div className="absolute inset-0 bg-black/85 backdrop-blur-md" onClick={() => setIsMobileMenuOpen(false)} />
-          <div className="absolute right-0 top-0 bottom-0 w-[280px] bg-black-surface border-l border-border-dim animate-slideUp">
-            <div className="flex justify-end p-4">
-              <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 text-silver-mid hover:text-white transition-colors" aria-label="Close menu">
-                <XIcon size={24} />
+          <div className="sheet-backdrop absolute inset-0 bg-black/85 backdrop-blur-md" onClick={() => setIsMobileMenuOpen(false)} />
+          <div
+            id="mobile-more-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="More navigation"
+            className="drawer-panel absolute right-0 top-0 bottom-0 w-[min(280px,85vw)] bg-black-surface border-l border-border-dim"
+          >
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border-dim">
+              <span className="font-gmono text-[0.68rem] uppercase tracking-[0.2em] text-silver-muted">More</span>
+              <button type="button" onClick={() => setIsMobileMenuOpen(false)} className="w-10 h-10 flex items-center justify-center rounded-full text-silver-mid hover:text-white hover:bg-white/10 transition-colors" aria-label="Close menu">
+                <XIcon size={20} />
               </button>
             </div>
-            <div className="flex flex-col px-6 py-4 gap-2">
+            <div className="flex flex-col px-4 py-4 gap-1.5">
               {moreSheetLinks.map(link => {
                 const Icon = link.icon
                 const isActive = pathname === link.href
@@ -187,24 +211,24 @@ export default function Navbar() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex items-center gap-4 px-4 py-4 rounded-xl text-lg font-body transition-all duration-200 ${
-                      isActive ? 'bg-black-card text-white' : 'text-silver-mid hover:bg-black-hover hover:text-white'
+                    className={`flex items-center gap-4 px-4 py-3.5 rounded-xl text-base font-body transition-all duration-200 ${
+                      isActive ? 'bg-white text-black font-medium' : 'text-silver-mid hover:bg-black-hover hover:text-white'
                     }`}
                   >
-                    <Icon size={22} />
+                    <Icon size={20} />
                     <span>{link.label}</span>
                   </Link>
                 )
               })}
-              <div className="h-px bg-border-dim my-4" />
+              <div className="h-px bg-border-dim my-3" />
               <a
                 href={discordLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-4 px-4 py-4 rounded-xl text-lg font-body text-silver-mid transition-all duration-200 hover:bg-black-hover hover:text-white"
+                className="flex items-center gap-4 px-4 py-3.5 rounded-xl text-base font-body text-silver-mid transition-all duration-200 hover:bg-black-hover hover:text-white"
               >
-                <DiscordIcon size={22} />
+                <DiscordIcon size={20} />
                 <span>Join Discord</span>
               </a>
             </div>

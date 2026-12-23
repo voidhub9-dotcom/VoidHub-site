@@ -272,12 +272,15 @@ export default function AdminGamesPage() {
               { value: 'outdated', label: `Updating ${stats.outdated}` },
             ]}
           />
-          <select value={sortBy} onChange={e => setSortBy(e.target.value as any)} aria-label="Sort"
-            className="shrink-0 h-10 pl-3 pr-8 rounded-full bg-[#0a0a0a] border border-[#1f1f1f] text-xs text-[#d4d4d4] focus:outline-none">
-            <option value="newest">Newest</option>
-            <option value="oldest">Oldest</option>
-            <option value="name">A–Z</option>
-          </select>
+          <div className="relative shrink-0">
+            <select value={sortBy} onChange={e => setSortBy(e.target.value as any)} aria-label="Sort"
+              className="appearance-none h-10 pl-3.5 pr-8 rounded-full bg-[#0a0a0a] border border-[#26262c] text-xs text-[#d4d4d4] cursor-pointer focus:outline-none">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="name">A–Z</option>
+            </select>
+            <svg className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8a8a8a]" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </div>
           <Segmented value={view} onChange={setViewPersist} options={[{ value: 'grid', label: 'Grid' }, { value: 'list', label: 'List' }]} />
         </div>
       </div>
@@ -409,7 +412,7 @@ function SelectCheck({ isSelected, onSelect }: { isSelected: boolean; onSelect: 
 function StatusToggle({ status, onClick }: { status: Game['status']; onClick: () => void }) {
   const ok = status === 'active'
   return (
-    <button onClick={onClick} title="Tap to switch" className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full border text-xs transition-colors ${ok ? 'border-success/25 text-success hover:bg-success/10' : 'border-warning/30 text-warning hover:bg-warning/10'}`}>
+    <button data-compact onClick={onClick} title="Tap to switch" className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full border text-xs transition-colors ${ok ? 'border-success/25 text-success hover:bg-success/10' : 'border-warning/30 text-warning hover:bg-warning/10'}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${ok ? 'bg-success' : 'bg-warning'}`} />{ok ? 'Working' : 'Updating'}
     </button>
   )
@@ -420,9 +423,9 @@ function GameGridCard({ game, isSelected, onSelect, onEdit, onDelete, onToggleSt
   const banner = info?.banner || game.thumbnail || info?.thumbnail
   const icon = game.thumbnail || info?.thumbnail
   return (
-    <div className={`group rounded-2xl border bg-[#070707] overflow-hidden transition-colors ${isSelected ? 'border-white' : 'border-[#1c1c1c] hover:border-[#333]'}`}>
+    <div className={`group rounded-2xl border bg-[#070707] overflow-hidden transition-colors ${isSelected ? 'border-white' : 'border-[#26262c] hover:border-[#444]'}`}>
       <div className="relative aspect-[16/9] bg-[#111] overflow-hidden cursor-pointer" onClick={onEdit}>
-        {banner ? <img src={banner} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="w-full h-full mono-dots flex items-center justify-center"><ImageIcon size={22} className="text-[#333]" /></div>}
+        {banner ? <img src={banner} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="w-full h-full mono-dots flex items-center justify-center"><ImageIcon size={22} className="text-[#444]" /></div>}
         <div className="absolute inset-0 bg-gradient-to-t from-[#070707] via-transparent to-black/30" />
         <div className={`absolute top-3 left-3 transition-opacity ${isSelected ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100'}`}>
           <SelectCheck isSelected={isSelected} onSelect={onSelect} />
@@ -437,13 +440,13 @@ function GameGridCard({ game, isSelected, onSelect, onEdit, onDelete, onToggleSt
           <StatusToggle status={game.status} onClick={onToggleStatus} />
         </div>
         <p className="mt-2.5 text-[0.95rem] font-medium text-white truncate">{game.name}</p>
-        <p className="text-xs text-[#6b6b6b] truncate">
+        <p className="text-xs text-[#999] truncate">
           {game.category || 'Uncategorized'} · {timeAgo(new Date(game.createdAt))}{info?.playing != null ? ` · ${compact(info.playing)} playing` : ''}
         </p>
-        {game.notes?.trim() && <p className="mt-2 text-xs text-[#8a8a8a] line-clamp-1" title={game.notes}>📝 {game.notes}</p>}
+        {game.notes?.trim() && <p className="mt-2 text-xs text-[#a3a3a3] line-clamp-1" title={game.notes}>{game.notes}</p>}
         <div className="mt-3 flex gap-2">
-          <button onClick={onEdit} className="btn-outline flex-1 h-9 text-xs"><EditIcon size={13} /> Edit</button>
-          <button onClick={onDelete} aria-label={`Delete ${game.name}`} className="w-9 h-9 rounded-full border border-[#262626] flex items-center justify-center text-[#6b6b6b] hover:text-danger hover:border-danger/40"><TrashIcon size={13} /></button>
+          <button data-compact onClick={onEdit} className="btn-outline flex-1 h-9 text-xs"><EditIcon size={13} /> Edit</button>
+          <button data-compact onClick={onDelete} aria-label={`Delete ${game.name}`} className="w-9 h-9 rounded-full border border-[#323239] flex items-center justify-center text-[#a3a3a3] hover:text-danger hover:border-danger/40 transition-colors"><TrashIcon size={13} /></button>
         </div>
       </div>
     </div>
@@ -457,19 +460,19 @@ function GameListRow({ game, isSelected, onSelect, onEdit, onDelete, onToggleSta
     <div className={`flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 py-3 ${isSelected ? 'bg-white/[0.04]' : ''}`}>
       <SelectCheck isSelected={isSelected} onSelect={onSelect} />
       <span className="w-11 h-11 rounded-xl overflow-hidden border border-[#222] bg-[#141414] shrink-0 flex items-center justify-center">
-        {icon ? <img src={icon} alt="" className="w-full h-full object-cover" /> : <ImageIcon size={15} className="text-[#444]" />}
+        {icon ? <img src={icon} alt="" className="w-full h-full object-cover" /> : <ImageIcon size={15} className="text-[#555]" />}
       </span>
-      <button onClick={onEdit} className="flex-1 min-w-0 text-left">
+      <button data-compact onClick={onEdit} className="flex-1 min-w-0 text-left py-1">
         <span className="flex items-center gap-2">
           <span className="text-sm text-white truncate">{game.name}</span>
           {isNewGame(game.createdAt) && <span className="shimmer-pill h-5 px-2 rounded-full font-gmono text-[0.55rem] text-black flex items-center shrink-0">new</span>}
         </span>
-        <span className="block text-xs text-[#6b6b6b] truncate">{game.category || 'Uncategorized'} · {timeAgo(new Date(game.createdAt))}{info?.playing != null ? ` · ${compact(info.playing)} playing` : ''}</span>
+        <span className="block text-xs text-[#999] truncate">{game.category || 'Uncategorized'} · {timeAgo(new Date(game.createdAt))}{info?.playing != null ? ` · ${compact(info.playing)} playing` : ''}</span>
       </button>
       <div className="flex items-center gap-1 ml-auto">
         <StatusToggle status={game.status} onClick={onToggleStatus} />
-        <button onClick={onEdit} aria-label={`Edit ${game.name}`} className="w-9 h-9 rounded-full flex items-center justify-center text-[#6b6b6b] hover:text-white hover:bg-white/[0.06]"><EditIcon size={14} /></button>
-        <button onClick={onDelete} aria-label={`Delete ${game.name}`} className="w-9 h-9 rounded-full flex items-center justify-center text-[#6b6b6b] hover:text-danger hover:bg-danger/10"><TrashIcon size={14} /></button>
+        <button data-compact onClick={onEdit} aria-label={`Edit ${game.name}`} className="w-9 h-9 rounded-full flex items-center justify-center text-[#a3a3a3] hover:text-white hover:bg-white/[0.08] transition-colors"><EditIcon size={14} /></button>
+        <button data-compact onClick={onDelete} aria-label={`Delete ${game.name}`} className="w-9 h-9 rounded-full flex items-center justify-center text-[#a3a3a3] hover:text-danger hover:bg-danger/10 transition-colors"><TrashIcon size={14} /></button>
       </div>
     </div>
   )

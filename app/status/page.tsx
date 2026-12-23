@@ -193,19 +193,22 @@ export default function StatusPage() {
             </div>
 
             {/* Summary strip */}
-            <div className="mt-10 grid grid-cols-2 md:grid-cols-4 rounded-2xl border border-[#1c1c1c] bg-[#070707]/80 backdrop-blur divide-[#1c1c1c] divide-y md:divide-y-0 md:divide-x [&>*:nth-child(2)]:border-l [&>*:nth-child(2)]:border-[#1c1c1c] md:[&>*:nth-child(2)]:border-l-0">
+            <div className="mt-10 grid grid-cols-2 md:grid-cols-4 rounded-2xl border border-[#1c1c1c] bg-[#070707]/80 backdrop-blur overflow-hidden">
               {[
                 { label: 'Scripts', value: games.length, sub: 'in the library' },
                 { label: 'Working', value: working, sub: 'running fine', dot: 'bg-success' },
-                { label: 'Updating', value: updating, sub: 'being patched', dot: updating ? 'bg-warning' : 'bg-[#333]' },
+                { label: 'Updating', value: updating, sub: 'being patched', dot: updating ? 'bg-warning' : 'bg-[#444]' },
                 { label: 'Executors', value: supported.length - execsDown, sub: `of ${supported.length} ready now`, dot: 'bg-white' },
-              ].map(s => (
-                <div key={s.label} className="px-5 py-5">
-                  <p className="flex items-center gap-2 font-gmono text-[0.62rem] uppercase tracking-[0.18em] text-[#6b6b6b]">
+              ].map((s, i) => (
+                <div
+                  key={s.label}
+                  className={`px-5 py-5 border-[#1c1c1c] ${i % 2 ? 'border-l' : ''} ${i >= 2 ? 'border-t md:border-t-0' : ''} ${i >= 1 ? 'md:border-l' : ''}`}
+                >
+                  <p className="flex items-center gap-2 font-gmono text-[0.62rem] uppercase tracking-[0.18em] text-[#8a8a8a]">
                     {s.dot && <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />}{s.label}
                   </p>
                   <p className="mt-2 text-4xl font-semibold tracking-tighter text-white tabular-nums">{loading ? '–' : s.value}</p>
-                  <p className="text-xs text-[#6b6b6b]">{s.sub}</p>
+                  <p className="text-xs text-[#8a8a8a]">{s.sub}</p>
                 </div>
               ))}
             </div>
@@ -216,7 +219,7 @@ export default function StatusPage() {
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-8 lg:gap-10 items-start">
             {/* Scripts */}
             <section aria-label="Scripts">
-              <div className="flex items-end justify-between gap-3 mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h2 className="text-2xl font-semibold tracking-tight text-white">Scripts</h2>
                 <div className="flex items-center gap-1 p-1 rounded-full border border-[#1f1f1f] bg-[#0a0a0a]" role="tablist">
                   {([['all', 'All', games.length], ['working', 'Working', working], ['updating', 'Updating', updating]] as const).map(([key, label, n]) => (
@@ -225,9 +228,9 @@ export default function StatusPage() {
                       role="tab"
                       aria-selected={filter === key}
                       onClick={() => setFilter(key)}
-                      className={`h-8 px-3 rounded-full text-xs transition-colors ${filter === key ? 'bg-white text-black' : 'text-[#8a8a8a] hover:text-white'}`}
+                      className={`h-8 px-3 rounded-full text-xs whitespace-nowrap transition-colors ${filter === key ? 'bg-white text-black font-medium' : 'text-[#a3a3a3] hover:text-white'}`}
                     >
-                      {label} <span className={filter === key ? 'text-black/50' : 'text-[#444]'}>{n}</span>
+                      {label} <span className={filter === key ? 'text-black/60' : 'text-[#777]'}>{n}</span>
                     </button>
                   ))}
                 </div>
@@ -235,14 +238,14 @@ export default function StatusPage() {
 
               {games.length > 6 && (
                 <div className="relative mb-3">
-                  <SearchIcon size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#555]" />
+                  <SearchIcon size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#777]" />
                   <input
                     type="search"
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     placeholder="Find a script…"
                     aria-label="Search scripts"
-                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#0a0a0a] border border-[#1f1f1f] text-white text-[16px] md:text-sm placeholder:text-[#555] focus:outline-none focus:border-[#444]"
+                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#0a0a0a] border border-[#1f1f1f] text-white text-[16px] md:text-sm placeholder:text-[#777] focus:outline-none focus:border-[#555]"
                   />
                 </div>
               )}
@@ -332,14 +335,15 @@ export default function StatusPage() {
 
 function ScriptRow({ game }: { game: GameStatus }) {
   const info = useRobloxInfo(placeIdOf(game))
+  const [imgErr, setImgErr] = useState(false)
   const icon = game.thumbnail || info?.thumbnail
   const ok = game.status === 'active'
   return (
     <Link href={`/games?game=${game.id}`} className="flex items-center gap-3.5 px-4 py-3.5 hover:bg-white/[0.02] transition-colors">
       <span className="w-11 h-11 rounded-xl overflow-hidden border border-[#222] bg-[#141414] shrink-0">
-        {icon
+        {icon && !imgErr
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={icon} alt="" className="w-full h-full object-cover" />
+          ? <img src={icon} alt="" onError={() => setImgErr(true)} className="w-full h-full object-cover" />
           : <span className="w-full h-full flex items-center justify-center text-sm font-semibold text-white">{game.name.slice(0, 1)}</span>}
       </span>
       <span className="flex-1 min-w-0">

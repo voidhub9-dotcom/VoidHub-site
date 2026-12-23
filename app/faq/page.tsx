@@ -140,18 +140,18 @@ export default function FaqPage() {
               How can we help?
             </h1>
             <div className="relative mt-8 max-w-xl">
-              <SearchIcon size={17} className="absolute left-5 top-1/2 -translate-y-1/2 text-[#6b6b6b]" />
+              <SearchIcon size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8a8a8a]" />
               <input
                 type="search"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="Search: executor, mobile, banned…"
+                placeholder="Search executor, mobile, bans…"
                 aria-label="Search the FAQ"
-                className="w-full h-14 pl-12 pr-12 rounded-2xl bg-[#0a0a0a] border border-[#262626] text-white text-[16px] placeholder:text-[#555] focus:outline-none focus:border-[#555] focus:shadow-[0_0_0_4px_rgba(255,255,255,0.05)] transition-all"
+                className="w-full h-14 pl-11 pr-11 rounded-2xl bg-[#0a0a0a] border border-[#262626] text-white text-[16px] placeholder:text-[#777] focus:outline-none focus:border-[#555] focus:shadow-[0_0_0_4px_rgba(255,255,255,0.05)] transition-all"
               />
               {query && (
-                <button onClick={() => setQuery('')} aria-label="Clear" className="absolute right-4 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-full text-[#8a8a8a] hover:text-white hover:bg-white/10">
-                  <XIcon size={14} />
+                <button onClick={() => setQuery('')} aria-label="Clear" className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full text-[#8a8a8a] hover:text-white hover:bg-white/10">
+                  <XIcon size={15} />
                 </button>
               )}
             </div>
@@ -160,9 +160,9 @@ export default function FaqPage() {
 
         <main className="px-4 pb-24">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 lg:gap-12 items-start">
-            {/* Topics: sidebar on desktop, swipeable chips on phones */}
+            {/* Topics: sidebar on desktop, wrapped chips on mobile so nothing is clipped off-screen */}
             <aside className="lg:sticky lg:top-28">
-              <div className="flex lg:hidden gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
+              <div className="flex lg:hidden flex-wrap gap-2">
                 <button onClick={() => setTopic('all')} className={chip(topic === 'all')}>All</button>
                 {topics.map(t => <button key={t.id} onClick={() => setTopic(t.id)} className={chip(topic === t.id)}>{t.label}</button>)}
               </div>
@@ -174,7 +174,7 @@ export default function FaqPage() {
                     className={`text-left px-4 py-3 rounded-2xl transition-colors ${topic === t.id ? 'bg-white text-black' : 'text-[#a3a3a3] hover:bg-white/[0.04] hover:text-white'}`}
                   >
                     <span className="block text-sm font-medium">{t.label}</span>
-                    <span className={`block text-xs ${topic === t.id ? 'text-black/55' : 'text-[#555]'}`}>{t.blurb}</span>
+                    <span className={`block text-xs ${topic === t.id ? 'text-black/60' : 'text-[#777]'}`}>{t.blurb}</span>
                   </button>
                 ))}
               </nav>

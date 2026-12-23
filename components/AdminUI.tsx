@@ -100,13 +100,15 @@ export function Segmented<T extends string>({ value, onChange, options }: {
   options: { value: T; label: ReactNode }[]
 }) {
   return (
-    <div className="inline-flex items-center gap-1 p-1 rounded-full border border-[#1f1f1f] bg-[#0a0a0a] max-w-full overflow-x-auto no-scrollbar">
+    <div className="inline-flex items-center gap-1 p-1 rounded-full border border-[#26262c] bg-[#0c0c0f] max-w-full overflow-x-auto no-scrollbar">
       {options.map(o => (
         <button
           key={o.value}
           type="button"
+          data-compact
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-8 px-3.5 rounded-full text-xs whitespace-nowrap transition-colors ${value === o.value ? 'bg-white text-black' : 'text-[#8a8a8a] hover:text-white'}`}
+          className={`h-8 px-3.5 rounded-full text-xs whitespace-nowrap transition-colors ${value === o.value ? 'bg-white text-black font-medium' : 'text-[#a3a3a3] hover:text-white'}`}
         >
           {o.label}
         </button>
@@ -120,13 +122,14 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
     <button
       type="button"
       role="switch"
+      data-compact
       aria-checked={checked}
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative w-11 h-6 rounded-full shrink-0 transition-colors disabled:opacity-40 ${checked ? 'bg-white' : 'bg-[#262626]'}`}
     >
-      <span className={`absolute top-0.5 w-5 h-5 rounded-full transition-all ${checked ? 'left-[22px] bg-black' : 'left-0.5 bg-[#6b6b6b]'}`} />
+      <span className={`absolute top-0.5 w-5 h-5 rounded-full transition-all ${checked ? 'left-[22px] bg-black' : 'left-0.5 bg-[#8a8a8a]'}`} />
     </button>
   )
 }

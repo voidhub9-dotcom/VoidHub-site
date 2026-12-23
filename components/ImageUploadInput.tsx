@@ -32,6 +32,7 @@ export default function ImageUploadInput({
   const fileRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
+  const [previewErr, setPreviewErr] = useState(false)
 
   const handleFile = async (file: File) => {
     setError('')
@@ -46,6 +47,7 @@ export default function ImageUploadInput({
       })
       const data = await res.json()
       if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed')
+      setPreviewErr(false)
       onChange(data.url)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Upload failed')
@@ -62,17 +64,17 @@ export default function ImageUploadInput({
           id={id}
           type="text"
           value={value}
-          onChange={e => onChange(e.target.value)}
+          onChange={e => { setPreviewErr(false); onChange(e.target.value) }}
           placeholder={placeholder}
-          className="void-input flex-1 min-w-0"
+          className="w-full h-11 px-4 rounded-xl bg-black border border-[#262626] text-white text-[16px] md:text-sm placeholder:text-[#666] focus:outline-none focus:border-[#6b6b6b] focus:shadow-[0_0_0_4px_rgba(255,255,255,0.05)] transition-all flex-1 min-w-0"
         />
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="shrink-0 px-3 py-2 rounded-md border border-silver-faint font-body text-xs text-silver-mid transition-all duration-200 hover:border-white hover:text-white disabled:opacity-50 disabled:pointer-events-none"
+          className="btn-outline shrink-0 h-11 px-4 text-xs disabled:opacity-50 disabled:pointer-events-none"
         >
-          {uploading ? 'Uploading...' : 'Upload'}
+          {uploading ? 'Uploading…' : 'Upload'}
         </button>
         <input
           ref={fileRef}
@@ -86,19 +88,27 @@ export default function ImageUploadInput({
           }}
         />
       </div>
-      {error && <p className="font-body text-xs text-danger mt-1">{error}</p>}
+      {error && <p className="font-body text-xs text-danger mt-1.5">{error}</p>}
       {value.trim() && (
-        <div className="mt-2 flex items-center gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={value || "/placeholder.svg"}
-            alt="Preview"
-            className="h-9 w-9 rounded-md object-cover border border-border-dim bg-black-elevated"
-          />
+        <div className="mt-2 flex items-center gap-2.5">
+          {!previewErr ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={value}
+              alt="Preview"
+              onError={() => setPreviewErr(true)}
+              className="h-9 w-9 rounded-lg object-cover border border-[#262626] bg-[#141414]"
+            />
+          ) : (
+            <span className="h-9 px-2.5 rounded-lg border border-warning/30 bg-warning/10 text-warning text-[0.7rem] inline-flex items-center">
+              Preview unavailable
+            </span>
+          )}
           <button
             type="button"
-            onClick={() => onChange('')}
-            className="font-body text-xs text-silver-muted hover:text-danger transition-colors duration-200"
+            data-compact
+            onClick={() => { setPreviewErr(false); onChange('') }}
+            className="h-7 px-2 rounded-md text-xs text-[#a3a3a3] hover:text-danger transition-colors"
           >
             Remove
           </button>

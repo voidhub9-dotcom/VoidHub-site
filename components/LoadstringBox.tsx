@@ -27,8 +27,10 @@ function Highlighted({ code }: { code: string }) {
   )
 }
 
+const DEFAULT_LOADSTRING = 'loadstring(game:HttpGet("https://www.voidon.top/api/loader"))()'
+
 export default function LoadstringBox() {
-  const [loadstring, setLoadstring] = useState('')
+  const [loadstring, setLoadstring] = useState(DEFAULT_LOADSTRING)
   const [copied, setCopied] = useState(false)
   const { showToast } = useToast()
 
@@ -61,14 +63,15 @@ export default function LoadstringBox() {
           <span className="w-2 h-2 rounded-full bg-[#2e2e2e]" />
           <span className="w-2 h-2 rounded-full bg-[#2e2e2e]" />
         </span>
-        <span className="font-gmono text-[0.65rem] text-[#6b6b6b]">loader.lua</span>
+        <span className="font-gmono text-[0.65rem] text-[#8a8a8a]">loader.lua</span>
       </div>
       <div className="flex items-center gap-2 sm:gap-3 pl-4 pr-2 py-2.5">
-        <code className="min-w-0 flex-1 font-gmono text-[0.7rem] sm:text-[0.78rem] md:text-[0.8rem] break-words leading-relaxed select-text">
+        <code data-selectable className="min-w-0 flex-1 font-gmono text-[0.7rem] sm:text-[0.78rem] md:text-[0.8rem] break-words leading-relaxed select-text">
           <Highlighted code={loadstring} /><span className="caret text-white">▍</span>
         </code>
         <button
           onClick={handleCopy}
+          data-compact
           className={`shrink-0 h-9 px-3 sm:px-4 text-[0.8rem] ${copied ? 'btn-outline' : 'btn-white'}`}
           aria-label="Copy loadstring"
         >

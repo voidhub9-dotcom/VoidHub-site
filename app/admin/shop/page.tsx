@@ -4,9 +4,10 @@ import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import {
   PlusIcon, SearchIcon, EditIcon, TrashIcon, AlertIcon, ImageIcon,
-  RefreshIcon, ShopIcon, TagIcon, KeyIcon, ActivityIcon, MailIcon, ExternalIcon, CheckIcon,
+  RefreshIcon, ShopIcon, KeyIcon, ActivityIcon, MailIcon, ExternalIcon, CheckIcon,
 } from '@/components/Icons'
 import Modal from '@/components/Modal'
+import { PageHead, StatStrip, Empty, inputCls, btnDanger } from '@/components/AdminUI'
 import ShopProductModal, { ShopProductFormData } from '@/components/ShopProductModal'
 import ShopEmailTemplateModal from '@/components/ShopEmailTemplateModal'
 import StripeSetupGuide from '@/components/StripeSetupGuide'
@@ -37,24 +38,6 @@ function formatPrice(cents: number, currency: string) {
   } catch {
     return `$${(cents / 100).toFixed(2)}`
   }
-}
-
-function StatCard({ icon: Icon, label, value, tone, delay }: {
-  icon: typeof ShopIcon; label: string; value: number | string; tone?: 'success' | 'danger'; delay: number
-}) {
-  const toneClass = tone === 'success' ? 'text-success' : tone === 'danger' ? 'text-danger' : 'text-silver-base'
-  return (
-    <div className="admin-stat-card admin-stagger bg-black-card border border-border-dim rounded-xl p-4 flex items-center gap-4 hover:border-border-bright transition-colors"
-      style={{ animationDelay: `${delay}ms` }}>
-      <div className={`w-10 h-10 rounded-lg bg-black-elevated border border-border-dim flex items-center justify-center ${toneClass}`}>
-        <Icon size={18} />
-      </div>
-      <div>
-        <p className="font-heading text-xl text-white leading-none">{value}</p>
-        <p className="font-body text-xs text-silver-muted mt-1 uppercase tracking-wider">{label}</p>
-      </div>
-    </div>
-  )
 }
 
 export default function AdminShopPage() {
@@ -162,106 +145,123 @@ export default function AdminShopPage() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6 admin-stagger">
-        <div>
-          <p className="font-body text-xs text-silver-muted tracking-[0.3em] uppercase mb-1">Shop</p>
-          <h1 className="font-semibold tracking-[-0.03em] text-3xl text-chrome">Manage products</h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/shop/orders"
-            className="flex items-center gap-2 px-3 h-10 border border-border-mid text-silver-mid rounded-lg font-body text-sm hover:text-white hover:border-white transition-all">
-            <ActivityIcon size={16} /><span>Orders</span>
-          </Link>
-          <button onClick={() => setEmailTemplateOpen(true)}
-            className="flex items-center gap-2 px-3 h-10 border border-border-mid text-silver-mid rounded-lg font-body text-sm hover:text-white hover:border-white transition-all">
-            <MailIcon size={16} /><span>Email template</span>
-          </button>
-          <button onClick={loadProducts} aria-label="Refresh products"
-            className="flex items-center gap-2 px-3 h-10 border border-border-mid text-silver-mid rounded-lg font-body text-sm hover:text-white hover:border-white transition-all">
-            <RefreshIcon size={16} className={loading ? 'animate-spin' : ''} /><span>Refresh</span>
-          </button>
-          <button onClick={() => { setEditingProduct(null); setIsModalOpen(true) }}
-            className="btn-buy !h-10 !py-0 !px-4 text-sm">
-            <PlusIcon size={16} /><span>Add product</span>
-          </button>
-        </div>
-      </div>
+      <PageHead
+        eyebrow="Store"
+        title="Products"
+        subtitle="Manage store listings, stock keys, and delivery emails."
+        actions={
+          <>
+            <Link href="/admin/shop/orders" className="btn-outline h-10 px-4 text-sm">
+              <ActivityIcon size={15} /> Orders
+            </Link>
+            <button onClick={() => setEmailTemplateOpen(true)} className="btn-outline h-10 px-4 text-sm">
+              <MailIcon size={15} /> Email template
+            </button>
+            <button onClick={loadProducts} aria-label="Refresh products" className="btn-outline w-10 h-10">
+              <RefreshIcon size={15} className={loading ? 'animate-spin' : ''} />
+            </button>
+            <button onClick={() => { setEditingProduct(null); setIsModalOpen(true) }} className="btn-white h-10 px-5 text-sm">
+              <PlusIcon size={15} /> Add product
+            </button>
+          </>
+        }
+      />
 
       <StripeSetupGuide />
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <StatCard icon={ShopIcon} label="Total Products" value={stats.total} delay={0} />
-        <StatCard icon={TagIcon} label="Active" value={stats.active} tone="success" delay={60} />
-        <StatCard icon={KeyIcon} label="Keys In Stock" value={stats.stock} delay={120} />
-        <StatCard icon={ActivityIcon} label="Total Sold" value={stats.sold} delay={180} />
-      </div>
+      <StatStrip items={[
+        { label: 'Total products', value: loading ? '–' : stats.total, sub: 'in catalog' },
+        { label: 'Active', value: loading ? '–' : stats.active, sub: 'live in store', dot: 'bg-success' },
+        { label: 'Keys in stock', value: loading ? '–' : stats.stock, sub: 'ready to deliver' },
+        { label: 'Total sold', value: loading ? '–' : stats.sold, sub: 'completed orders', dot: 'bg-white' },
+      ]} />
 
       {/* Search */}
-      <div className="relative mb-6 admin-stagger" style={{ animationDelay: '120ms' }}>
-        <SearchIcon size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-silver-muted" />
-        <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search products..."
-          className="w-full h-10 pl-10 pr-4 bg-black-card border border-border-mid rounded-lg text-silver-bright font-body text-sm placeholder:text-silver-muted focus:outline-none focus:border-white transition-colors" />
+      <div className="relative mb-6">
+        <SearchIcon size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8a8a8a]" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+          placeholder="Search products…"
+          className={`${inputCls} !pl-10`}
+        />
       </div>
 
       {/* Content */}
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-black-card border border-border-dim rounded-xl animate-pulse h-64" />
+            <div key={i} className="admin-section rounded-2xl border border-[#26262c] animate-pulse h-64" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-black-card border border-border-dim rounded-xl text-center">
-          <ShopIcon size={36} className="text-silver-faint mb-4" />
-          <p className="font-heading text-sm text-silver-light tracking-wider mb-1">NO PRODUCTS YET</p>
-          <p className="font-body text-sm text-silver-muted mb-6">Add your first product to start selling keys.</p>
-          <button onClick={() => { setEditingProduct(null); setIsModalOpen(true) }}
-            className="btn-buy">
-            <PlusIcon size={16} /><span>Add product</span>
-          </button>
-        </div>
+        <Empty
+          icon={<ShopIcon size={20} />}
+          title={products.length === 0 ? 'No products yet' : 'Nothing matches that'}
+          body={products.length === 0 ? 'Add your first product to start selling keys.' : 'Try another search term.'}
+          action={products.length === 0 ? (
+            <button onClick={() => { setEditingProduct(null); setIsModalOpen(true) }} className="btn-white h-10 px-5 text-sm">
+              <PlusIcon size={15} /> Add product
+            </button>
+          ) : undefined}
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((product, i) => (
-            <div key={product.id}
-              className="admin-stagger bg-black-card border border-border-dim rounded-xl overflow-hidden flex flex-col hover:border-border-bright transition-colors"
-              style={{ animationDelay: `${Math.min(i * 50, 400)}ms` }}>
-              <div className="relative h-28 bg-black-surface overflow-hidden">
+          {filtered.map(product => (
+            <div
+              key={product.id}
+              className="admin-section rounded-2xl border border-[#26262c] overflow-hidden flex flex-col hover:border-[#4c4c58] transition-colors"
+            >
+              <div className="relative h-32 bg-[#0b0b0e] overflow-hidden">
                 {product.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={product.imageUrl} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <ImageIcon size={22} className="text-silver-faint" />
+                  <div className="w-full h-full mono-dots flex items-center justify-center">
+                    <ImageIcon size={22} className="text-[#444]" />
                   </div>
                 )}
-                <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[0.65rem] font-heading tracking-wider ${
-                  product.active ? 'bg-success/90 text-black' : 'bg-black/70 text-silver-mid border border-border-mid'
+                <span className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[0.6rem] font-gmono uppercase tracking-wider border ${
+                  product.active
+                    ? 'bg-success/15 text-success border-success/35 backdrop-blur-sm'
+                    : 'bg-black/75 text-[#a3a3a3] border-[#333] backdrop-blur-sm'
                 }`}>
-                  {product.active ? 'ACTIVE' : 'INACTIVE'}
+                  {product.active ? 'Active' : 'Inactive'}
                 </span>
               </div>
               <div className="p-4 flex-1 flex flex-col">
-                <h3 className="font-body font-semibold text-white text-sm mb-1 truncate">{product.name}</h3>
-                <p className="font-body text-silver-mid text-xs line-clamp-2 mb-3 flex-1">{product.description || 'No description'}</p>
-                <div className="flex items-center justify-between text-xs font-body mb-3">
-                  <span className="font-heading text-white">{formatPrice(product.priceCents, product.currency)}</span>
-                  <span className={`flex items-center gap-1 ${product.keys.length < 1 ? 'text-danger' : product.keys.length <= 5 ? 'text-warning' : 'text-silver-muted'}`}>
+                <h3 className="font-semibold text-white text-[0.95rem] mb-1 truncate">{product.name}</h3>
+                <p className="text-[#999] text-xs line-clamp-2 mb-3 flex-1 leading-relaxed">{product.description || 'No description'}</p>
+                <div className="flex items-center justify-between text-xs mb-3.5 pt-3 border-t border-[#222228]">
+                  <span className="font-gmono text-sm font-medium text-white tabular-nums">{formatPrice(product.priceCents, product.currency)}</span>
+                  <span className={`flex items-center gap-1 font-gmono text-[0.7rem] ${product.keys.length < 1 ? 'text-danger' : product.keys.length <= 5 ? 'text-warning' : 'text-[#a3a3a3]'}`}>
                     <KeyIcon size={11} />{product.keys.length} in stock
                   </span>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => { setEditingProduct(product); setIsModalOpen(true) }}
-                    className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg border border-border-mid text-silver-mid font-body text-xs hover:border-white hover:text-white transition-all">
-                    <EditIcon size={13} />Edit
+                  <button
+                    data-compact
+                    onClick={() => { setEditingProduct(product); setIsModalOpen(true) }}
+                    className="btn-outline flex-1 h-9 text-xs"
+                  >
+                    <EditIcon size={13} /> Edit
                   </button>
-                  <button onClick={() => setTestingProduct(product)} title="Simulate a test order — no Stripe, no real charge"
-                    className="flex items-center justify-center w-9 h-9 rounded-lg border border-border-mid text-silver-muted hover:border-info hover:text-info transition-all">
+                  <button
+                    data-compact
+                    onClick={() => setTestingProduct(product)}
+                    title="Simulate a test order — no Stripe, no real charge"
+                    aria-label={`Test order for ${product.name}`}
+                    className="w-9 h-9 rounded-lg border border-[#323239] bg-[#1b1b20] flex items-center justify-center text-[#a3a3a3] hover:border-white/40 hover:text-white transition-colors"
+                  >
                     <MailIcon size={13} />
                   </button>
-                  <button onClick={() => setDeleteConfirm(product)}
-                    className="flex items-center justify-center w-9 h-9 rounded-lg border border-border-mid text-silver-muted hover:border-danger hover:text-danger transition-all">
+                  <button
+                    data-compact
+                    onClick={() => setDeleteConfirm(product)}
+                    aria-label={`Delete ${product.name}`}
+                    className="w-9 h-9 rounded-lg border border-[#323239] bg-[#1b1b20] flex items-center justify-center text-[#a3a3a3] hover:border-danger/50 hover:text-danger transition-colors"
+                  >
                     <TrashIcon size={13} />
                   </button>
                 </div>
@@ -272,22 +272,22 @@ export default function AdminShopPage() {
       )}
 
       {/* Add/Edit Modal */}
-      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setEditingProduct(null) }} title={editingProduct ? 'EDIT PRODUCT' : 'ADD NEW PRODUCT'} maxWidth="max-w-[560px]">
+      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setEditingProduct(null) }} title={editingProduct ? 'Edit product' : 'Add product'} maxWidth="max-w-[560px]">
         <ShopProductModal product={editingProduct} onSave={handleSave} onCancel={() => { setIsModalOpen(false); setEditingProduct(null) }} />
       </Modal>
 
       {/* Test order — simulates the delivery pipeline without touching Stripe or real stock */}
-      <Modal isOpen={!!testingProduct} onClose={closeTestModal} title="SIMULATE TEST ORDER" maxWidth="max-w-[440px]">
+      <Modal isOpen={!!testingProduct} onClose={closeTestModal} title="Simulate test order" maxWidth="max-w-[440px]">
         <div className="flex flex-col gap-4">
-          <p className="font-body text-sm text-silver-mid">
+          <p className="text-sm text-[#a3a3a3] leading-relaxed">
             Creates a fake order for <strong className="text-white">{testingProduct?.name}</strong> with a synthetic key —
-            no Stripe involved, no real charge, and your actual stock/sales numbers are untouched.
+            no Stripe involved, no real charge, and your actual stock/sales numbers stay untouched.
           </p>
           {!testResult ? (
             <>
               <div>
-                <label htmlFor="test-email" className="block font-body text-xs text-silver-muted uppercase tracking-wider mb-1.5">
-                  Email <span className="text-silver-faint normal-case">(optional — to test auto-delivery email)</span>
+                <label htmlFor="test-email" className="block font-gmono text-[0.62rem] text-[#999] uppercase tracking-[0.16em] mb-2">
+                  Email <span className="normal-case tracking-normal text-[#8a8a8a]">(optional — to test auto-delivery email)</span>
                 </label>
                 <input
                   id="test-email"
@@ -295,32 +295,32 @@ export default function AdminShopPage() {
                   value={testEmail}
                   onChange={e => setTestEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="void-input"
+                  className={inputCls}
                 />
               </div>
-              <div className="flex gap-3">
-                <button onClick={closeTestModal} className="flex-1 h-10 border border-silver-faint text-silver-mid rounded-lg font-body text-sm hover:border-white hover:text-white transition-all">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#181818]">
+                <button onClick={closeTestModal} className="h-10 px-4 rounded-full text-sm text-[#a3a3a3] hover:text-white">
                   Cancel
                 </button>
-                <button onClick={handleRunTest} disabled={testSubmitting} className="btn-buy flex-1 !h-10 !py-0 disabled:opacity-50">
-                  {testSubmitting ? 'Running...' : 'Run Test'}
+                <button onClick={handleRunTest} disabled={testSubmitting} className="btn-white h-10 px-5 text-sm disabled:opacity-50">
+                  {testSubmitting ? 'Running…' : 'Run test'}
                 </button>
               </div>
             </>
           ) : (
             <>
-              <div className="bg-black-surface border border-border-mid rounded-lg p-3 flex items-start gap-2">
+              <div className="bg-black border border-[#26262c] rounded-xl p-3.5 flex items-start gap-2.5">
                 <CheckIcon size={16} className="text-success shrink-0 mt-0.5" />
-                <p className="font-body text-xs text-silver-mid">
+                <p className="text-xs text-[#d4d4d4] leading-relaxed">
                   Test order created.{testEmail.trim() && testResult.emailSent && ' Email sent — check your inbox.'}
                 </p>
               </div>
               {testEmail.trim() && !testResult.emailSent && (
-                <div className="bg-danger/10 border border-danger/30 rounded-lg p-3 flex items-start gap-2">
+                <div className="bg-danger/10 border border-danger/30 rounded-xl p-3.5 flex items-start gap-2.5">
                   <AlertIcon size={16} className="text-danger shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-body text-xs text-danger font-semibold mb-0.5">Email did not send</p>
-                    <p className="font-body text-xs text-silver-mid break-words">{testResult.emailError || 'Unknown error'}</p>
+                    <p className="text-xs text-danger font-semibold mb-0.5">Email did not send</p>
+                    <p className="text-xs text-[#d4d4d4] break-words">{testResult.emailError || 'Unknown error'}</p>
                   </div>
                 </div>
               )}
@@ -328,11 +328,11 @@ export default function AdminShopPage() {
                 href={`/shop/success?session_id=${testResult.sessionId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-buy flex items-center justify-center gap-2 !h-10 !py-0"
+                className="btn-white h-10 text-sm"
               >
-                <ExternalIcon size={14} />View success page
+                <ExternalIcon size={14} /> View success page
               </a>
-              <button onClick={closeTestModal} className="h-10 border border-silver-faint text-silver-mid rounded-lg font-body text-sm hover:border-white hover:text-white transition-all">
+              <button onClick={closeTestModal} className="btn-outline h-10 text-sm">
                 Close
               </button>
             </>
@@ -341,23 +341,22 @@ export default function AdminShopPage() {
       </Modal>
 
       {/* Email delivery template */}
-      <Modal isOpen={emailTemplateOpen} onClose={() => setEmailTemplateOpen(false)} title="DELIVERY EMAIL TEMPLATE" maxWidth="max-w-[820px]">
+      <Modal isOpen={emailTemplateOpen} onClose={() => setEmailTemplateOpen(false)} title="Delivery email template" maxWidth="max-w-[820px]">
         <ShopEmailTemplateModal onClose={() => setEmailTemplateOpen(false)} />
       </Modal>
 
       {/* Delete Confirm */}
-      <Modal isOpen={!!deleteConfirm} onClose={() => setDeleteConfirm(null)} title="DELETE PRODUCT?" maxWidth="max-w-[360px]">
-        <div className="text-center">
-          <AlertIcon size={32} className="mx-auto text-danger mb-4" />
-          <p className="text-silver-light font-body text-sm mb-6">
-            Are you sure you want to delete &quot;{deleteConfirm?.name}&quot;? Any unsold keys will be lost. This cannot be undone.
-          </p>
-          <div className="flex items-center justify-center gap-3">
-            <button onClick={() => setDeleteConfirm(null)} className="px-5 h-10 border border-silver-faint text-silver-mid rounded-lg font-body text-sm hover:border-white hover:text-white transition-all">CANCEL</button>
-            <button onClick={handleDelete} className="flex items-center gap-2 px-5 h-10 bg-danger text-white rounded-lg font-body text-sm hover:bg-danger/80 transition-all">
-              <TrashIcon size={16} /><span>Delete</span>
-            </button>
-          </div>
+      <Modal isOpen={!!deleteConfirm} onClose={() => setDeleteConfirm(null)} title="Delete product?" maxWidth="max-w-[400px]">
+        <p className="text-sm text-[#a3a3a3] leading-relaxed">
+          Delete <span className="text-white font-medium">&ldquo;{deleteConfirm?.name}&rdquo;</span>? Any unsold keys will be lost. This cannot be undone.
+        </p>
+        <div className="flex items-center justify-end gap-2 mt-6">
+          <button onClick={() => setDeleteConfirm(null)} className="h-10 px-4 rounded-full text-sm text-[#a3a3a3] hover:text-white">
+            Cancel
+          </button>
+          <button onClick={handleDelete} className={btnDanger}>
+            <TrashIcon size={14} /> Delete
+          </button>
         </div>
       </Modal>
     </div>

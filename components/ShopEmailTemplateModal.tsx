@@ -119,13 +119,13 @@ export default function ShopEmailTemplateModal({ onClose }: ShopEmailTemplateMod
           </div>
         ))}
 
-        <div className="flex gap-3 mt-2">
+        <div className="flex justify-end gap-2 mt-2 pt-3 border-t border-[#181818]">
           <button onClick={onClose} disabled={saving}
-            className="flex-1 h-10 border border-silver-faint text-silver-mid rounded-lg font-body text-sm hover:border-white hover:text-white transition-all disabled:opacity-50">
+            className="h-10 px-4 rounded-full text-sm text-[#a3a3a3] hover:text-white transition-colors disabled:opacity-50">
             Cancel
           </button>
-          <button onClick={handleSave} disabled={saving} className="btn-buy flex-1 !h-10 !py-0 disabled:opacity-50">
-            {saving ? 'Saving...' : 'Save'}
+          <button onClick={handleSave} disabled={saving} className="btn-white h-10 px-5 text-sm disabled:opacity-50">
+            {saving ? 'Saving…' : 'Save template'}
           </button>
         </div>
       </div>
@@ -133,11 +133,12 @@ export default function ShopEmailTemplateModal({ onClose }: ShopEmailTemplateMod
       {/* Live preview */}
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="flex items-center justify-between mb-1.5">
-          <span className={labelCls}>Live preview</span>
+          <span className={`${labelCls} !mb-0`}>Live preview</span>
           <button
             type="button"
+            data-compact
             onClick={() => setSingleKey(s => !s)}
-            className="font-body text-[0.65rem] text-silver-muted hover:text-white transition-colors"
+            className="h-7 px-2 rounded-md text-xs text-[#a3a3a3] hover:text-white transition-colors"
           >
             {singleKey ? 'Show as 2 keys' : 'Show as 1 key'}
           </button>

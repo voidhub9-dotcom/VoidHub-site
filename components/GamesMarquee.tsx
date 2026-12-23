@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import GameCard, { type PublicGame } from '@/components/GameCard'
+import GameCardSkeleton from '@/components/GameCardSkeleton'
 import GameSheet from '@/components/GameSheet'
 import Link from 'next/link'
 import { ChevronRightIcon, GamesIcon } from '@/components/Icons'
@@ -18,7 +19,7 @@ export default function GamesMarquee({
     <section className="relative py-20 md:py-24">
       <div className="max-w-6xl mx-auto px-4 flex items-end justify-between gap-4 mb-8">
         <div>
-          <p className="font-gmono text-[0.7rem] uppercase tracking-[0.2em] text-[#6b6b6b] mb-2">Library</p>
+          <p className="font-gmono text-[0.7rem] uppercase tracking-[0.2em] text-[#8a8a8a] mb-2">Library</p>
           <h2 className="font-display font-semibold tracking-tight text-3xl md:text-4xl text-fade">Supported games</h2>
         </div>
         {!empty && (
@@ -29,9 +30,9 @@ export default function GamesMarquee({
       </div>
 
       {loading ? (
-        <div className="max-w-6xl mx-auto px-4 flex gap-4 overflow-hidden">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="shrink-0 w-[280px] md:w-[320px] aspect-[4/5] rounded-[20px] bg-[#0e0e0e] animate-pulse" />
+        <div className="vh-library-grid max-w-6xl mx-auto px-4">
+          {Array.from({ length: 3 }, (_, i) => (
+            <GameCardSkeleton key={i} />
           ))}
         </div>
       ) : empty ? (

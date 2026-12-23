@@ -86,14 +86,14 @@ function ShopPageInner() {
         <div className="relative max-w-6xl mx-auto flex flex-col items-start">
           <span className="inline-flex items-center gap-2 h-7 px-3 rounded-full border border-[#262626] bg-white/[0.03] font-gmono text-[0.68rem] text-[#a3a3a3]">
             <span className="w-1.5 h-1.5 rounded-full bg-white" />
-            shop · instant delivery
+            store · instant delivery
           </span>
           <h1 className="mt-6 font-semibold tracking-[-0.045em] leading-[0.98] text-[clamp(2.4rem,6vw,4.4rem)] text-chrome">
             Premium keys,
             <br />
             <span className="text-fade">delivered instantly.</span>
           </h1>
-          <p className="mt-5 text-[#8a8a8a] text-base md:text-lg max-w-xl leading-relaxed">
+          <p className="mt-5 text-[#999] text-base md:text-lg max-w-xl leading-relaxed">
             Pick a plan, pay through Stripe, and your key appears on screen the moment the
             payment clears. No waiting on a moderator.
           </p>
@@ -105,7 +105,18 @@ function ShopPageInner() {
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="mono-card animate-pulse aspect-[4/3]" />
+                <div key={i} className="mono-card overflow-hidden">
+                  <div className="aspect-[16/10] bg-[#111] animate-pulse" />
+                  <div className="p-5 md:p-6 space-y-3">
+                    <div className="h-4 w-2/3 rounded bg-[#181818] animate-pulse" />
+                    <div className="h-3 w-full rounded bg-[#141414] animate-pulse" />
+                    <div className="h-3 w-4/5 rounded bg-[#141414] animate-pulse" />
+                    <div className="pt-4 mt-2 border-t border-[#1a1a1a] flex items-center justify-between">
+                      <div className="h-6 w-16 rounded bg-[#181818] animate-pulse" />
+                      <div className="h-10 w-20 rounded-full bg-[#181818] animate-pulse" />
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           ) : products.length > 0 ? (
@@ -122,22 +133,22 @@ function ShopPageInner() {
           ) : (
             <div className="mono-card flex flex-col items-center text-center px-6 py-16">
               <span className="w-12 h-12 rounded-2xl border border-[#262626] bg-white/[0.03] flex items-center justify-center">
-                <ShopIcon size={22} className="text-[#7a7a7a]" />
+                <ShopIcon size={22} className="text-[#8a8a8a]" />
               </span>
               <p className="mt-5 text-lg font-medium text-white">Nothing in stock right now</p>
-              <p className="mt-1.5 text-sm text-[#8a8a8a] max-w-sm">
+              <p className="mt-1.5 text-sm text-[#999] max-w-sm">
                 Plans drop here as soon as keys are stocked. Join the Discord to hear about
                 restocks first.
               </p>
             </div>
           )}
 
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-[#1c1c1c] bg-[#070707] px-5 py-4">
-            <p className="flex items-center gap-2 text-xs text-[#6b6b6b] font-gmono uppercase tracking-[0.12em]">
-              <ShieldIcon size={14} className="text-[#8a8a8a]" />
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-[#1c1c1c] bg-[#070707] px-5 py-4 text-center sm:text-left">
+            <p className="flex items-center gap-2 text-xs text-[#8a8a8a] font-gmono uppercase tracking-[0.12em]">
+              <ShieldIcon size={14} className="text-[#a3a3a3] shrink-0" />
               secured by stripe · keys delivered automatically
             </p>
-            <p className="text-xs text-[#555]">
+            <p className="text-xs text-[#8a8a8a]">
               Problems with an order? Open a ticket in the Discord.
             </p>
           </div>
@@ -155,7 +166,7 @@ function ShopPageInner() {
         {selected && (
           <div className="space-y-4">
             <div className="flex items-center justify-between px-4 py-3 rounded-xl border border-[#1f1f1f] bg-[#0a0a0a]">
-              <span className="text-xs font-gmono uppercase tracking-[0.12em] text-[#6b6b6b]">
+              <span className="text-xs font-gmono uppercase tracking-[0.12em] text-[#8a8a8a]">
                 {selected.durationLabel || selected.name}
               </span>
               <span className="font-gmono text-lg text-white tabular-nums">
@@ -165,8 +176,8 @@ function ShopPageInner() {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block font-gmono text-[0.62rem] uppercase tracking-[0.16em] text-[#6b6b6b]">Quantity</label>
-                <span className="font-gmono text-[0.62rem] uppercase tracking-[0.16em] text-[#555]">{selected.stock} in stock</span>
+                <label className="block font-gmono text-[0.62rem] uppercase tracking-[0.16em] text-[#8a8a8a]">Quantity</label>
+                <span className="font-gmono text-[0.62rem] uppercase tracking-[0.16em] text-[#8a8a8a]">{selected.stock} in stock</span>
               </div>
               <div className="flex items-center gap-3">
                 <button
@@ -194,8 +205,8 @@ function ShopPageInner() {
             </div>
 
             <div>
-              <label className="block font-gmono text-[0.62rem] uppercase tracking-[0.16em] text-[#6b6b6b] mb-2">
-                Email <span className="normal-case tracking-normal text-[#4a4a4a]">(optional — for your receipt)</span>
+              <label className="block font-gmono text-[0.62rem] uppercase tracking-[0.16em] text-[#8a8a8a] mb-2">
+                Email <span className="normal-case tracking-normal text-[#777]">(optional — for your receipt)</span>
               </label>
               <input
                 type="email"
@@ -203,20 +214,20 @@ function ShopPageInner() {
                 onChange={e => setEmail(e.target.value)}
                 onKeyDown={handleEmailKeyDown}
                 placeholder="you@example.com"
-                className="w-full h-11 px-4 rounded-xl bg-black border border-[#262626] text-white text-[16px] md:text-sm placeholder:text-[#555] focus:outline-none focus:border-[#6b6b6b] focus:shadow-[0_0_0_4px_rgba(255,255,255,0.05)] transition-all"
+                className="w-full h-11 px-4 rounded-xl bg-black border border-[#262626] text-white text-[16px] md:text-sm placeholder:text-[#777] focus:outline-none focus:border-[#6b6b6b] focus:shadow-[0_0_0_4px_rgba(255,255,255,0.05)] transition-all"
               />
             </div>
 
             <button
               onClick={handleCheckout}
               disabled={buying}
-              className="btn-white w-full h-11"
+              className="btn-white w-full h-11 text-sm"
             >
               <CartIcon size={16} />
               <span>{buying ? 'Redirecting to Stripe…' : 'Continue to payment'}</span>
             </button>
 
-            <p className="text-center text-[0.68rem] text-[#555]">
+            <p className="text-center text-[0.72rem] text-[#8a8a8a]">
               You&apos;ll finish checkout on Stripe&apos;s secure page.
             </p>
           </div>

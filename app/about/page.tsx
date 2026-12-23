@@ -69,7 +69,7 @@ export default function AboutPage() {
         <section className="px-4">
           <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 border-y border-[#1a1a1a]">
             {zeros.map((z, i) => (
-              <div key={z.label} className={`py-8 md:py-10 px-2 md:px-6 ${i % 2 ? 'border-l border-[#1a1a1a]' : ''} ${i > 1 ? 'border-t md:border-t-0 border-[#1a1a1a]' : ''} ${i === 2 ? 'md:border-l' : ''}`}>
+              <div key={z.label} className={`py-8 md:py-10 px-4 md:px-6 ${i % 2 ? 'border-l border-[#1a1a1a]' : ''} ${i > 1 ? 'border-t md:border-t-0 border-[#1a1a1a]' : ''} ${i === 2 ? 'md:border-l' : ''}`}>
                 <p className="text-6xl md:text-7xl font-semibold tracking-tighter text-chrome leading-none">{z.n}</p>
                 <p className="mt-3 text-sm text-[#8a8a8a]">{z.label}</p>
               </div>
