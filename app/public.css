@@ -246,7 +246,7 @@ body:has(.site-menu[open]) { overflow: hidden; }
 .health-summary > div > p:nth-child(2) { font-size: 40px; }
 .key-page::before, .identity-page::before {
   content: ''; pointer-events: none; position: absolute; inset: 0 0 0 auto; z-index: -1; width: min(54vw,860px);
-  background: url('/game-wall.webp') right center / cover no-repeat;
+  background: url('/art/wall.png') right center / cover no-repeat;
   opacity: .3; mask-image: radial-gradient(ellipse at 100% 42%, #000 3%, transparent 70%);
 }
 .key-page .mono-card, .key-providers { box-shadow: 0 30px 110px #0009; }

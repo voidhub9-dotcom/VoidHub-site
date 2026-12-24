@@ -5,7 +5,7 @@ export async function GET(request: Request) {
   // Accept both ?gameId= (from modal) and ?placeId= for compatibility
   const placeId = (searchParams.get('gameId') || searchParams.get('placeId'))?.trim()
 
-  if (!placeId || isNaN(Number(placeId))) {
+  if (!placeId || !/^\d{1,16}$/.test(placeId)) {
     return Response.json({ error: 'Invalid place ID' }, { status: 400 })
   }
 
@@ -39,7 +39,8 @@ export async function GET(request: Request) {
     const infoData  = infoRes.ok  ? await infoRes.json()  : {}
     const thumbData = thumbRes.ok ? await thumbRes.json() : {}
     const gameInfo  = infoData?.data?.[0]
-    const thumbnail = thumbData?.data?.[0]?.imageUrl ?? ''
+    const icon = thumbData?.data?.[0]
+    const thumbnail = icon?.state === 'Completed' ? icon.imageUrl : ''
     const bannerData = bannerRes.ok ? await bannerRes.json() : {}
     const banner = bannerData?.data?.[0]?.thumbnails?.[0]?.imageUrl ?? ''
 
@@ -57,7 +58,7 @@ export async function GET(request: Request) {
       robloxUrl: `https://www.roblox.com/games/${placeId}`,
     }, {
       // Player counts change slowly enough; let the CDN absorb card traffic.
-      headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600' },
+      headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=30' },
     })
   } catch (err: any) {
     return Response.json(

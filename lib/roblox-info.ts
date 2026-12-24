@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import useSWR from 'swr'
 
 export interface RobloxInfo {
   thumbnail: string
@@ -9,36 +9,22 @@ export interface RobloxInfo {
   visits: number | null
 }
 
-// One request per place per page load, shared by every card/sheet that shows it
-// (the marquee renders each game several times).
-const cache = new Map<string, Promise<RobloxInfo | null>>()
-
-function load(placeId: string) {
-  let p = cache.get(placeId)
-  if (!p) {
-    p = fetch(`/api/roblox?gameId=${encodeURIComponent(placeId)}`)
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => d && {
-        thumbnail: d.thumbnail || '',
-        banner: d.banner || '',
-        playing: typeof d.playing === 'number' ? d.playing : null,
-        visits: typeof d.visits === 'number' ? d.visits : null,
-      })
-      .catch(() => null)
-    cache.set(placeId, p)
-  }
-  return p
+async function fetchInfo(url: string): Promise<RobloxInfo> {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error('Roblox info unavailable')
+  return response.json()
 }
 
+// Deduplicate requests across cards and sheets. Keep the last good data on errors.
 export function useRobloxInfo(placeId?: string) {
-  const [info, setInfo] = useState<RobloxInfo | null>(null)
-  useEffect(() => {
-    if (!placeId || !/^\d+$/.test(placeId)) return
-    let alive = true
-    load(placeId).then(d => { if (alive) setInfo(d) })
-    return () => { alive = false }
-  }, [placeId])
-  return info
+  const key = placeId && /^\d+$/.test(placeId) ? '/api/roblox?gameId=' + placeId : null
+  const { data } = useSWR<RobloxInfo>(key, fetchInfo, {
+    refreshInterval: 300_000,
+    dedupingInterval: 60_000,
+    focusThrottleInterval: 60_000,
+    errorRetryCount: 2,
+  })
+  return data ?? null
 }
 
 /** Place ID from the stored field or the Roblox URL. */

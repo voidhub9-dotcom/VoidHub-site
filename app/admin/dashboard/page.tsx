@@ -203,7 +203,7 @@ export default function AdminDashboardPage() {
 
 function GameRow({ game }: { game: Game }) {
   const info = useRobloxInfo(placeIdOf(game))
-  const icon = game.thumbnail || info?.thumbnail
+  const icon = info?.thumbnail || game.thumbnail
   const ok = game.status === 'active'
   return (
     <li>

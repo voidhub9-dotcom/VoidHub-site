@@ -422,7 +422,7 @@ function StatusToggle({ status, onClick }: { status: Game['status']; onClick: ()
 
 function GameGridCard({ game, isSelected, onSelect, onEdit, onDelete, onToggleStatus }: GameItemProps) {
   const info = useRobloxInfo(placeIdOf(game))
-  const icon = game.thumbnail || info?.thumbnail
+  const icon = info?.thumbnail || game.thumbnail
   return (
     <article className="admin-game-card" data-selected={isSelected}>
       <div className="admin-game-top">
@@ -453,7 +453,7 @@ function GameGridCard({ game, isSelected, onSelect, onEdit, onDelete, onToggleSt
 
 function GameListRow({ game, isSelected, onSelect, onEdit, onDelete, onToggleStatus }: GameItemProps) {
   const info = useRobloxInfo(placeIdOf(game))
-  const icon = game.thumbnail || info?.thumbnail
+  const icon = info?.thumbnail || game.thumbnail
   return (
     <div className={`flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 py-3 ${isSelected ? 'bg-white/[0.04]' : ''}`}>
       <SelectCheck label={`Select ${game.name}`} isSelected={isSelected} onSelect={onSelect} />

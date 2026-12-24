@@ -335,15 +335,15 @@ export default function StatusPage() {
 
 function ScriptRow({ game }: { game: GameStatus }) {
   const info = useRobloxInfo(placeIdOf(game))
-  const [imgErr, setImgErr] = useState(false)
-  const icon = game.thumbnail || info?.thumbnail
+  const [imgErr, setImgErr] = useState('')
+  const icon = [info?.thumbnail, game.thumbnail].find(src => src && src !== imgErr)
   const ok = game.status === 'active'
   return (
     <Link href={`/games?game=${game.id}`} className="flex items-center gap-3.5 px-4 py-3.5 hover:bg-white/[0.02] transition-colors">
       <span className="w-11 h-11 rounded-xl overflow-hidden border border-[#222] bg-[#141414] shrink-0">
-        {icon && !imgErr
+        {icon
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={icon} alt="" onError={() => setImgErr(true)} className="w-full h-full object-cover" />
+          ? <img src={icon} alt="" onError={() => setImgErr(icon)} className="w-full h-full object-cover" />
           : <span className="w-full h-full flex items-center justify-center text-sm font-semibold text-white">{game.name.slice(0, 1)}</span>}
       </span>
       <span className="flex-1 min-w-0">

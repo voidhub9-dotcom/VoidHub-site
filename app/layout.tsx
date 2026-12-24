@@ -13,11 +13,11 @@ const geistMono = localFont({ src: './fonts/GeistMono.woff2', variable: '--font-
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.voidon.top'),
   title: {
-    default: 'VoidHub | Free Roblox Scripts',
+    default: 'VoidHub • 10+ Games. One script.',
     template: '%s | VoidHub',
   },
   description:
-    'VoidHub is a free Roblox script hub. One loadstring, every supported game, no checkpoints, no ads.',
+    'Explore the game library, check live script status and get the latest VoidHub updates.',
   keywords: [
     'Roblox scripts', 'free Roblox scripts', 'VoidHub', 'Roblox script hub',
     'Roblox executor', 'Roblox exploits', 'Blox Fruits script', 'free script hub',
@@ -34,18 +34,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'VoidHub',
-    title: 'VoidHub | Free Roblox Scripts',
+    title: 'VoidHub • 10+ Games. One script.',
     description:
-      'Free Roblox scripts. One loadstring, every supported game.',
+      'Explore the game library, check live script status and get the latest VoidHub updates.',
     url: '/',
     locale: 'en_US',
     images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'VoidHub | Free Roblox Scripts',
+    title: 'VoidHub • 10+ Games. One script.',
     description:
-      'Free Roblox scripts. One loadstring, every supported game.',
+      'Explore the game library, check live script status and get the latest VoidHub updates.',
     images: [OG_IMAGE],
   },
 }

@@ -1,8 +1,27 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+
 /** Decorative parts of the supplied artwork. Headings and controls stay live. */
 export function GameWall({ priority = false }: { priority?: boolean }) {
+  const [src, setSrc] = useState('/art/wall.png')
+  useEffect(() => {
+    let updated = Date.now()
+    const refresh = () => {
+      if (document.hidden || Date.now() - updated < 300_000) return
+      updated = Date.now()
+      setSrc('/art/wall.png?v=' + Math.floor(updated / 300_000))
+    }
+    const timer = setInterval(refresh, 300_000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
   return (
     <div className="game-wall" aria-hidden="true">
-      <img src="/game-wall.webp" alt="" width="1070" height="1080"
+      <img src={src} onError={() => setSrc('/game-wall.webp')} alt="" width="1070" height="1080"
         fetchPriority={priority ? 'high' : 'auto'} decoding="async" />
     </div>
   )

@@ -61,7 +61,7 @@ export default function GameCard({ game, onOpen, preview = false }: GameCardProp
   const [copied, setCopied] = useState(false)
   const [failedIcons, setFailedIcons] = useState<string[]>([])
 
-  const icon = [game.thumbnail, info?.thumbnail].find(url => url && !failedIcons.includes(url))
+  const icon = [info?.thumbnail, game.thumbnail].find(url => url && !failedIcons.includes(url))
   const fresh = isNewGame(game.createdAt)
 
   const handleCopy = async (e: React.MouseEvent) => {

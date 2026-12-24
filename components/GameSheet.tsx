@@ -17,7 +17,7 @@ export default function GameSheet({ game, onClose }: { game: PublicGame | null; 
   const info = useRobloxInfo(game ? placeIdOf(game) : undefined)
   const [copied, setCopied] = useState(false)
   const [bannerErr, setBannerErr] = useState(false)
-  const [iconErr, setIconErr] = useState(false)
+  const [iconErr, setIconErr] = useState('')
 
   useEffect(() => {
     if (!game) return
@@ -30,13 +30,13 @@ export default function GameSheet({ game, onClose }: { game: PublicGame | null; 
     }
   }, [game, onClose])
 
-  useEffect(() => { setCopied(false); setBannerErr(false); setIconErr(false) }, [game])
+  useEffect(() => { setCopied(false); setBannerErr(false); setIconErr('') }, [game])
 
   if (!game) return null
 
   const script = loaderScript()
-  const banner = info?.banner || game.thumbnail || info?.thumbnail || ''
-  const icon = game.thumbnail || info?.thumbnail || ''
+  const banner = info?.banner || info?.thumbnail || game.thumbnail || ''
+  const icon = [info?.thumbnail, game.thumbnail].find(src => src && src !== iconErr)
 
   const handleCopy = async () => {
     await copyText(script)
@@ -84,9 +84,9 @@ export default function GameSheet({ game, onClose }: { game: PublicGame | null; 
         <div className="relative px-5 md:px-7 pb-6 md:pb-7" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
           <div className="-mt-10 flex items-end gap-4">
             <div className="w-20 h-20 rounded-[22px] overflow-hidden border-[3px] border-[#080808] bg-[#161616] shrink-0 shadow-[0_10px_30px_rgba(0,0,0,0.7)]">
-              {icon && !iconErr
+              {icon
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={icon} alt="" onError={() => setIconErr(true)} className="w-full h-full object-cover" />
+                ? <img src={icon} alt="" onError={() => setIconErr(icon)} className="w-full h-full object-cover" />
                 : <div className="w-full h-full flex items-center justify-center text-2xl font-semibold">{game.name.slice(0, 1)}</div>}
             </div>
             <div className="min-w-0 pb-1">
