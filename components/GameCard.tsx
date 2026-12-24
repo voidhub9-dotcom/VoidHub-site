@@ -1,5 +1,6 @@
 'use client'
 
+import { Heart } from 'lucide-react'
 import { useState } from 'react'
 import { ExternalIcon, CheckIcon, CopyIcon, GamesIcon, UsersIcon } from '@/components/Icons'
 import { useRobloxInfo, placeIdOf, compact, isNewGame } from '@/lib/roblox-info'
@@ -53,10 +54,12 @@ interface GameCardProps {
   game: PublicGame
   onOpen?: (game: PublicGame) => void
   /** Static render for previews (admin wizard): no clicks, no network. */
+  saved?: boolean
+  onSave?: () => void
   preview?: boolean
 }
 
-export default function GameCard({ game, onOpen, preview = false }: GameCardProps) {
+export default function GameCard({ game, onOpen, saved, onSave, preview = false }: GameCardProps) {
   const info = useRobloxInfo(preview ? undefined : placeIdOf(game))
   const [copied, setCopied] = useState(false)
   const [failedIcons, setFailedIcons] = useState<string[]>([])
@@ -81,6 +84,10 @@ export default function GameCard({ game, onOpen, preview = false }: GameCardProp
         <StatusPill status={game.status} />
         {fresh && <span className="new-label">New</span>}
       </div>
+      {onSave && <button type="button" className="save-game" aria-label={'Save ' + game.name}
+        aria-pressed={saved} onClick={onSave} title={saved ? 'Remove from saved' : 'Save on this device'}>
+        <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
+      </button>}
       <div className="cover-info">
         <h3>
           <button type="button" disabled={preview} onClick={() => onOpen?.(game)}

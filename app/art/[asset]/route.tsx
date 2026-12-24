@@ -42,11 +42,11 @@ function Tiles({ icons }: { icons: string[] }) {
 
 export async function GET(_request: Request, {params}: {params: Promise<{asset:string}>}) {
   const {asset} = await params
-  if (asset !== 'wall.png' && asset !== 'share.png') return new Response(null,{status:404})
-  const share = asset === 'share.png'
+  if (!['wall.png', 'share.png', 'preview', 'wall'].includes(asset)) return new Response(null,{status:404})
+  const share = asset === 'share.png' || asset === 'preview'
   try {
     const icons = await artwork()
-    const logo = share ? 'data:image/png;base64,' + (await readFile(process.cwd()+'/public/logo.png')).toString('base64') : ''
+    const logo = share ? 'data:image/png;base64,' + (await assetFile('logo.png')).toString('base64') : ''
     const width = share ? 1200 : 810
     const height = share ? 630 : 810
     const card = (
@@ -67,9 +67,19 @@ export async function GET(_request: Request, {params}: {params: Promise<{asset:s
     const png = await new ImageResponse(card,{width,height}).arrayBuffer()
     return new Response(png,{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=120, s-maxage=300, stale-while-revalidate=60'}})
   } catch {
-    const fallback = share ? await readFile(process.cwd() + '/public/voidhub-tilt.jpg') : await readFile(process.cwd() + '/public/game-wall.webp')
+    const fallback = share ? await assetFile('voidhub-tilt.jpg') : await assetFile('game-wall.webp')
     return new Response(new Uint8Array(fallback),{headers:{
       'Content-Type':share?'image/jpeg':'image/webp','Cache-Control':'public, max-age=30'
     }})
+  }
+}
+
+async function assetFile(name: 'logo.png' | 'voidhub-tilt.jpg' | 'game-wall.webp') {
+  try {
+    return await readFile(process.cwd() + '/public/' + name)
+  } catch {
+    const res = await fetch('https://www.voidon.top/' + name, { signal: AbortSignal.timeout(3000) })
+    if (!res.ok) throw new Error('Artwork missing')
+    return Buffer.from(await res.arrayBuffer())
   }
 }

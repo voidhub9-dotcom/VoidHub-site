@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react'
 
 /** Decorative parts of the supplied artwork. Headings and controls stay live. */
 export function GameWall({ priority = false }: { priority?: boolean }) {
-  const [src, setSrc] = useState('/art/wall.png')
+  const [src, setSrc] = useState('/art/wall')
   useEffect(() => {
     let updated = Date.now()
     const refresh = () => {
       if (document.hidden || Date.now() - updated < 300_000) return
       updated = Date.now()
-      setSrc('/art/wall.png?v=' + Math.floor(updated / 300_000))
+      setSrc('/art/wall?v=' + Math.floor(updated / 300_000))
     }
     const timer = setInterval(refresh, 300_000)
     document.addEventListener('visibilitychange', refresh)

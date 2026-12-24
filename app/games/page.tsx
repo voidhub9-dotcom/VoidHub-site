@@ -5,13 +5,14 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import PageHeader from '@/components/PageHeader'
+import { Heart } from 'lucide-react'
 import GameCard, { type PublicGame } from '@/components/GameCard'
 import GameCardSkeleton from '@/components/GameCardSkeleton'
 import GameSheet from '@/components/GameSheet'
 import { ToastProvider } from '@/components/Toast'
 import { SearchIcon, DiscordIcon, XIcon, GamesIcon, ChevronRightIcon } from '@/components/Icons'
 
-type StatusFilter = 'all' | 'active' | 'outdated'
+type StatusFilter = 'all' | 'active' | 'outdated' | 'saved'
 type Sort = 'newest' | 'name'
 
 export default function GamesPage() {
@@ -19,6 +20,18 @@ export default function GamesPage() {
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<StatusFilter>('all')
+  const [saved, setSaved] = useState<string[]>([])
+  useEffect(() => {
+    try {
+      const ids = JSON.parse(localStorage.getItem('voidhub-favourites') || '[]')
+      if (Array.isArray(ids)) setSaved(ids.filter(id => typeof id === 'string'))
+    } catch { /* Storage is optional. */ }
+  }, [])
+  function toggleSaved(id: string) {
+    const next = saved.includes(id) ? saved.filter(value => value !== id) : [...saved, id]
+    setSaved(next)
+    try { localStorage.setItem('voidhub-favourites', JSON.stringify(next)) } catch { /* Session only. */ }
+  }
   const [category, setCategory] = useState('all')
   const [sort, setSort] = useState<Sort>('newest')
   const [open, setOpen] = useState<PublicGame | null>(null)
@@ -55,14 +68,15 @@ export default function GamesPage() {
 
   const counts = useMemo(() => ({
     all: games.length,
+    saved: games.filter(g => saved.includes(g.id)).length,
     active: games.filter(g => g.status !== 'outdated').length,
     outdated: games.filter(g => g.status === 'outdated').length,
-  }), [games])
+  }), [games, saved])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
     const list = games.filter(g =>
-      (status === 'all' || (status === 'active' ? g.status !== 'outdated' : g.status === 'outdated')) &&
+      (status === 'all' || (status === 'saved' ? saved.includes(g.id) : status === 'active' ? g.status !== 'outdated' : g.status === 'outdated')) &&
       (category === 'all' || g.category === category) &&
       (!q || g.name?.toLowerCase().includes(q) || g.description?.toLowerCase().includes(q)),
     )
@@ -71,7 +85,7 @@ export default function GamesPage() {
         ? a.name.localeCompare(b.name)
         : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     )
-  }, [games, query, status, category, sort])
+  }, [games, query, status, category, sort, saved])
 
   const filtering = query !== '' || status !== 'all' || category !== 'all'
   const clear = () => { setQuery(''); setStatus('all'); setCategory('all') }
@@ -117,9 +131,9 @@ export default function GamesPage() {
               <div className="library-filters sticky top-[76px] z-30 -mx-4 px-4 py-3 mb-6 bg-black/85 backdrop-blur-xl border-y border-[#141414] md:rounded-full md:border md:mx-0 md:px-2 md:py-2">
                 <div className="flex items-center gap-2">
                   <div className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
-                    {([['all', 'All'], ['active', 'Working'], ['outdated', 'Updating']] as const).map(([key, label]) => (
+                    {([['all', 'All'], ['saved', 'Saved'], ['active', 'Working'], ['outdated', 'Updating']] as const).map(([key, label]) => (
                       <button key={key} aria-pressed={status === key} onClick={() => setStatus(key)} className={chip(status === key)}>
-                        {label} <span className={status === key ? 'text-black/60' : 'text-[#777]'}>{counts[key]}</span>
+                        {key === 'saved' && <Heart size={13} className="inline mr-1" />}{label} <span className={status === key ? 'text-black/60' : 'text-[#777]'}>{counts[key]}</span>
                       </button>
                     ))}
                     {categories.length > 1 && <span className="shrink-0 w-px h-5 bg-[#262626] mx-1" />}
@@ -166,8 +180,8 @@ export default function GamesPage() {
             ) : visible.length === 0 ? (
               <div className="mono-card py-16 text-center">
                 <SearchIcon size={24} className="mx-auto text-[#444]" />
-                <p className="mt-4 text-white">No games match that.</p>
-                <p className="mt-1 text-sm text-[#6b6b6b]">Try another search or clear the filters.</p>
+                <p className="mt-4 text-white">{status === 'saved' && counts.saved === 0 ? 'No saved games yet' : 'No games match that.'}</p>
+                <p className="mt-1 text-sm text-[#6b6b6b]">{status === 'saved' && counts.saved === 0 ? 'Tap the heart on a game to save it on this device.' : 'Try another search or clear the filters.'}</p>
                 <button onClick={clear} className="btn-outline h-10 px-5 mt-6 text-sm">Clear filters</button>
               </div>
             ) : (
@@ -179,7 +193,7 @@ export default function GamesPage() {
                   </p>
                 )}
                 <div className="library-grid">
-                  {visible.map(g => <GameCard key={g.id} game={g} onOpen={openGame} />)}
+                  {visible.map(g => <GameCard key={g.id} game={g} onOpen={openGame} saved={saved.includes(g.id)} onSave={() => toggleSaved(g.id)} />)}
                 </div>
               </>
             )}

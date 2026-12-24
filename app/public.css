@@ -246,7 +246,7 @@ body:has(.site-menu[open]) { overflow: hidden; }
 .health-summary > div > p:nth-child(2) { font-size: 40px; }
 .key-page::before, .identity-page::before {
   content: ''; pointer-events: none; position: absolute; inset: 0 0 0 auto; z-index: -1; width: min(54vw,860px);
-  background: url('/art/wall.png') right center / cover no-repeat;
+  background: url('/art/wall') right center / cover no-repeat;
   opacity: .3; mask-image: radial-gradient(ellipse at 100% 42%, #000 3%, transparent 70%);
 }
 .key-page .mono-card, .key-providers { box-shadow: 0 30px 110px #0009; }
@@ -345,4 +345,61 @@ body:has(.site-header) > div:has(.site-header) { background: #020203; }
   .library-heading h2 { font-size: 20px; }
   .header-actions { gap: 6px; }
   .cover-art .new-label { font-size: 9px; padding-inline: 4px; }
+}
+
+/* Device favourites */
+.save-game {
+  position: absolute; top: clamp(48px,5vw,58px); right: 17px; z-index: 4;
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: #050506b8; color: white; border: 1px solid #fff5; backdrop-filter: blur(12px);
+}
+.save-game[aria-pressed=true] { color: #101114; background: var(--metal); }
+@media(max-width: 767px) { .save-game { right: 10px; top: 40px; width: 36px; height: 36px; } }
+
+/* Key access */
+.key-flow { width: min(630px, 100% - 36px); margin: auto; padding: calc(var(--header-height) + 46px) 0 76px; }
+.key-steps { margin: 0 auto 28px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.key-steps li { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 550; color: #a7a8ae; }
+.key-steps li + li::before { content: ''; width: clamp(32px,13vw,116px); height: 1px; background: linear-gradient(90deg,#fff8,#fff3); margin-right: 5px; }
+.key-steps li span { display: grid; place-items: center; height: 30px; width: 30px; border: 1px solid #fff3; border-radius: 50%; font-size: 12px; background: #111; }
+.key-steps [aria-current] { color: white; }
+.key-steps [aria-current] span, .key-emblem { color: #09090b; background: var(--metal); box-shadow: 0 0 25px #fff2; }
+.key-intro { padding: clamp(24px,5vw,44px); text-align: center; background: radial-gradient(ellipse at 50% 0,#282a30,#101113 70%); }
+.key-emblem { width: 64px; height: 64px; margin: 0 auto 24px; border-radius: 19px; display: grid; place-items: center; }
+.key-intro h1 { font-weight: 690; font-size: clamp(30px,5vw,44px); line-height: 1.1; letter-spacing: -.055em; }
+.key-intro p { max-width: 36ch; margin: 14px auto 26px; color: #babcC4; line-height: 1.55; font-size: 15px; }
+.key-intro :is(a,button) { display: flex; width: 100%; height: 48px; margin-top: 10px; font-size: 15px; }
+.key-safety { display: flex; gap: 9px; align-items: center; margin-top: 18px; color: #c3c5cd; font-size: 14px; }
+.key-safety svg { flex: none; }
+.key-help { margin-top: 36px; }
+.key-help h2 { font-size: 23px; font-weight: 620; letter-spacing: -.04em; margin-bottom: 10px; }
+.key-help details { border-bottom: 1px solid var(--edge); }
+.key-help summary, .key-help > div, .key-help a { display: flex; align-items: center; gap: 8px; }
+.key-help summary { list-style: none; justify-content: space-between; padding: 17px 0; cursor: pointer; font-size: 15px; }
+.key-help summary::-webkit-details-marker { display: none; }
+.key-help details[open] svg { transform: rotate(180deg); }
+.key-help p { color: #b8bac2; font-size: 14px; line-height: 1.6; padding-bottom: 18px; }
+.key-help > div { gap: 22px; margin-top: 14px; }
+.key-help a { min-height: 44px; font-size: 14px; color: #cccfd5; }
+.key-help a:hover { color: white; }
+.provider-cta { background: var(--metal); color: black; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.key-providers a:hover .provider-cta { color: black; }
+@media(max-width: 600px) { .key-flow { padding-top: calc(var(--header-height) + 26px); } }
+
+/* One-time page entrances and small interactions */
+@keyframes vh-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes vh-facet { from { transform: scale(.88) rotate(-6deg); filter: brightness(1.8); } to { transform: scale(1); } }
+@keyframes vh-drift { from { transform: scale(1.07) translateY(-2%); } to { transform: scale(1.07) translateY(2%); } }
+@keyframes vh-beat { 45% { transform: scale(1.35); } }
+@media(prefers-reduced-motion: no-preference) {
+  .hero-brand > .brand-mark, .key-emblem { animation: vh-facet .74s cubic-bezier(.18,.9,.28,1); }
+  .hero-brand h1, .mast-content, .key-intro, .key-providers, .key-help details[open] p, .admin-page-head, .overview-heading { animation: vh-arrive .44s ease-out; }
+  .hero-brand p { animation: vh-arrive .48s .08s ease-out backwards; }
+  .hero-actions { animation: vh-arrive .48s .15s ease-out backwards; }
+  .home-hero .game-wall img { animation: vh-drift 14s ease-in-out infinite alternate; }
+  .save-game[aria-pressed=true] svg { animation: vh-beat .34s ease-out; }
+  .save-game, .key-help summary svg, .provider-cta svg, .admin-stat-tile { transition: transform .22s ease; }
+  .save-game:hover { transform: scale(1.08); }
+  .admin-stat-tile:hover { transform: translateY(-3px); }
+  .key-providers a:hover .provider-cta svg { transform: translateX(3px); }
 }

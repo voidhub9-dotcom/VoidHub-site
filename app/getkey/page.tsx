@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { ArrowUpRight, ChevronDown, ShieldCheck, KeyRound } from 'lucide-react'
 import useSWR from 'swr'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -34,13 +36,39 @@ interface KeyPageData {
   discord: string
 }
 
-const fetcher = (url: string) => fetch(url).then(r => r.json())
+const fetcher = async (url: string) => {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error('Key options unavailable')
+  return response.json()
+}
+
+function Steps({ joined }: { joined: boolean }) {
+  return <ol className="key-steps" aria-label="Get key progress">
+    <li aria-current={!joined ? 'step' : undefined}><span>{joined ? <CheckIcon size={15} /> : '1'}</span>Discord</li>
+    <li aria-current={joined ? 'step' : undefined}><span>2</span>Get key</li>
+  </ol>
+}
+
+function KeyHelp({ discord }: { discord?: string }) {
+  return <section className="key-help">
+    <h2>Key help</h2>
+    {[
+      ['Where do I find my key?', 'Choose a provider and finish its steps in the new tab. Copy the key shown there and keep it private.'],
+      ['The provider didn’t open', 'Check whether your browser blocked the new tab. Return here and tap the provider again, or try opening this page in Safari or Chrome.'],
+      ['My key expired', 'Return to the provider for a fresh key. If the new one fails, check the status page before contacting support.'],
+    ].map(([title, answer]) => <details key={title}>
+      <summary>{title}<ChevronDown size={16} /></summary><p>{answer}</p>
+    </details>)}
+    <div><Link href="/status">Check status <ArrowUpRight size={15}/></Link>
+      {discord && <a href={discord} target="_blank" rel="noopener noreferrer">Discord support <ArrowUpRight size={15}/></a>}</div>
+  </section>
+}
 
 /** Remember that the visitor passed the Discord gate so they skip it next time. */
 const GATE_KEY = 'voidhub_key_gate_passed'
 
 function GetKeyContent() {
-  const { data, isLoading } = useSWR<KeyPageData>('/api/public/keypage', fetcher)
+  const { data, isLoading, error, mutate } = useSWR<KeyPageData>('/api/public/keypage', fetcher)
   const [gatePassed, setGatePassed] = useState(false)
   const [mounted, setMounted] = useState(false)
 
@@ -64,6 +92,11 @@ function GetKeyContent() {
       </div>
     )
   }
+
+  if (error && !data) return <div className="key-flow text-center">
+    <h1 className="text-2xl font-semibold">Couldn’t load key options</h1>
+    <button className="btn-white mt-5 px-6 h-12" onClick={() => mutate()}>Try again</button>
+  </div>
 
   // Page disabled by admin
   if (!data || !data.enabled) {
@@ -94,43 +127,27 @@ function GetKeyContent() {
     )
   }
 
-  // Discord gate step
+  const discord = data.discordUrlOverride || data.discord
   if (data.requireDiscord && !gatePassed) {
-    return (
-      <div className="max-w-md mx-auto px-4 pt-32 md:pt-40 pb-24">
-        <div className="mono-card flex flex-col items-center text-center p-8">
-          <span className="w-12 h-12 rounded-2xl bg-white text-black flex items-center justify-center">
-            <DiscordIcon size={22} />
-          </span>
-          <p className="mt-5 font-gmono text-[0.62rem] uppercase tracking-[0.18em] text-[#8a8a8a]">
-            step 1 of 2
-          </p>
-          <h1 className="mt-2 text-xl font-semibold tracking-tight text-white">Join the Discord first</h1>
-          <p className="mt-2 text-sm text-[#999] leading-relaxed">{data.discordGateText}</p>
-          <a
-            href={data.discordUrlOverride || data.discord}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={passGate}
-            className="btn-white w-full h-11 mt-6 text-sm"
-          >
-            <DiscordIcon size={16} />
-            <span>Join Discord server</span>
-          </a>
-          <button
-            onClick={passGate}
-            className="mt-4 min-h-10 px-3 text-xs text-[#8a8a8a] hover:text-white transition-colors"
-          >
-            I&apos;ve already joined — continue
-          </button>
-        </div>
-      </div>
-    )
+    return <div className="key-flow">
+      <Steps joined={false} />
+      <section className="key-intro mono-card">
+        <div className="key-emblem"><DiscordIcon size={32} /></div>
+        <h1>Join the Discord</h1>
+        <p>{data.discordGateText}</p>
+        <a href={discord} target="_blank" rel="noopener noreferrer" onClick={passGate} className="btn-white">
+          Join Discord <ArrowUpRight size={18} />
+        </a>
+        <button onClick={passGate} className="btn-outline">I’ve already joined <ChevronRightIcon size={16} /></button>
+      </section>
+      <KeyHelp discord={discord} />
+    </div>
   }
 
   // Provider options
   return (
-    <div className="max-w-3xl mx-auto px-4 pt-28 md:pt-36 pb-24">
+    <div className="key-flow">
+      {data.requireDiscord && <Steps joined />}
       {data.bannerImageUrl && (
         <div className="rounded-2xl overflow-hidden border border-[#1c1c1c] mb-8">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -139,10 +156,7 @@ function GetKeyContent() {
       )}
 
       <div className="flex flex-col items-start">
-        <span className="inline-flex items-center gap-2 h-7 px-3 rounded-full border border-[#262626] bg-white/[0.03] font-gmono text-[0.68rem] text-[#a3a3a3]">
-          <span className="w-1.5 h-1.5 rounded-full bg-white" />
-          key system · free
-        </span>
+        <span className="kicker"><KeyRound /> Key access</span>
         <h1 className="mt-5 font-semibold tracking-[-0.04em] leading-[1] text-[clamp(2.1rem,5vw,3.4rem)] text-chrome">
           {data.title}
         </h1>
@@ -175,9 +189,8 @@ function GetKeyContent() {
         </div>
       )}
 
-      {data.footerNote && (
-        <p className="mt-8 text-center text-xs text-[#8a8a8a] text-pretty">{data.footerNote}</p>
-      )}
+      <div className="key-safety"><ShieldCheck size={19} /><span>{data.footerNote || 'Keep your key private. Never post it in a support chat.'}</span></div>
+      <KeyHelp discord={discord} />
     </div>
   )
 }
@@ -232,7 +245,7 @@ function ProviderRow({ provider: p, index: i }: { provider: KeyProvider; index: 
         )}
       </div>
 
-      <span className="w-full sm:w-auto justify-center shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[#2a2a2a] text-[#d4d4d4] text-xs transition-colors group-hover:bg-white group-hover:text-black group-hover:border-white">
+      <span className="provider-cta w-full sm:w-auto justify-center shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[#2a2a2a] text-[#d4d4d4] text-xs transition-colors group-hover:bg-white group-hover:text-black group-hover:border-white">
         {(p.buttonText || 'Get key')}
         <ChevronRightIcon size={13} />
       </span>
