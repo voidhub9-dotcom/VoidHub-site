@@ -17,8 +17,7 @@ export default function AdminDirectory() {
     <section id="workspace" className="scroll-mt-32 lg:scroll-mt-24 mb-8" aria-labelledby="workspace-title">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div>
-          <h2 id="workspace-title" className="text-xl font-semibold tracking-tight text-white">Your workspace</h2>
-          <p className="mt-1 text-sm text-[#999]">Every section in one place. Find a tool or jump straight in.</p>
+          <h2 id="workspace-title" className="text-xl font-semibold tracking-tight text-white">All tools</h2>
         </div>
         <div className="relative w-full sm:w-72 shrink-0">
           <SearchIcon size={16} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-[#888]" />
@@ -27,7 +26,7 @@ export default function AdminDirectory() {
           {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear tool search" className="absolute right-0 top-0 w-11 h-11 flex items-center justify-center text-[#aaa]"><XIcon size={16} /></button>}
         </div>
       </div>
-      <div className="admin-tool-groups space-y-6">
+      <div className="admin-tool-groups">
         {groups.map(group => (
           <div key={group.group} className="admin-tool-group">
             <h3 className="mb-2.5 font-gmono text-[0.65rem] uppercase tracking-[0.15em] text-[#999]">{group.group}</h3>

@@ -327,7 +327,7 @@ export default function SettingsPage() {
       <PageHead
         eyebrow="Manage"
         title="Settings"
-        subtitle="Site-wide settings. Saved to Cloudflare R2 and live straight away."
+        subtitle="Manage branding, maintenance, integrations and your account."
         actions={
           <button onClick={loadSettings} disabled={loading} className="btn-outline h-10 px-4 text-sm">
             <RefreshIcon size={14} className={loading ? 'animate-spin' : ''} /> Reload
@@ -336,7 +336,7 @@ export default function SettingsPage() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-6 lg:gap-10 items-start">
-        <nav className="lg:sticky lg:top-24 flex flex-wrap lg:flex-col gap-2">
+        <nav aria-label="Settings sections" className="settings-links lg:sticky lg:top-24 flex flex-wrap lg:flex-col gap-2">
           {nav.map(n => (
             <a key={n.id} href={`#${n.id}`} className="shrink-0 min-h-11 px-4 rounded-full lg:rounded-xl flex items-center text-sm text-[#8a8a8a] hover:text-white hover:bg-white/[0.04] border border-[#1f1f1f] lg:border-0">
               {n.label}

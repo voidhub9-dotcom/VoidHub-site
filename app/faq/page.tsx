@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import PageHeader from '@/components/PageHeader'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { ToastProvider } from '@/components/Toast'
@@ -131,21 +132,14 @@ export default function FaqPage() {
       <div className="min-h-screen bg-black font-display">
         <Navbar />
 
-        <section className="relative px-4 pt-28 md:pt-36 pb-10 mono-grain">
-          <div className="absolute inset-0 mono-spot pointer-events-none" />
-          <div className="absolute inset-0 mono-dots pointer-events-none" />
-          <div className="relative max-w-6xl mx-auto">
-            <p className="font-gmono text-[0.7rem] uppercase tracking-[0.2em] text-[#6b6b6b]">Help center</p>
-            <h1 className="mt-4 font-semibold tracking-[-0.045em] leading-[0.98] text-[clamp(2.4rem,6vw,4.4rem)] text-chrome">
-              How can we help?
-            </h1>
-            <div className="relative mt-8 max-w-xl">
+        <PageHeader eyebrow="Help centre" title="How can we help?">
+          <div className="relative mt-8 max-w-xl">
               <SearchIcon size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8a8a8a]" />
               <input
                 type="search"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="Search executor, mobile, bans…"
+                placeholder="Search questions…"
                 aria-label="Search the FAQ"
                 className="w-full h-14 pl-11 pr-11 rounded-2xl bg-[#0a0a0a] border border-[#262626] text-white text-[16px] placeholder:text-[#777] focus:outline-none focus:border-[#555] focus:shadow-[0_0_0_4px_rgba(255,255,255,0.05)] transition-all"
               />
@@ -155,11 +149,10 @@ export default function FaqPage() {
                 </button>
               )}
             </div>
-          </div>
-        </section>
+        </PageHeader>
 
-        <main className="px-4 pb-24">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 lg:gap-12 items-start">
+        <main className="pb-24">
+          <div className="site-width grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 lg:gap-12 items-start">
             {/* Topics: sidebar on desktop, wrapped chips on mobile so nothing is clipped off-screen */}
             <aside className="lg:sticky lg:top-28">
               <div className="flex lg:hidden flex-wrap gap-2">

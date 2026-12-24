@@ -1,26 +1,14 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { JetBrains_Mono, Geist, Geist_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import AntiDebug from '@/components/AntiDebug'
 import MaintenanceGate from '@/components/MaintenanceGate'
 import './globals.css'
+import './public.css'
 import { OG_IMAGE } from '@/lib/seo'
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-jetbrains',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-})
-
-const geist = Geist({
-  variable: '--font-geist',
-  subsets: ['latin'],
-})
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-})
+const geist = localFont({ src: './fonts/Geist.woff2', variable: '--font-geist', weight: '100 900', display: 'swap' })
+const geistMono = localFont({ src: './fonts/GeistMono.woff2', variable: '--font-geist-mono', weight: '100 900', display: 'swap' })
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.voidon.top'),
@@ -76,9 +64,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jetbrainsMono.variable} ${geist.variable} ${geistMono.variable} bg-black-void`}
+      className={`${geist.variable} ${geistMono.variable} bg-black-void`}
     >
-      <body className="font-body antialiased bg-black-void text-white min-h-screen select-none">
+      <body className="font-body antialiased bg-black-void text-white min-h-screen">
         <AntiDebug />
         <MaintenanceGate>{children}</MaintenanceGate>
         {process.env.NODE_ENV === 'production' && <Analytics />}

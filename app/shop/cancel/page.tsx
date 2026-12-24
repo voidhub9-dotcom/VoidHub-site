@@ -7,7 +7,7 @@ export default function ShopCancelPage() {
   return (
     <div className="min-h-screen flex flex-col bg-black font-display">
       <Navbar />
-      <main className="flex-1 relative px-4 pt-32 md:pt-40 pb-24 flex items-center justify-center mono-grain">
+      <main className="identity-page flex-1 relative px-4 pt-32 md:pt-40 pb-24 flex items-center justify-center mono-grain">
         <div className="absolute inset-0 mono-spot pointer-events-none" />
         <div className="absolute inset-0 mono-dots pointer-events-none" />
         <div className="relative w-full max-w-md mx-auto">

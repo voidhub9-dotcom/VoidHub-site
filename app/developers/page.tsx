@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import PageHeader from '@/components/PageHeader'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { ToastProvider } from '@/components/Toast'
@@ -127,13 +128,7 @@ function Inner() {
     <div className="min-h-screen bg-black font-display">
       <Navbar />
 
-      <section className="relative px-4 pt-28 md:pt-36 pb-12 mono-grain">
-        <div className="absolute inset-0 mono-spot pointer-events-none" />
-        <div className="absolute inset-0 mono-dots pointer-events-none" />
-        <div className="relative max-w-6xl mx-auto">
-          <p className="font-gmono text-[0.7rem] uppercase tracking-[0.2em] text-[#6b6b6b]">Public API</p>
-          <h1 className="mt-4 font-semibold tracking-[-0.045em] leading-[0.98] text-[clamp(2.4rem,6vw,4.4rem)] text-chrome">Build on VoidHub.</h1>
-          <p className="mt-5 max-w-xl text-base md:text-lg text-[#8a8a8a]">A free, read-only API for the games catalog. No key, no sign-up. Use it for bots, sites or your own tools.</p>
+      <PageHeader eyebrow="Developers" title="Games API" subtitle="Read the public game catalogue from your site, app or bot.">
           <div className="mt-8 flex flex-wrap gap-2">
             {[[GlobeIcon, 'CORS open'], [BoltIcon, 'No auth'], [ShieldIcon, '60 req / min per IP']].map(([Icon, label]) => {
               const I = Icon as typeof GlobeIcon
@@ -144,11 +139,10 @@ function Inner() {
               )
             })}
           </div>
-        </div>
-      </section>
+        </PageHeader>
 
-      <main className="px-4 pb-24">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+      <main className="pb-24">
+        <div className="site-width grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
           {/* Reference */}
           <div className="min-w-0">
             <div className="flex items-center gap-3 flex-wrap">

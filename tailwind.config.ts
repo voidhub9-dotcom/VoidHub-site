@@ -13,7 +13,7 @@ export default {
         gmono: ["var(--font-geist-mono)", "monospace"],
         orbitron: ["var(--font-orbitron)", "sans-serif"],
         body: ["var(--font-geist)", "sans-serif"],
-        mono: ["var(--font-jetbrains)", "monospace"],
+        mono: ["var(--font-geist-mono)", "monospace"],
         heading: ["var(--font-geist)", "sans-serif"],
         code: ["var(--font-geist-mono)", "monospace"],
       },

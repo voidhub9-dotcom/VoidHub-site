@@ -88,10 +88,11 @@ export default function GamesPage() {
 
         <PageHeader
           eyebrow={loading ? 'loading library…' : `${counts.all} ${counts.all === 1 ? 'game' : 'games'} · ${counts.active} working`}
-          title="Supported games"
-          subtitle="Tap any game for details. They all run off the same loadstring."
+          art="games"
+          title="Game library"
+          subtitle="Choose a game to see its details and current status."
         >
-          <div className="relative w-full max-w-md">
+          <div className="relative w-full max-w-lg">
             <SearchIcon size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8a8a8a]" />
             <input
               type="search"
@@ -109,21 +110,21 @@ export default function GamesPage() {
           </div>
         </PageHeader>
 
-        <main className="px-4 pb-24">
-          <div className="max-w-6xl mx-auto">
+        <main className="pb-24">
+          <div className="site-width">
             {/* Filter bar: scrolls sideways on phones, sticks under the nav */}
             {games.length > 0 && (
-              <div className="sticky top-[76px] z-30 -mx-4 px-4 py-3 mb-6 bg-black/85 backdrop-blur-xl border-y border-[#141414] md:rounded-full md:border md:mx-0 md:px-2 md:py-2">
+              <div className="library-filters sticky top-[76px] z-30 -mx-4 px-4 py-3 mb-6 bg-black/85 backdrop-blur-xl border-y border-[#141414] md:rounded-full md:border md:mx-0 md:px-2 md:py-2">
                 <div className="flex items-center gap-2">
                   <div className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
                     {([['all', 'All'], ['active', 'Working'], ['outdated', 'Updating']] as const).map(([key, label]) => (
-                      <button key={key} onClick={() => setStatus(key)} className={chip(status === key)}>
+                      <button key={key} aria-pressed={status === key} onClick={() => setStatus(key)} className={chip(status === key)}>
                         {label} <span className={status === key ? 'text-black/60' : 'text-[#777]'}>{counts[key]}</span>
                       </button>
                     ))}
                     {categories.length > 1 && <span className="shrink-0 w-px h-5 bg-[#262626] mx-1" />}
                     {categories.length > 1 && categories.map(c => (
-                      <button key={c} onClick={() => setCategory(category === c ? 'all' : c)} className={chip(category === c)}>{c}</button>
+                      <button key={c} aria-pressed={category === c} onClick={() => setCategory(category === c ? 'all' : c)} className={chip(category === c)}>{c}</button>
                     ))}
                   </div>
                   <div className="relative shrink-0">
@@ -143,7 +144,7 @@ export default function GamesPage() {
             )}
 
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="library-grid">
                 {Array.from({ length: 6 }, (_, i) => <GameCardSkeleton key={i} />)}
               </div>
             ) : games.length === 0 ? (
@@ -153,9 +154,9 @@ export default function GamesPage() {
                   <span className="w-14 h-14 rounded-2xl border border-[#2a2a2a] bg-[#0a0a0a] flex items-center justify-center mb-5">
                     <GamesIcon size={22} className="text-white" />
                   </span>
-                  <h2 className="text-2xl font-semibold tracking-tight text-white">Fresh library incoming</h2>
+                  <h2 className="text-2xl font-semibold tracking-tight text-white">No games listed</h2>
                   <p className="mt-2 text-sm text-[#8a8a8a] max-w-sm">
-                    We wiped the slate for the new VoidHub. Games are being added back one by one. Want yours first?
+                    Suggest a game in the community.
                   </p>
                   <a href={discordLink} target="_blank" rel="noopener noreferrer" className="btn-white h-11 px-6 mt-7 text-sm">
                     <DiscordIcon size={16} /> Request a game
@@ -177,7 +178,7 @@ export default function GamesPage() {
                     <button onClick={clear} className="text-white underline underline-offset-4 decoration-[#444] hover:decoration-white">clear</button>
                   </p>
                 )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="library-grid">
                   {visible.map(g => <GameCard key={g.id} game={g} onOpen={openGame} />)}
                 </div>
               </>

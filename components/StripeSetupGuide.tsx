@@ -37,7 +37,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
 
   return (
     <div className="flex items-center gap-2 bg-black border border-[#26262c] rounded-xl px-3 py-2 mt-2">
-      <code data-selectable className="flex-1 font-gmono text-xs text-[#e4e4e9] break-all select-text">{value}</code>
+      <code data-selectable className="flex-1 min-w-0 font-gmono text-xs text-[#e4e4e9] break-all select-text">{value}</code>
       <button
         type="button"
         data-compact
@@ -57,7 +57,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
       <span className="shrink-0 w-6 h-6 rounded-full bg-[#1b1b20] border border-[#323239] flex items-center justify-center font-gmono text-[0.65rem] text-[#e4e4e9]">
         {n}
       </span>
-      <div className="flex-1 pb-5 border-l border-[#26262c] ml-3 pl-6 -mt-1 last:border-transparent last:pb-0">
+      <div className="flex-1 min-w-0 pb-5">
         <p className="text-sm font-medium text-white mb-1">{title}</p>
         <div className="text-xs text-[#a3a3a3] leading-relaxed">{children}</div>
       </div>

@@ -2,6 +2,7 @@
 
 import { fetchPublicSettings } from '@/lib/public-settings'
 
+import { BrandMark } from '@/components/BrandArt'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { DiscordIcon, YouTubeIcon, TikTokIcon, TelegramIcon } from '@/components/Icons'
@@ -75,18 +76,18 @@ export default function Footer() {
   ].filter(s => s.url.trim())
 
   return (
-    <footer className="relative border-t border-border-dim bg-black-deep">
+    <footer className="public-footer relative border-t border-border-dim bg-black-deep">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-      <div className="max-w-7xl mx-auto px-4 pt-14 pb-10 grid grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr] gap-10">
+      <div className="site-width pt-14 pb-10 grid grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr] gap-10">
         <div className="col-span-2 md:col-span-1 flex flex-col gap-4">
-          <Link href="/" className="flex items-center gap-2.5 w-fit">
-            <img src={links.logoUrl.trim() || '/logo.png'} alt="" className="w-9 h-9 object-contain" />
+          <Link href="/" className="wordmark w-fit">
+            <BrandMark src={links.logoUrl.trim()} />
             <span className="font-display font-semibold text-lg tracking-tight">
               {links.siteName === 'VoidHub' ? <>Void<span className="text-glow">Hub</span></> : <span className="text-glow">{links.siteName}</span>}
             </span>
           </Link>
           <p className="font-body text-sm text-silver-muted max-w-xs leading-relaxed">
-            Always-updated scripts for the Roblox games you actually play.
+            10+ Games. One script.
           </p>
           <div className="flex items-center gap-2 flex-wrap">
             <a
@@ -96,7 +97,7 @@ export default function Footer() {
               className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg border border-border-mid text-silver-mid text-xs font-body hover:text-white hover:border-white/40 transition-colors"
             >
               <DiscordIcon size={15} />
-              <span>join discord</span>
+              <span>Join Discord</span>
             </a>
             {socials.map(({ url, label, Icon }) => (
               <a
@@ -137,9 +138,9 @@ export default function Footer() {
 
       {/* Bottom bar — mobile tab bar clearance is handled globally by body:has(#mobile-tabbar) */}
       <div className="border-t border-border-dim">
-        <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center gap-2 text-center">
+        <div className="site-width py-6 flex flex-col md:flex-row justify-between items-center gap-2 text-center">
           <p className="font-body text-xs text-silver-muted">
-            &copy; {new Date().getFullYear()} {links.siteName}. Free scripts, no ads.
+            &copy; {new Date().getFullYear()} {links.siteName}.
           </p>
           <p className="font-body text-xs text-silver-muted">
             Not affiliated with Roblox Corporation. Use scripts responsibly.

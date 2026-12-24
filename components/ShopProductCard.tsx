@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ClockIcon, CartIcon, ImageIcon, ChevronRightIcon } from '@/components/Icons'
+import { ClockIcon, CartIcon, ChevronRightIcon } from '@/components/Icons'
 
 export interface PublicShopProduct {
   id: string
@@ -39,18 +39,18 @@ export default function ShopProductCard({ product, onBuy, buying }: ShopProductC
   const [imageError, setImageError] = useState(false)
 
   return (
-    <div className="mono-card group relative flex flex-col overflow-hidden">
+    <div className="product-card mono-card group relative flex flex-col overflow-hidden">
       <div className="relative aspect-[16/10] w-full bg-[#0b0b0b] overflow-hidden">
         {product.imageUrl && !imageError ? (
           <img
             src={product.imageUrl}
             alt={product.name}
-            className="w-full h-full object-cover opacity-90 grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-[1.03]"
+            className="w-full h-full object-cover opacity-95 transition-all duration-500 group-hover:opacity-100 group-hover:scale-[1.03]"
             onError={() => setImageError(true)}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ImageIcon size={26} className="text-[#3a3a3a]" />
+            <img src="/logo.png" alt="" className="object-contain w-3/5 h-full" />
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent" />
@@ -86,7 +86,7 @@ export default function ShopProductCard({ product, onBuy, buying }: ShopProductC
         )}
 
         <div className="flex items-center justify-between gap-3 pt-4 mt-auto border-t border-[#1a1a1a]">
-          <span className="font-gmono text-[1.35rem] text-white tabular-nums tracking-tight">
+          <span className="font-display font-semibold text-[1.6rem] text-white tabular-nums tracking-tight">
             {formatPrice(product.priceCents, product.currency)}
           </span>
           <button

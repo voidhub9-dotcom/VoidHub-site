@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { BrandMark, GameWall, LightTrail } from '@/components/BrandArt'
 import { LockIcon, EyeIcon, EyeOffIcon } from '@/components/Icons'
 import { login, isAuthenticated, STORAGE_KEYS } from '@/lib/storage'
 
@@ -132,15 +133,13 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-black font-display flex items-center justify-center p-4 overflow-hidden mono-grain">
-      <div className="absolute inset-0 mono-spot pointer-events-none" />
-      <div className="absolute inset-0 mono-dots pointer-events-none" />
-
-      <div className="relative z-10 w-full max-w-[380px]">
-        <div className="flex flex-col items-center text-center mb-8">
-          <img src="/logo.png" alt="VoidHub" className="w-16 h-16 object-contain drop-shadow-[0_0_28px_rgba(255,255,255,0.35)]" />
-          <h1 className="mt-6 text-3xl font-semibold tracking-[-0.03em] text-chrome">Welcome back.</h1>
-          <p className="mt-2 text-sm text-[#8a8a8a]">Sign in to open the panel.</p>
+    <div className="admin-login">
+      <div className="login-art"><LightTrail /><GameWall priority /></div>
+      <div className="login-content">
+        <div className="login-heading">
+          <BrandMark />
+          <h1>VoidHub</h1>
+          <p>Admin sign in</p>
         </div>
 
         {hasPasskey && (
@@ -187,7 +186,7 @@ export default function AdminLoginPage() {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6b6b6b] hover:text-white transition-colors"
+                className="absolute right-0 top-1/2 -translate-y-1/2 grid place-items-center w-12 h-12 text-silver-mid hover:text-white transition-colors"
               >
                 {showPassword ? <EyeOffIcon size={17} /> : <EyeIcon size={17} />}
               </button>
@@ -204,17 +203,17 @@ export default function AdminLoginPage() {
             <span className="text-sm text-[#8a8a8a]">Keep me logged in</span>
           </label>
 
-          {error && <p className="text-sm text-danger text-center">{error}</p>}
+          {error && <p role="alert" className="text-sm text-danger text-center">{error}</p>}
 
           <button type="submit" disabled={loading || !password} className="btn-white w-full h-12 text-sm disabled:opacity-50 disabled:pointer-events-none">
             {loading
               ? <span className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
-              : <>Unlock panel</>}
+              : <>Sign in</>}
           </button>
         </form>
 
         <p className="text-center mt-6">
-          <Link href="/" className="text-sm text-[#6b6b6b] hover:text-white transition-colors">← Back to site</Link>
+          <Link href="/" className="text-sm text-silver-base hover:text-white transition-colors">← Back to site</Link>
         </p>
       </div>
     </div>

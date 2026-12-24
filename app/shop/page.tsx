@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import PageHeader from '@/components/PageHeader'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import Modal from '@/components/Modal'
@@ -80,28 +81,10 @@ function ShopPageInner() {
       <Navbar />
 
       {/* Hero */}
-      <section className="relative px-4 pt-32 md:pt-40 pb-12 md:pb-16 mono-grain">
-        <div className="absolute inset-0 mono-spot pointer-events-none" />
-        <div className="absolute inset-0 mono-dots pointer-events-none" />
-        <div className="relative max-w-6xl mx-auto flex flex-col items-start">
-          <span className="inline-flex items-center gap-2 h-7 px-3 rounded-full border border-[#262626] bg-white/[0.03] font-gmono text-[0.68rem] text-[#a3a3a3]">
-            <span className="w-1.5 h-1.5 rounded-full bg-white" />
-            store · instant delivery
-          </span>
-          <h1 className="mt-6 font-semibold tracking-[-0.045em] leading-[0.98] text-[clamp(2.4rem,6vw,4.4rem)] text-chrome">
-            Premium keys,
-            <br />
-            <span className="text-fade">delivered instantly.</span>
-          </h1>
-          <p className="mt-5 text-[#999] text-base md:text-lg max-w-xl leading-relaxed">
-            Pick a plan, pay through Stripe, and your key appears on screen the moment the
-            payment clears. No waiting on a moderator.
-          </p>
-        </div>
-      </section>
+      <PageHeader eyebrow="VoidHub store" title="Premium keys" subtitle="Compare plans and availability. Your key appears here once Stripe confirms payment." />
 
-      <main className="px-4 pb-24">
-        <div className="max-w-6xl mx-auto">
+      <main className="pb-24">
+        <div className="site-width">
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {Array.from({ length: 3 }).map((_, i) => (

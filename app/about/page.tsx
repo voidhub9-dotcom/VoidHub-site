@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import PageHeader from '@/components/PageHeader'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { ToastProvider } from '@/components/Toast'
@@ -15,7 +16,7 @@ const zeros = [
 ]
 
 const principles = [
-  { title: 'Free means free.', body: 'No premium tier hiding the good stuff. If it is on VoidHub, you can run it with your key.' },
+  { title: 'Free access.', body: 'Use the free key option or browse optional plans in the store.' },
   { title: 'It should just work.', body: 'Scripts are re-tested after game updates. When something breaks, the Status page says so before you have to ask.' },
   { title: 'You pick what we build.', body: 'New games come from Discord requests. The most wanted ones go to the front of the line.' },
   { title: 'Nothing to update.', body: 'The loader always serves the newest build. The line you copied today still works next month.' },
@@ -48,26 +49,11 @@ export default function AboutPage() {
         <Navbar />
 
         {/* Statement */}
-        <section className="relative px-4 pt-28 md:pt-40 pb-16 md:pb-24 mono-grain overflow-hidden">
-          <div className="absolute inset-0 mono-spot pointer-events-none" />
-          <div className="absolute inset-0 mono-dots pointer-events-none" />
-          <img src="/logo.png" alt="" aria-hidden="true" className="hidden md:block absolute right-[-60px] top-24 w-[420px] h-[420px] object-contain opacity-[0.07] pointer-events-none" />
-          <div className="relative max-w-6xl mx-auto">
-            <p className="font-gmono text-[0.7rem] uppercase tracking-[0.2em] text-[#6b6b6b]">About VoidHub</p>
-            <h1 className="mt-5 max-w-4xl font-semibold tracking-[-0.05em] leading-[0.95] text-[clamp(2.6rem,7.5vw,5.8rem)]">
-              <span className="text-chrome">We built the script hub</span>{' '}
-              <span className="text-fade">we wanted to use.</span>
-            </h1>
-            <p className="mt-7 max-w-xl text-base md:text-lg text-[#8a8a8a] leading-relaxed">
-              Every other hub made you click through ten ads for a key that expired tomorrow. So we made one that doesn&apos;t.
-              One line, every game, free. That&apos;s the whole idea.
-            </p>
-          </div>
-        </section>
+        <PageHeader eyebrow="About VoidHub" title="One hub for your games." subtitle="VoidHub brings game support, updates and community requests together. The same loader works across the library." />
 
         {/* The zeros */}
-        <section className="px-4">
-          <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 border-y border-[#1a1a1a]">
+        <section>
+          <div className="site-width about-counts grid grid-cols-2 md:grid-cols-4 border-y border-[#1a1a1a]">
             {zeros.map((z, i) => (
               <div key={z.label} className={`py-8 md:py-10 px-4 md:px-6 ${i % 2 ? 'border-l border-[#1a1a1a]' : ''} ${i > 1 ? 'border-t md:border-t-0 border-[#1a1a1a]' : ''} ${i === 2 ? 'md:border-l' : ''}`}>
                 <p className="text-6xl md:text-7xl font-semibold tracking-tighter text-chrome leading-none">{z.n}</p>
@@ -78,8 +64,8 @@ export default function AboutPage() {
         </section>
 
         {/* Principles */}
-        <section className="px-4 py-20 md:py-28">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16">
+        <section className="py-20 md:py-28">
+          <div className="site-width grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16">
             <div>
               <p className="font-gmono text-[0.7rem] uppercase tracking-[0.2em] text-[#6b6b6b]">What we stand for</p>
               <h2 className="mt-3 text-3xl md:text-4xl font-semibold tracking-[-0.03em] text-fade">Four rules we don&apos;t break.</h2>
@@ -97,8 +83,8 @@ export default function AboutPage() {
         </section>
 
         {/* How the loader works */}
-        <section className="px-4 pb-20 md:pb-28">
-          <div className="max-w-6xl mx-auto mono-card overflow-hidden p-6 md:p-12">
+        <section className="pb-20 md:pb-28">
+          <div className="site-width mono-card overflow-hidden p-6 md:p-12">
             <div className="absolute inset-0 mono-dots opacity-40 pointer-events-none" />
             <div className="relative">
               <p className="font-gmono text-[0.7rem] uppercase tracking-[0.2em] text-[#6b6b6b]">Under the hood</p>
@@ -134,8 +120,8 @@ export default function AboutPage() {
         </section>
 
         {/* Community */}
-        <section className="px-4 pb-28">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section className="pb-28">
+          <div className="site-width grid grid-cols-1 md:grid-cols-2 gap-4">
             <a href={discordLink} target="_blank" rel="noopener noreferrer" className="group mono-card p-8 md:p-10 flex flex-col justify-between min-h-[220px] hover:!border-[#333]">
               <DiscordIcon size={28} className="text-white" />
               <div>

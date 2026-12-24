@@ -32,7 +32,7 @@ function VerifyContent() {
     <div className="min-h-screen bg-black font-display">
       <Navbar />
 
-      <section className="relative px-4 pt-28 md:pt-40 pb-20 mono-grain flex flex-col items-center justify-center">
+      <section className="identity-page relative px-4 pt-28 md:pt-40 pb-20 mono-grain flex flex-col items-center justify-center">
         <div className="absolute inset-0 mono-spot pointer-events-none opacity-60" />
         <div className="absolute inset-0 mono-dots pointer-events-none" />
 

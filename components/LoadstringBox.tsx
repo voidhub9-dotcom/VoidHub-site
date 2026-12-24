@@ -29,7 +29,7 @@ function Highlighted({ code }: { code: string }) {
 
 const DEFAULT_LOADSTRING = 'loadstring(game:HttpGet("https://www.voidon.top/api/loader"))()'
 
-export default function LoadstringBox() {
+export default function LoadstringBox({ compact = false }: { compact?: boolean }) {
   const [loadstring, setLoadstring] = useState(DEFAULT_LOADSTRING)
   const [copied, setCopied] = useState(false)
   const { showToast } = useToast()
@@ -51,12 +51,19 @@ export default function LoadstringBox() {
     }
     setCopied(true)
     incrementCopyCount()
-    showToast('Script copied. Paste it into your executor.', 'success')
+    showToast('Script copied to clipboard.', 'success')
     setTimeout(() => setCopied(false), 2000)
   }
 
+  if (compact) return (
+    <button type="button" className="btn-white" onClick={handleCopy} aria-live="polite">
+      {copied ? <CheckIcon size={17} /> : <CopyIcon size={17} />}
+      {copied ? 'Copied' : 'Copy script'}
+    </button>
+  )
+
   return (
-    <div className="mono-card w-full !rounded-2xl overflow-hidden text-left">
+    <div className="script-panel mono-card w-full !rounded-2xl overflow-hidden text-left">
       <div className="flex items-center justify-between h-9 px-4 border-b border-[#1c1c1c]">
         <span className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-[#2e2e2e]" />

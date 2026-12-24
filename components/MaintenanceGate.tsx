@@ -34,7 +34,7 @@ export default function MaintenanceGate({ children }: { children: React.ReactNod
   if (maintenance !== true) return <>{children}</>
 
   return (
-    <main className="fixed inset-0 z-[200] bg-black-void flex flex-col items-center justify-center px-6 text-center overflow-hidden">
+    <main className="identity-page fixed inset-0 z-[200] bg-black-void flex flex-col items-center justify-center px-6 text-center overflow-hidden">
       {/* Subtle grid backdrop */}
       <div className="hero-grid absolute inset-0 opacity-50" aria-hidden="true" />
 

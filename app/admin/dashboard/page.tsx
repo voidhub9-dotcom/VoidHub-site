@@ -8,6 +8,7 @@ import { getCopyCount, getActivityLog, getLoadstring, getUsername, type Activity
 import { useToast } from '@/components/Toast'
 import LoaderAnalytics from '@/components/LoaderAnalytics'
 import AdminDirectory from '@/components/AdminDirectory'
+import { GameWall, LightTrail } from '@/components/BrandArt'
 import { StatStrip } from '@/components/AdminUI'
 
 function getAdminKey() {
@@ -81,37 +82,37 @@ export default function AdminDashboardPage() {
   return (
     <div className="max-w-6xl mx-auto">
       {/* Workspace overview */}
-      <header className="admin-overview-hero flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-        <div>
-          <p className="font-gmono text-[0.65rem] uppercase tracking-[0.2em] text-[#555] mb-2">Dashboard</p>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em] text-chrome">Your hub.<br /><span>Under control.</span></h1>
-          <p className="mt-2 text-sm text-[#999]">{greeting()}, {name || 'admin'}. Manage your library, store, and site.</p>
+      <header className="admin-overview-hero">
+        <LightTrail />
+        <GameWall />
+        <div className="overview-heading">
+          <p className="kicker">VoidHub Admin</p>
+          <h1>{greeting()}, {name || 'admin'}</h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setRefresh(value => value + 1)} className="btn-outline h-10 px-3.5 text-xs"><RefreshIcon size={14} /> Refresh overview</button>
-          <span className="inline-flex items-center gap-2 h-10 px-3.5 rounded-full border border-[#1f1f1f] bg-[#0a0a0a] text-xs text-[#c4c4cf]">
+        <div className="overview-health">
+          <button type="button" onClick={() => setRefresh(value => value + 1)} className="btn-outline"
+            aria-label="Refresh overview" title="Refresh overview">
+            <RefreshIcon size={15} />
+          </button>
+          <span>
             <span className={`w-1.5 h-1.5 rounded-full ${storage === null ? 'bg-[#555]' : storage.ok ? 'bg-success' : 'bg-danger'}`} />
             {storage === null ? 'Checking R2…' : storage.ok ? `R2 online${storage.latencyMs != null ? ` · ${storage.latencyMs}ms` : ''}` : 'R2 offline'}
           </span>
-          <Link href="/admin/loader" className="inline-flex items-center gap-2 h-10 px-3.5 rounded-full border border-[#1f1f1f] bg-[#0a0a0a] text-xs text-[#c4c4cf] hover:text-white transition-colors">
+          <Link href="/admin/loader">
             <span className={`w-1.5 h-1.5 rounded-full ${loaderSource === null ? 'bg-[#555]' : loaderSource === 'raw-url' || loaderSource === 'database' ? 'bg-success' : 'bg-warning'}`} />
-            Loader: {loaderSource ? loaderText[loaderSource] : '…'}
+            Loader · {loaderSource ? loaderText[loaderSource] : '…'}
           </Link>
         </div>
-        <div className="admin-hero-emblem" aria-hidden="true"><div /><img src="/logo.png" alt="" width="100" height="100" /></div>
       </header>
 
       <StatStrip items={[
         { label: 'Games', value: gamesError ? '—' : games ? list.length : '–', sub: 'in the library' },
-        { label: 'Working', value: gamesError ? '—' : games ? working : '–', sub: 'scripts running fine', dot: 'bg-success' },
-        { label: 'Updating', value: gamesError ? '—' : games ? list.length - working : '–', sub: 'need a fix', dot: list.length - working ? 'bg-warning' : 'bg-[#444]' },
-        { label: 'New this week', value: gamesError ? '—' : games ? fresh : '–', sub: 'added this week', dot: 'bg-white' },
+        { label: 'Working', value: gamesError ? '—' : games ? working : '–', sub: 'active scripts', dot: 'bg-success' },
+        { label: 'Updating', value: gamesError ? '—' : games ? list.length - working : '–', sub: 'under review', dot: list.length - working ? 'bg-warning' : 'bg-[#444]' },
+        { label: 'New games', value: gamesError ? '—' : games ? fresh : '–', sub: 'added this week', dot: 'bg-white' },
       ]} />
 
-      <AdminDirectory />
-
-      <h2 className="text-xl font-semibold tracking-tight mb-4">Recent changes &amp; shortcuts</h2>
-      <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 items-start">
+      <div className="dashboard-panels">
         {/* Recent games */}
         <section className="rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden">
           <div className="flex items-center justify-between px-5 h-14 border-b border-[#161616]">
@@ -137,7 +138,7 @@ export default function AdminDashboardPage() {
 
         <div className="flex flex-col gap-6">
           {/* Quick actions */}
-          <section className="admin-bare-section grid grid-cols-2 gap-2.5" aria-label="Quick actions">
+          <section className="admin-quick-actions" aria-label="Quick actions">
             {[
               { href: '/admin/games?action=add', icon: PlusIcon, label: 'Add game', primary: true },
               { href: '/admin/loader', icon: TerminalIcon, label: 'Edit loader' },
@@ -147,10 +148,10 @@ export default function AdminDashboardPage() {
               <Link
                 key={a.href}
                 href={a.href}
-                className={`group rounded-2xl border p-4 flex flex-col gap-6 transition-all ${a.primary ? 'bg-white text-black border-white hover:bg-[#e9e9e9]' : 'border-[#323239] bg-gradient-to-br from-[#1d1d21] to-[#121214] text-white hover:border-[#666674]'}`}
+                className={a.primary ? 'btn-white' : 'btn-outline'}
               >
                 <a.icon size={18} />
-                <span className="flex items-center justify-between text-sm font-medium">{a.label}<ChevronRightIcon size={14} className="opacity-60 group-hover:translate-x-0.5 transition-transform" /></span>
+                {a.label}
               </Link>
             ))}
           </section>
@@ -171,11 +172,11 @@ export default function AdminDashboardPage() {
           {/* Activity */}
           <section className="rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden">
             <div className="flex items-center justify-between px-5 h-14 border-b border-[#161616]">
-              <h2 className="text-base font-semibold tracking-tight text-white">Activity in this browser</h2>
+              <h2 className="text-base font-semibold tracking-tight text-white">Local activity</h2>
               <Link href="/admin/activity" className="text-xs text-[#8a8a8a] hover:text-white flex items-center gap-1">All <ChevronRightIcon size={12} /></Link>
             </div>
             {recentActivity.length === 0 ? (
-              <p className="px-5 py-8 text-sm text-[#6b6b6b] text-center">Nothing yet.</p>
+              <p className="px-5 py-8 text-sm text-[#6b6b6b] text-center">No activity recorded in this browser.</p>
             ) : (
               <ul className="divide-y divide-[#141414]">
                 {recentActivity.map(e => (
@@ -190,10 +191,12 @@ export default function AdminDashboardPage() {
           </section>
         </div>
       </div>
-      <div className="mt-8">
-        <h2 className="text-xl font-semibold tracking-tight mb-4">Loader analytics</h2>
+      <div className="my-8">
+        <h2 className="sr-only">Loader analytics</h2>
         <LoaderAnalytics />
       </div>
+
+      <AdminDirectory />
     </div>
   )
 }

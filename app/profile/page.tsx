@@ -14,7 +14,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-black font-display">
       <Navbar />
-      <main className="relative overflow-hidden px-4 pt-28 md:pt-36 pb-20">
+      <main className="identity-page relative overflow-hidden px-4 pt-28 md:pt-36 pb-20">
         <div className="absolute inset-x-0 top-0 h-[550px] mono-spot pointer-events-none" aria-hidden="true" />
         <div className="relative max-w-4xl mx-auto">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 mb-8 text-xs text-[#999]">

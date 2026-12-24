@@ -168,7 +168,7 @@ function GetKeyContent() {
           </p>
         </div>
       ) : (
-        <div className="mt-8 rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden">
+        <div className="key-providers mt-8 rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden">
           {data.providers.map((p, i) => (
             <ProviderRow key={p.id} provider={p} index={i} />
           ))}
@@ -245,7 +245,7 @@ export default function GetKeyPage() {
     <ToastProvider>
       <div className="min-h-screen flex flex-col bg-black font-display">
         <Navbar />
-        <main className="flex-1 relative mono-grain">
+        <main className="key-page flex-1 relative mono-grain">
           <div className="absolute inset-0 mono-spot pointer-events-none" />
           <div className="relative">
             <GetKeyContent />

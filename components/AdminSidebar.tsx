@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import { BarChartIcon, LogoutIcon, ExternalIcon } from '@/components/Icons'
+import { BrandMark } from '@/components/BrandArt'
+import { BarChartIcon, LogoutIcon } from '@/components/Icons'
 import { logout, getUsername } from '@/lib/storage'
 
 export { ADMIN_NAV } from '@/lib/admin-navigation'
@@ -43,14 +44,12 @@ export default function AdminSidebar() {
   }
 
   return (
-    <aside className="admin-sidebar fixed left-0 top-0 bottom-0 z-40 w-[240px] bg-[#050505] border-r border-[#171717] overflow-y-auto hidden lg:flex flex-col font-display">
-      <Link href="/admin/dashboard" className="flex items-center gap-2.5 h-[60px] px-5 border-b border-[#171717] shrink-0">
-        <img src="/logo.png" alt="" className="w-7 h-7 object-contain" />
-        <span className="font-semibold tracking-tight text-white">VoidHub</span>
-        <span className="ml-auto px-1.5 py-0.5 rounded border border-[#262626] font-gmono text-[0.6rem] text-[#8a8a8a]">admin</span>
+    <aside className="admin-sidebar hidden lg:flex">
+      <Link href="/admin/dashboard" className="workspace-logo">
+        <BrandMark /><span>VoidHub</span><small>Admin</small>
       </Link>
 
-      <nav className="flex-1 px-3 py-5 flex flex-col gap-5" aria-label="Admin sections">
+      <nav className="min-h-0 overflow-y-auto flex-1 px-3 flex flex-col" aria-label="Admin sections">
         {ADMIN_NAV.map(({ group, links }) => (
           <div key={group}>
             <p className="px-3 mb-2 font-gmono text-[0.6rem] uppercase tracking-[0.2em] text-[#999]">{group}</p>
@@ -62,18 +61,15 @@ export default function AdminSidebar() {
       </nav>
 
       <div className="p-3 border-t border-[#171717] shrink-0">
-        <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 min-h-11 px-3 rounded-lg text-[0.85rem] text-[#8a8a8a] hover:text-white hover:bg-white/[0.05] transition-colors">
-          <ExternalIcon size={16} /><span>Visit site</span>
-        </a>
-        <div className="mt-2 flex items-center gap-3 p-2 rounded-xl bg-[#0c0c0c] border border-[#1a1a1a]">
+        <div className="flex items-center gap-3 p-1">
           <span className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center text-xs font-semibold uppercase shrink-0">
             {(username || 'v').slice(0, 1)}
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[0.8rem] text-white truncate">{username}</p>
-            <p className="text-[0.68rem] text-[#6b6b6b]">Administrator</p>
+            <p className="text-[0.68rem] text-silver-mid">Administrator</p>
           </div>
-          <button onClick={handleLogout} aria-label="Log out" title="Log out" className="w-8 h-8 flex items-center justify-center rounded-lg text-[#6b6b6b] hover:text-white hover:bg-white/[0.06] transition-colors">
+          <button onClick={handleLogout} aria-label="Log out" title="Log out" className="w-8 h-8 flex items-center justify-center rounded-lg text-silver-mid hover:text-white hover:bg-white/[0.06] transition-colors">
             <LogoutIcon size={15} />
           </button>
         </div>

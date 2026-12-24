@@ -26,7 +26,7 @@ export default function UnauthorizedPage() {
   const done = shown >= LINES.length
 
   return (
-    <main className="relative min-h-screen bg-black font-display flex items-center justify-center px-4 overflow-hidden mono-grain">
+    <main className="identity-page relative min-h-screen bg-black font-display flex items-center justify-center px-4 overflow-hidden mono-grain">
       <div className="absolute inset-0 mono-spot pointer-events-none" />
       <div className="absolute inset-0 mono-dots pointer-events-none" />
 

@@ -228,11 +228,11 @@ export default function AdminGamesPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto pb-24">
+    <div className="games-manager max-w-6xl mx-auto pb-24">
       <PageHead
         eyebrow="Content"
         title="Games"
-        subtitle="Everything on the public games page. Paste a Roblox link to add one."
+        subtitle="Manage the game library and update script availability."
         actions={
           <>
             <button onClick={loadGames} aria-label="Refresh" className="btn-outline w-10 h-10"><RefreshIcon size={14} className={loading ? 'animate-spin' : ''} /></button>
@@ -244,8 +244,8 @@ export default function AdminGamesPage() {
       <StatStrip items={[
         { label: 'Total', value: loading ? '–' : stats.total, sub: 'games' },
         { label: 'Working', value: loading ? '–' : stats.active, dot: 'bg-success', sub: 'live' },
-        { label: 'Updating', value: loading ? '–' : stats.outdated, dot: stats.outdated ? 'bg-warning' : 'bg-[#333]', sub: 'need a fix' },
-        { label: 'New this week', value: loading ? '–' : stats.fresh, dot: 'bg-white', sub: 'glowing on the site' },
+        { label: 'Updating', value: loading ? '–' : stats.outdated, dot: stats.outdated ? 'bg-warning' : 'bg-[#333]', sub: 'under review' },
+        { label: 'New this week', value: loading ? '–' : stats.fresh, dot: 'bg-white', sub: 'added in the last 7 days' },
       ]} />
 
       {kvError && (
@@ -257,12 +257,12 @@ export default function AdminGamesPage() {
       )}
 
       {/* Toolbar */}
-      <div className="flex flex-col md:flex-row gap-3 mb-5">
+      <div className="game-toolbar">
         <div className="relative flex-1">
           <SearchIcon size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#555]" />
-          <input type="search" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search games…" className={`${inputCls} !pl-10`} />
+          <input type="search" aria-label="Search games" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search games…" className={`${inputCls} !pl-10`} />
         </div>
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="game-filters">
           <Segmented
             value={statusFilter}
             onChange={setStatusFilter}
@@ -274,7 +274,7 @@ export default function AdminGamesPage() {
           />
           <div className="relative shrink-0">
             <select value={sortBy} onChange={e => setSortBy(e.target.value as any)} aria-label="Sort"
-              className="appearance-none h-10 pl-3.5 pr-8 rounded-full bg-[#0a0a0a] border border-[#26262c] text-xs text-[#d4d4d4] cursor-pointer focus:outline-none">
+              className="appearance-none h-10 pl-3.5 pr-8 rounded-xl bg-[#0a0a0a] border border-[#26262c] text-xs text-[#d4d4d4] cursor-pointer focus:outline-none">
               <option value="newest">Newest</option>
               <option value="oldest">Oldest</option>
               <option value="name">A–Z</option>
@@ -287,15 +287,16 @@ export default function AdminGamesPage() {
 
       {!loading && pagedGames.length > 0 && (
         <div className="flex items-center justify-between mb-3 text-xs text-[#6b6b6b]">
-          <button onClick={toggleSelectAll} className="flex items-center gap-2 hover:text-white">
-            <SelectCheck isSelected={allPageSelected} onSelect={toggleSelectAll} /> Select page
-          </button>
+          <div className="flex items-center gap-2">
+            <SelectCheck isSelected={allPageSelected} onSelect={toggleSelectAll} label="Select all games on this page" />
+            <button type="button" onClick={toggleSelectAll} className="hover:text-white py-2">Select page</button>
+          </div>
           <span>{filteredGames.length} {filteredGames.length === 1 ? 'game' : 'games'}</span>
         </div>
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="admin-game-grid">
           {Array.from({ length: 6 }, (_, i) => <div key={i} className="aspect-[4/3] rounded-2xl bg-[#0b0b0b] border border-[#161616] animate-pulse" />)}
         </div>
       ) : pagedGames.length === 0 ? (
@@ -306,7 +307,7 @@ export default function AdminGamesPage() {
           action={games.length === 0 ? <button onClick={() => { setEditingGame(null); setIsModalOpen(true) }} className="btn-white h-10 px-5 text-sm"><PlusIcon size={14} /> Add your first game</button> : undefined}
         />
       ) : view === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="admin-game-grid">
           {pagedGames.map((game, i) => (
             <GameGridCard key={game.id} game={game} index={i} isSelected={selected.has(game.id)} onSelect={() => toggleSelect(game.id)}
               onEdit={() => { setEditingGame(game); setIsModalOpen(true) }} onDelete={() => setDeleteConfirm(game)} onToggleStatus={() => handleToggleStatus(game)} />
@@ -394,10 +395,11 @@ interface GameItemProps {
   onToggleStatus: () => void
 }
 
-function SelectCheck({ isSelected, onSelect }: { isSelected: boolean; onSelect: () => void }) {
+function SelectCheck({ isSelected, onSelect, label }: { isSelected: boolean; onSelect: () => void; label: string }) {
   return (
     <span
       role="checkbox"
+      aria-label={label}
       aria-checked={isSelected}
       tabIndex={0}
       onClick={e => { e.stopPropagation(); onSelect() }}
@@ -420,36 +422,32 @@ function StatusToggle({ status, onClick }: { status: Game['status']; onClick: ()
 
 function GameGridCard({ game, isSelected, onSelect, onEdit, onDelete, onToggleStatus }: GameItemProps) {
   const info = useRobloxInfo(placeIdOf(game))
-  const banner = info?.banner || game.thumbnail || info?.thumbnail
   const icon = game.thumbnail || info?.thumbnail
   return (
-    <div className={`group rounded-2xl border bg-[#070707] overflow-hidden transition-colors ${isSelected ? 'border-white' : 'border-[#26262c] hover:border-[#444]'}`}>
-      <div className="relative aspect-[16/9] bg-[#111] overflow-hidden cursor-pointer" onClick={onEdit}>
-        {banner ? <img src={banner} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="w-full h-full mono-dots flex items-center justify-center"><ImageIcon size={22} className="text-[#444]" /></div>}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070707] via-transparent to-black/30" />
-        <div className={`absolute top-3 left-3 transition-opacity ${isSelected ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100'}`}>
-          <SelectCheck isSelected={isSelected} onSelect={onSelect} />
-        </div>
-        {isNewGame(game.createdAt) && <span className="absolute top-3 right-3 shimmer-pill h-6 px-2.5 rounded-full font-gmono text-[0.6rem] text-black flex items-center">just added</span>}
+    <article className="admin-game-card" data-selected={isSelected}>
+      <div className="admin-game-top">
+        <SelectCheck label={`Select ${game.name}`} isSelected={isSelected} onSelect={onSelect} />
+        {isNewGame(game.createdAt) && <span className="text-xs text-silver-base">New</span>}
+        <StatusToggle status={game.status} onClick={onToggleStatus} />
       </div>
-      <div className="px-4 pb-4 -mt-6 relative">
-        <div className="flex items-end justify-between gap-2">
-          <span className="w-12 h-12 rounded-xl overflow-hidden border-2 border-[#070707] bg-[#161616] shrink-0 flex items-center justify-center">
-            {icon ? <img src={icon} alt="" className="w-full h-full object-cover" /> : <span className="text-white font-semibold">{game.name.slice(0, 1)}</span>}
-          </span>
-          <StatusToggle status={game.status} onClick={onToggleStatus} />
-        </div>
-        <p className="mt-2.5 text-[0.95rem] font-medium text-white truncate">{game.name}</p>
-        <p className="text-xs text-[#999] truncate">
-          {game.category || 'Uncategorized'} · {timeAgo(new Date(game.createdAt))}{info?.playing != null ? ` · ${compact(info.playing)} playing` : ''}
-        </p>
+      <button onClick={onEdit} className="admin-game-details" aria-label={`Edit ${game.name}`}>
+        <span className="admin-game-icon">
+          {icon ? <img src={icon} alt="" /> : <ImageIcon size={22} />}
+        </span>
+        <span className="min-w-0">
+          <strong className="leading-tight line-clamp-2">{game.name}</strong>
+          <span className="block mt-1.5 text-xs text-silver-base truncate">{game.category || 'Uncategorized'}</span>
+          <span className="block mt-1 text-xs text-silver-muted">Added {timeAgo(new Date(game.createdAt))}{info?.playing != null ? ` · ${compact(info.playing)} playing` : ''}</span>
+        </span>
+      </button>
+      <div className="mt-auto">
         {game.notes?.trim() && <p className="mt-2 text-xs text-[#a3a3a3] line-clamp-1" title={game.notes}>{game.notes}</p>}
         <div className="mt-3 flex gap-2">
-          <button data-compact onClick={onEdit} className="btn-outline flex-1 h-9 text-xs"><EditIcon size={13} /> Edit</button>
-          <button data-compact onClick={onDelete} aria-label={`Delete ${game.name}`} className="w-9 h-9 rounded-full border border-[#323239] flex items-center justify-center text-[#a3a3a3] hover:text-danger hover:border-danger/40 transition-colors"><TrashIcon size={13} /></button>
+          <button onClick={onEdit} className="btn-outline flex-1 h-10 text-sm"><EditIcon size={14} /> Edit</button>
+          <button onClick={onDelete} aria-label={`Delete ${game.name}`} className="btn-outline w-11 h-10 hover:text-danger"><TrashIcon size={15} /></button>
         </div>
       </div>
-    </div>
+    </article>
   )
 }
 
@@ -458,7 +456,7 @@ function GameListRow({ game, isSelected, onSelect, onEdit, onDelete, onToggleSta
   const icon = game.thumbnail || info?.thumbnail
   return (
     <div className={`flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 py-3 ${isSelected ? 'bg-white/[0.04]' : ''}`}>
-      <SelectCheck isSelected={isSelected} onSelect={onSelect} />
+      <SelectCheck label={`Select ${game.name}`} isSelected={isSelected} onSelect={onSelect} />
       <span className="w-11 h-11 rounded-xl overflow-hidden border border-[#222] bg-[#141414] shrink-0 flex items-center justify-center">
         {icon ? <img src={icon} alt="" className="w-full h-full object-cover" /> : <ImageIcon size={15} className="text-[#555]" />}
       </span>

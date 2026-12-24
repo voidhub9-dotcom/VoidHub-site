@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
+import { LightTrail } from '@/components/BrandArt'
 import Footer from '@/components/Footer'
 import { ToastProvider } from '@/components/Toast'
 import ExecutorIcon from '@/components/ExecutorIcon'
@@ -150,11 +151,10 @@ export default function StatusPage() {
         <Navbar />
 
         {/* Hero status banner */}
-        <section className="relative px-4 pt-28 md:pt-36 pb-10 mono-grain">
-          <div className="absolute inset-0 mono-spot pointer-events-none" />
-          <div className="absolute inset-0 mono-dots pointer-events-none" />
-          <div className="relative max-w-6xl mx-auto">
-            <p className="font-gmono text-[0.7rem] uppercase tracking-[0.2em] text-[#6b6b6b]">System status</p>
+        <section className="status-mast relative pt-28 md:pt-36 pb-10">
+          <LightTrail />
+          <div className="relative site-width">
+            <p className="kicker">System status</p>
             <div className="mt-4 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
               <div className="flex items-start gap-4">
                 <span className="relative mt-3 md:mt-5 flex w-4 h-4 shrink-0">
@@ -171,7 +171,7 @@ export default function StatusPage() {
               <button
                 onClick={loadAll}
                 disabled={refreshing}
-                className="group self-start md:self-auto flex items-center gap-3 h-12 pl-2 pr-5 rounded-full border border-[#262626] bg-[#0a0a0a] hover:border-[#444] transition-colors disabled:opacity-60"
+                className="group shrink-0 self-start md:self-auto flex items-center gap-3 h-12 pl-2 pr-5 rounded-full border border-[#262626] bg-[#0a0a0a] hover:border-[#444] transition-colors disabled:opacity-60"
                 aria-label="Refresh now"
               >
                 <span className="relative w-8 h-8">
@@ -193,7 +193,7 @@ export default function StatusPage() {
             </div>
 
             {/* Summary strip */}
-            <div className="mt-10 grid grid-cols-2 md:grid-cols-4 rounded-2xl border border-[#1c1c1c] bg-[#070707]/80 backdrop-blur overflow-hidden">
+            <div className="health-summary mt-10 grid grid-cols-2 md:grid-cols-4 rounded-2xl border border-[#1c1c1c] bg-[#070707]/80 backdrop-blur overflow-hidden">
               {[
                 { label: 'Scripts', value: games.length, sub: 'in the library' },
                 { label: 'Working', value: working, sub: 'running fine', dot: 'bg-success' },
@@ -215,8 +215,8 @@ export default function StatusPage() {
           </div>
         </section>
 
-        <main className="px-4 pb-24">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-8 lg:gap-10 items-start">
+        <main className="pb-24">
+          <div className="site-width grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-8 lg:gap-10 items-start">
             {/* Scripts */}
             <section aria-label="Scripts">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">

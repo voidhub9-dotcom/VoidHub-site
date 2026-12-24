@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
+import './analytics.css'
+import './admin.css'
 import AdminTopBar from '@/components/AdminTopBar'
 import AdminSidebar from '@/components/AdminSidebar'
 import { ToastProvider } from '@/components/Toast'
@@ -54,14 +56,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <ToastProvider>
-      <div className="admin-shell relative min-h-screen bg-black font-display">
-        {/* Soft spotlight behind the content area */}
-        <div className="fixed inset-0 lg:left-[240px] mono-spot opacity-60 pointer-events-none" aria-hidden="true" />
-
+      <div className="admin-shell">
         <AdminTopBar />
         <AdminSidebar />
-        <main className="relative pt-[128px] lg:pt-[60px] lg:pl-[240px] min-w-0">
-          <div className="min-w-0 p-4 md:p-6 lg:p-10">{children}</div>
+        <main className="admin-main">
+          <div className="admin-content">{children}</div>
         </main>
       </div>
     </ToastProvider>

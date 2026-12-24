@@ -78,7 +78,7 @@ function SuccessContent() {
   }
 
   return (
-    <main className="flex-1 relative px-4 pt-32 md:pt-40 pb-24 flex items-center justify-center mono-grain">
+    <main className="identity-page flex-1 relative px-4 pt-32 md:pt-40 pb-24 flex items-center justify-center mono-grain">
       <div className="absolute inset-0 mono-spot pointer-events-none" />
       <div className="absolute inset-0 mono-dots pointer-events-none" />
       <div className="relative w-full max-w-md mx-auto">
@@ -207,7 +207,7 @@ export default function ShopSuccessPage() {
     <div className="min-h-screen flex flex-col bg-black font-display">
       <Navbar />
       <Suspense fallback={
-        <main className="flex-1 flex items-center justify-center pt-32 pb-24">
+        <main className="identity-page flex-1 flex items-center justify-center pt-32 pb-24">
           <div className="w-8 h-8 border-2 border-white/15 border-t-white rounded-full animate-spin" />
         </main>
       }>

@@ -1,68 +1,35 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
+import { ArrowRight, Gamepad2 } from 'lucide-react'
 import GameCard, { type PublicGame } from '@/components/GameCard'
 import GameCardSkeleton from '@/components/GameCardSkeleton'
 import GameSheet from '@/components/GameSheet'
-import Link from 'next/link'
-import { ChevronRightIcon, GamesIcon } from '@/components/Icons'
 
 export type MarqueeGame = PublicGame
 
 export default function GamesMarquee({
-  games, loading, discordLink,
-}: { games: MarqueeGame[]; loading: boolean; discordLink: string }) {
+  games, loading, error, discordLink,
+}: { games: MarqueeGame[]; loading: boolean; error: boolean; discordLink: string }) {
   const [open, setOpen] = useState<PublicGame | null>(null)
-  const empty = !loading && games.length === 0
-
   return (
-    <section className="relative py-20 md:py-24">
-      <div className="max-w-6xl mx-auto px-4 flex items-end justify-between gap-4 mb-8">
-        <div>
-          <p className="font-gmono text-[0.7rem] uppercase tracking-[0.2em] text-[#8a8a8a] mb-2">Library</p>
-          <h2 className="font-display font-semibold tracking-tight text-3xl md:text-4xl text-fade">Supported games</h2>
-        </div>
-        {!empty && (
-          <Link href="/games" className="btn-outline h-9 px-4 text-sm shrink-0">
-            View all{games.length ? ` ${games.length}` : ''} <ChevronRightIcon size={14} />
-          </Link>
-        )}
+    <section className="home-library site-width" aria-labelledby="library-title">
+      <div className="library-heading">
+        <h2 id="library-title">Supported games</h2>
+        <Link href="/games" className="text-link">View all {games.length || ''} <ArrowRight size={16} /></Link>
       </div>
-
-      {loading ? (
-        <div className="vh-library-grid max-w-6xl mx-auto px-4">
-          {Array.from({ length: 3 }, (_, i) => (
-            <GameCardSkeleton key={i} />
-          ))}
-        </div>
-      ) : empty ? (
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="mono-card overflow-hidden">
-            <div className="absolute inset-0 mono-dots opacity-60" />
-            <div className="relative px-6 py-14 flex flex-col items-center text-center">
-              <span className="w-12 h-12 rounded-full border border-[#2a2a2a] bg-[#0a0a0a] flex items-center justify-center mb-5">
-                <GamesIcon size={20} className="text-white" />
-              </span>
-              <h3 className="font-display font-medium text-xl text-white">Fresh library incoming</h3>
-              <p className="mt-2 font-display text-sm text-[#8a8a8a] max-w-sm">
-                We wiped the slate for the new VoidHub. Games are being added back one by one. Want yours first?
-              </p>
-              <a href={discordLink} target="_blank" rel="noopener noreferrer" className="btn-outline h-10 px-5 mt-6 text-sm">
-                Request a game <ChevronRightIcon size={14} />
-              </a>
-            </div>
-          </div>
+      {loading || games.length > 0 ? (
+        <div className="library-grid" aria-busy={loading}>
+          {loading ? Array.from({ length: 4 }, (_, i) => <GameCardSkeleton key={i} />)
+            : games.slice(0, 4).map(g => <GameCard key={g.id} game={g} onOpen={setOpen} />)}
         </div>
       ) : (
-        <div className="vh-library-grid max-w-6xl mx-auto px-4">
-          {games.slice(0, 6).map(g => (
-            <GameCard key={g.id} game={g} onOpen={setOpen} />
-          ))}
-          {games.length === 1 && <a className="vh-library-invite" href={discordLink} target="_blank" rel="noopener noreferrer">
-            <GamesIcon size={28} /><span className="vh-eyebrow">THE LIBRARY KEEPS GROWING</span>
-            <h3>Your next game<br />starts here.</h3><p>Help shape what comes next. Drop your game requests in the community.</p>
-            <span className="btn-outline h-10 px-5 text-sm">Suggest a game <ChevronRightIcon size={14} /></span>
-          </a>}
+        <div className="library-empty mono-card" role="status">
+          <Gamepad2 size={30} />
+          <span>{error ? 'The game library is unavailable.' : 'No games are listed yet.'}</span>
+          {error ? <Link href="/games" className="btn-outline">Try again</Link> :
+            <a href={discordLink} className="btn-outline" target="_blank" rel="noopener noreferrer">Request a game</a>}
         </div>
       )}
       <GameSheet game={open} onClose={() => setOpen(null)} />
