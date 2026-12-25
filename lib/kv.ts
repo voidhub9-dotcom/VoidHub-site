@@ -10,6 +10,7 @@
 import { r2GetText, r2Put, r2Delete, r2Configured, r2ReadTextResult } from './r2'
 
 export const KV_KEYS = {
+  CONTENT: 'voidhub:content',
   GAMES: 'voidhub:games',
   LOADER_SCRIPT: 'voidhub:loader_script',
   RAW_SCRIPT_URL: 'voidhub:raw_script_url',
@@ -188,7 +189,8 @@ export function kvReadResult(key: string) {
 
 /** kvSet — stores a string value. Returns true on success. */
 export async function kvSet(key: string, value: string): Promise<boolean> {
-  return r2Put(keyFor(key), value, 'text/plain')
+  const {withHistory} = await import('./history')
+  return withHistory(keyFor(key),value,()=>r2Put(keyFor(key), value, 'text/plain'))
 }
 
 export async function kvDel(key: string): Promise<boolean> {

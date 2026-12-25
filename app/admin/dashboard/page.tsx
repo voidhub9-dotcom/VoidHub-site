@@ -1,4 +1,5 @@
 'use client'
+import {Operations} from '@/components/Studio'
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -9,12 +10,7 @@ import { useToast } from '@/components/Toast'
 import LoaderAnalytics from '@/components/LoaderAnalytics'
 import AdminDirectory from '@/components/AdminDirectory'
 import { GameWall, LightTrail } from '@/components/BrandArt'
-import { StatStrip } from '@/components/AdminUI'
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 function greeting() {
   const h = new Date().getHours()
@@ -50,7 +46,7 @@ export default function AdminDashboardPage() {
     setCopies(getCopyCount())
     setName(getUsername() || 'admin')
     setRecentActivity(getActivityLog().slice(0, 6))
-    const h = { headers: { 'x-admin-key': getAdminKey() } }
+    const h = { headers: {} }
 
     fetch('/api/admin/health', h)
       .then(r => (r.ok ? r.json() : { ok: false }))
@@ -70,7 +66,6 @@ export default function AdminDashboardPage() {
 
   const list = games ?? []
   const working = list.filter(g => g.status === 'active').length
-  const fresh = list.filter(g => Date.now() - new Date(g.createdAt).getTime() < 7 * 864e5).length
   const loaderText = { 'raw-url': 'Hidden URL', database: 'Pasted script', none: 'Not set up', error: 'Unreachable' }
 
   const copyLoadstring = () => {
@@ -105,12 +100,8 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
-      <StatStrip items={[
-        { label: 'Games', value: gamesError ? '—' : games ? list.length : '–', sub: 'in the library' },
-        { label: 'Working', value: gamesError ? '—' : games ? working : '–', sub: 'active scripts', dot: 'bg-success' },
-        { label: 'Updating', value: gamesError ? '—' : games ? list.length - working : '–', sub: 'under review', dot: list.length - working ? 'bg-warning' : 'bg-[#444]' },
-        { label: 'New games', value: gamesError ? '—' : games ? fresh : '–', sub: 'added this week', dot: 'bg-white' },
-      ]} />
+      <Operations key={refresh} games={gamesError||!games?null:list.length} working={working} offline={gamesError||loaderSource==="error"||storage?.ok===false}/>
+      <div className="my-8"><LoaderAnalytics key={refresh}/></div>
 
       <div className="dashboard-panels">
         {/* Recent games */}
@@ -192,8 +183,6 @@ export default function AdminDashboardPage() {
         </div>
       </div>
       <div className="my-8">
-        <h2 className="sr-only">Loader analytics</h2>
-        <LoaderAnalytics />
       </div>
 
       <AdminDirectory />
@@ -207,7 +196,7 @@ function GameRow({ game }: { game: Game }) {
   const ok = game.status === 'active'
   return (
     <li>
-      <Link href="/admin/games" className="flex items-center gap-3 px-5 py-3 hover:bg-white/[0.02]">
+      <Link href={"/admin/games?edit="+encodeURIComponent(game.id)} className="flex items-center gap-3 px-5 py-3 hover:bg-white/[0.02]">
         <span className="w-10 h-10 rounded-xl overflow-hidden border border-[#222] bg-[#141414] shrink-0 flex items-center justify-center">
           {icon ? <img src={icon} alt="" className="w-full h-full object-cover" /> : <GamesIcon size={15} className="text-[#555]" />}
         </span>

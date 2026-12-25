@@ -1,4 +1,4 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import { adminRequest } from '@/lib/admin-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { kvGet, kvSet, KV_KEYS, type DiscordMember } from '@/lib/kv'
 import { cfg } from '@/lib/config'
@@ -6,8 +6,7 @@ import { cfg } from '@/lib/config'
 export const dynamic = 'force-dynamic'
 
 function validAdmin(req: NextRequest) {
-  const key = req.headers.get('x-admin-key') || ''
-  return isAdminKey(key)
+  return adminRequest(req)
 }
 
 async function botFetch(path: string, method: string, body?: object) {

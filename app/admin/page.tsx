@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { BrandMark, GameWall, LightTrail } from '@/components/BrandArt'
 import { LockIcon, EyeIcon, EyeOffIcon } from '@/components/Icons'
-import { login, isAuthenticated, STORAGE_KEYS } from '@/lib/storage'
+import { login, STORAGE_KEYS } from '@/lib/storage'
 
 function FingerprintIcon({ size = 20 }: { size?: number }) {
   return (
@@ -24,7 +24,7 @@ function FingerprintIcon({ size = 20 }: { size?: number }) {
   )
 }
 
-async function passkeyAuth(): Promise<'ok' | 'none' | 'error'> {
+async function passkeyAuth(remember: boolean): Promise<'ok' | 'none' | 'error'> {
   try {
     const optsRes = await fetch(`/api/admin/passkey/options?mode=authenticate`)
     if (!optsRes.ok) return 'none'
@@ -51,7 +51,7 @@ async function passkeyAuth(): Promise<'ok' | 'none' | 'error'> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        id: credential.id,
+        remember, id: credential.id,
         rawId: b64url(credential.rawId),
         response: {
           authenticatorData: b64url(resp.authenticatorData),
@@ -63,9 +63,7 @@ async function passkeyAuth(): Promise<'ok' | 'none' | 'error'> {
       }),
     })
     const result = await verRes.json()
-    if (!result.ok || !result.token) return 'error'
-    // Session token works as the x-admin-key for all admin API calls
-    localStorage.setItem(STORAGE_KEYS.PASSWORD, result.token)
+    if (!result.ok) return 'error'
     return 'ok'
   } catch (e: any) {
     if (e?.name === 'NotAllowedError') return 'error'
@@ -116,7 +114,7 @@ export default function AdminLoginPage() {
   const handlePasskey = async () => {
     setError('')
     setPasskeyLoading(true)
-    const result = await passkeyAuth()
+    const result = await passkeyAuth(remember)
     if (result === 'ok') {
       // Mark session as authenticated
       const storage = remember ? localStorage : sessionStorage

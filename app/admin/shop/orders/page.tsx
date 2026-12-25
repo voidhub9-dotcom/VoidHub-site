@@ -8,10 +8,6 @@ import { PageHead, Empty, btnDanger } from '@/components/AdminUI'
 import { useToast } from '@/components/Toast'
 import type { ShopOrder } from '@/lib/shop'
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 function formatPrice(cents: number, currency: string) {
   try {
@@ -63,7 +59,7 @@ export default function AdminShopOrdersPage() {
     setLoading(true)
     try {
       const res = await fetch('/api/admin/shop/orders', {
-        headers: { 'x-admin-key': getAdminKey() },
+        headers: {},
       })
       if (!res.ok) throw new Error('Failed to load orders')
       const data = await res.json()
@@ -105,7 +101,7 @@ export default function AdminShopOrdersPage() {
     try {
       const res = await fetch('/api/admin/shop/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
       })
       const data = await res.json()
@@ -130,7 +126,7 @@ export default function AdminShopOrdersPage() {
     try {
       const res = await fetch('/api/admin/shop/orders', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids: Array.from(selected) }),
       })
       const data = await res.json()

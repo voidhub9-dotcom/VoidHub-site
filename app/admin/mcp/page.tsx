@@ -5,10 +5,6 @@ import { useToast } from '@/components/Toast'
 import { PageHead, Section, Badge, Switch, Empty, btnDanger } from '@/components/AdminUI'
 import { CopyIcon, ShieldIcon } from '@/components/Icons'
 
-function adminKey() {
-  if (typeof window === 'undefined') return ''
-  return localStorage.getItem('voidhub_password') || ''
-}
 
 type Group = { id: string; label: string; desc: string }
 type Client = { sessionId: string; name: string; version: string; firstSeen: number; lastSeen: number; calls: number; ip: string }
@@ -39,7 +35,7 @@ export default function McpPage() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/mcp', { headers: { 'x-admin-key': adminKey() }, cache: 'no-store' })
+      const res = await fetch('/api/admin/mcp', { headers: {}, cache: 'no-store' })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setData(await res.json()); setErr('')
     } catch (e: any) { setErr(e.message || 'Failed to load') }
@@ -54,7 +50,7 @@ export default function McpPage() {
 
   const save = async (payload: object) => {
     const res = await fetch('/api/admin/mcp', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey() }, body: JSON.stringify(payload),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
     })
     if (!res.ok) { showToast('Could not save', 'error'); return }
     showToast('Saved — applies instantly', 'success'); load()

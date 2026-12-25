@@ -6,10 +6,6 @@ import {
 } from '@/components/Icons'
 import { useToast } from '@/components/Toast'
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 interface StripeStatus {
   configured: boolean
@@ -81,7 +77,7 @@ export default function StripeSetupGuide() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/admin/stripe-status', { headers: { 'x-admin-key': getAdminKey() } })
+      const res = await fetch('/api/admin/stripe-status', { headers: {} })
       const data = await res.json()
       setStatus(data)
       // Auto-expand the guide until Stripe is fully wired up, then default to collapsed.

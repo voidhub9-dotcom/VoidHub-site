@@ -5,10 +5,6 @@ import { MailIcon, ShieldIcon } from '@/components/Icons'
 import { useToast } from '@/components/Toast'
 import { PageHead, Section, Field, Segmented, inputCls, textareaCls } from '@/components/AdminUI'
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -39,7 +35,7 @@ export default function AdminEmailPage() {
     try {
       const res = await fetch('/api/admin/email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           to: trimmedTo,
           subject: subject.trim(),

@@ -1,9 +1,8 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import { adminRequest } from '@/lib/admin-auth'
 import { kvGet, kvSet, KV_KEYS } from '@/lib/kv'
 
 function isAuthorized(request: Request): boolean {
-  const key = request.headers.get('x-admin-key') || ''
-  return isAdminKey(key)
+  return adminRequest(request)
 }
 
 const HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }

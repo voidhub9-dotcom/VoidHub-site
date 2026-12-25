@@ -46,6 +46,7 @@ export default function Footer() {
         { label: 'Games', href: '/games' },
         { label: 'Store', href: '/shop' },
         { label: 'Status', href: '/status' },
+        { label: 'Updates', href: '/updates' },
         { label: 'About', href: '/about' },
       ],
     },

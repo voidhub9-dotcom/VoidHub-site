@@ -17,14 +17,10 @@ import {
 
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024 // 3MB — plenty for even heavily obfuscated Lua
 
-function getAdminKey(): string {
-  if (typeof window === 'undefined') return ''
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 async function apiGetLoader() {
   const res = await fetch('/api/admin/loader', {
-    headers: { 'x-admin-key': getAdminKey() },
+    headers: {},
   })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json() as Promise<{ script: string; rawScriptUrl: string; endpointUrl: string; source: string }>
@@ -33,7 +29,7 @@ async function apiGetLoader() {
 async function apiSaveLoader(payload: { script?: string; rawScriptUrl?: string; endpointUrl?: string; testRawUrl?: string }) {
   const res = await fetch('/api/admin/loader', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })
   const data = await res.json().catch(() => ({}))

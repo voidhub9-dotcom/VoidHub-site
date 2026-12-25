@@ -92,6 +92,7 @@ export default function HomePage() {
             <span className="kicker"><CircleHelp />Support</span>
             <h2 id="questions-title">Common questions</h2>
             <Link href="/faq" className="text-link">Visit help centre <ArrowRight size={16} /></Link>
+            <div className="mt-4"><Link href="/updates" className="text-link">Latest updates <ArrowRight size={16}/></Link></div>
           </div>
           <div>
             {questions.map(([question, answer]) => (

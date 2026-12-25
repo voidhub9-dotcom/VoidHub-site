@@ -8,10 +8,6 @@ import { useRef, useState } from 'react'
  * value with the returned same-origin URL.
  */
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 interface ImageUploadInputProps {
   id: string
@@ -42,7 +38,7 @@ export default function ImageUploadInput({
       form.append('file', file)
       const res = await fetch('/api/admin/upload', {
         method: 'POST',
-        headers: { 'x-admin-key': getAdminKey() },
+        headers: {},
         body: form,
       })
       const data = await res.json()

@@ -1,4 +1,4 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import { adminRequest } from '@/lib/admin-auth'
 import {
   loadFlowAuth,
   saveFlowAuth,
@@ -12,7 +12,7 @@ import {
 export const dynamic = 'force-dynamic'
 
 function authorized(req: Request) {
-  return isAdminKey(req.headers.get('x-admin-key'))
+  return adminRequest(req)
 }
 
 /** Shape returned to the admin UI — secrets never leave the server. */

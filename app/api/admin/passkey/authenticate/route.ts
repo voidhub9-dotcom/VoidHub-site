@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { kvGet, kvSet, KV_KEYS, type PasskeyCredential } from '@/lib/kv'
-import { mintAdminToken } from '@/lib/admin-auth'
+import { sessionResponse, sameSite } from '@/lib/admin-auth'
 import { createVerify, createPublicKey } from 'crypto'
 import { createHash } from 'crypto'
 
@@ -17,6 +17,7 @@ function getRpId(req: NextRequest): string {
 }
 
 export async function POST(request: NextRequest) {
+  if (!sameSite(request)) return new Response(null,{status:403})
   const body = await request.json()
   const { id, rawId, response: credResponse } = body
   const rpId = getRpId(request)
@@ -87,7 +88,5 @@ export async function POST(request: NextRequest) {
   // Invalidate challenge
   await kvSet(KV_KEYS.PASSKEY_CHALLENGE, JSON.stringify({ challenge: '', ts: 0 }))
 
-  const token = mintAdminToken()
-  if (!token) return NextResponse.json({ ok: false, error: 'ADMIN_PASSWORD is not configured' }, { status: 500 })
-  return NextResponse.json({ ok: true, token })
+  return sessionResponse(body.remember === true)
 }

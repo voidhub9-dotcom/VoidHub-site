@@ -1,4 +1,5 @@
 'use client'
+import {Recent} from '@/components/LibraryFeed'
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
@@ -13,7 +14,7 @@ import { ToastProvider } from '@/components/Toast'
 import { SearchIcon, DiscordIcon, XIcon, GamesIcon, ChevronRightIcon } from '@/components/Icons'
 
 type StatusFilter = 'all' | 'active' | 'outdated' | 'saved'
-type Sort = 'newest' | 'name'
+type Sort = 'featured' | 'newest' | 'name'
 
 export default function GamesPage() {
   const [games, setGames] = useState<PublicGame[]>([])
@@ -33,7 +34,7 @@ export default function GamesPage() {
     try { localStorage.setItem('voidhub-favourites', JSON.stringify(next)) } catch { /* Session only. */ }
   }
   const [category, setCategory] = useState('all')
-  const [sort, setSort] = useState<Sort>('newest')
+  const [sort, setSort] = useState<Sort>('featured')
   const [open, setOpen] = useState<PublicGame | null>(null)
   const [discordLink, setDiscordLink] = useState('https://discord.gg/YcWcy6AgcN')
 
@@ -46,7 +47,7 @@ export default function GamesPage() {
         setGames(list)
         // Shareable deep link: /games?game=<id> opens that game straight away
         const id = new URLSearchParams(window.location.search).get('game')
-        if (id) setOpen(list.find(g => g.id === id) ?? null)
+        if (id) setOpen(list.find(g => String(g.id) === id) ?? null)
       })
       .catch(() => {})
       .finally(() => setLoading(false))
@@ -80,6 +81,7 @@ export default function GamesPage() {
       (category === 'all' || g.category === category) &&
       (!q || g.name?.toLowerCase().includes(q) || g.description?.toLowerCase().includes(q)),
     )
+    if(sort==='featured')return list
     return list.sort((a, b) =>
       sort === 'name'
         ? a.name.localeCompare(b.name)
@@ -126,6 +128,7 @@ export default function GamesPage() {
 
         <main className="pb-24">
           <div className="site-width">
+            {!query&&status==='all'&&<Recent games={games}/>}
             {/* Filter bar: scrolls sideways on phones, sticks under the nav */}
             {games.length > 0 && (
               <div className="library-filters sticky top-[76px] z-30 -mx-4 px-4 py-3 mb-6 bg-black/85 backdrop-blur-xl border-y border-[#141414] md:rounded-full md:border md:mx-0 md:px-2 md:py-2">
@@ -148,6 +151,7 @@ export default function GamesPage() {
                       aria-label="Sort games"
                       className="appearance-none h-9 pl-3.5 pr-8 rounded-full bg-[#0a0a0a] border border-[#262626] text-[0.82rem] text-[#d4d4d4] hover:border-[#444] focus:outline-none focus:border-[#6b6b6b] cursor-pointer transition-colors"
                     >
+                      <option value="featured">Featured</option>
                       <option value="newest">Newest</option>
                       <option value="name">A–Z</option>
                     </select>

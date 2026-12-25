@@ -1,13 +1,10 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import { adminRequest } from '@/lib/admin-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { kvGet, kvSet, KV_KEYS, type PasskeyCredential } from '@/lib/kv'
 import { createVerify, createPublicKey } from 'crypto'
 
 export const dynamic = 'force-dynamic'
 
-function validAdmin(key: string) {
-  return isAdminKey(key)
-}
 
 function b64url(buf: Buffer | Uint8Array): string {
   return Buffer.from(buf).toString('base64url')
@@ -36,8 +33,7 @@ function decodeCBOR(buf: Buffer): any {
 }
 
 export async function POST(request: NextRequest) {
-  const adminKey = request.headers.get('x-admin-key') || ''
-  if (!validAdmin(adminKey)) {
+  if (!adminRequest(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

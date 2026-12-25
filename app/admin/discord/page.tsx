@@ -6,14 +6,10 @@ import { PageHead, StatStrip, Empty, inputCls } from '@/components/AdminUI'
 import { useToast } from '@/components/Toast'
 import type { DiscordMember } from '@/lib/kv'
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 async function apiFetch(path: string, opts?: RequestInit) {
   const res = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey(), ...(opts?.headers as any) },
+    headers: { 'Content-Type': 'application/json', ...(opts?.headers as any) },
     ...opts,
   })
   if (!res.ok) {

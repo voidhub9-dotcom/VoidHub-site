@@ -1,4 +1,4 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import { adminRequest } from '@/lib/admin-auth'
 import { r2Put } from '@/lib/r2'
 
 export const runtime = 'nodejs'
@@ -32,7 +32,7 @@ const ALLOWED_TYPES: Record<string, string> = {
 }
 
 export async function POST(request: Request) {
-  if (!isAdminKey(request.headers.get('x-admin-key'))) {
+  if (!adminRequest(request)) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

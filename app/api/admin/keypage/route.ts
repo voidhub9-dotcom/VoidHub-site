@@ -1,9 +1,9 @@
+import { adminRequest } from '@/lib/admin-auth'
 import { kvSet, KV_KEYS } from '@/lib/kv'
 import { loadKeyPage, DEFAULT_KEY_PAGE, type KeyPageConfig, type KeyProvider } from '@/lib/key-page'
 
 function authorized(req: Request) {
-  const key = req.headers.get('x-admin-key')
-  return key === (process.env.ADMIN_PASSWORD || 'voidhub123')
+  return adminRequest(req)
 }
 
 export async function GET(req: Request) {
@@ -64,12 +64,12 @@ export async function POST(req: Request) {
       : current.providers,
   }
 
-  await kvSet(KV_KEYS.KEY_PAGE, JSON.stringify(next))
+  if (!await kvSet(KV_KEYS.KEY_PAGE, JSON.stringify(next))) return Response.json({error:'Could not save settings'},{status:503})
   return Response.json({ success: true, config: next })
 }
 
 export async function DELETE(req: Request) {
   if (!authorized(req)) return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  await kvSet(KV_KEYS.KEY_PAGE, JSON.stringify(DEFAULT_KEY_PAGE))
+  if (!await kvSet(KV_KEYS.KEY_PAGE, JSON.stringify(DEFAULT_KEY_PAGE))) return Response.json({error:'Could not save settings'},{status:503})
   return Response.json({ success: true })
 }

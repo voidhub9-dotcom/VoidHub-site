@@ -1,4 +1,6 @@
 'use client'
+import Link from 'next/link'
+import {recordGame} from './LibraryFeed'
 
 import { useEffect, useState } from 'react'
 import { XIcon, CheckIcon, CopyIcon, ExternalIcon, UsersIcon, ClockIcon, BarChartIcon, CodeIcon } from '@/components/Icons'
@@ -21,6 +23,7 @@ export default function GameSheet({ game, onClose }: { game: PublicGame | null; 
 
   useEffect(() => {
     if (!game) return
+    recordGame(String(game.id))
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -75,6 +78,7 @@ export default function GameSheet({ game, onClose }: { game: PublicGame | null; 
           <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/30 to-transparent" />
           <div className="absolute top-3 left-3 flex gap-2">
             <StatusPill status={game.status} />
+            <Link className="text-xs underline ml-2" href={"/games/"+encodeURIComponent(game.id)}>Full page</Link>
             {isNewGame(game.createdAt) && (
               <span className="shimmer-pill inline-flex items-center h-6 px-2.5 rounded-full font-gmono text-[0.62rem] text-black">just added</span>
             )}

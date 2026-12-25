@@ -1,4 +1,5 @@
 'use client'
+import {Community} from '@/components/LibraryFeed'
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
@@ -133,6 +134,7 @@ export default function FaqPage() {
         <Navbar />
 
         <PageHeader eyebrow="Help centre" title="How can we help?">
+          <div className="flex flex-wrap gap-2 mt-6">{[["Get key","/getkey"],["Check status","/status"],["Updates","/updates"]].map(([title,path])=><Link className="btn-outline h-11 px-4 text-sm" key={path} href={path}>{title}</Link>)}</div><div className="max-w-xl"><Community/></div>
           <div className="relative mt-8 max-w-xl">
               <SearchIcon size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8a8a8a]" />
               <input

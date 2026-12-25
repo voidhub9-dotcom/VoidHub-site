@@ -1,4 +1,5 @@
 'use client'
+import {Arrange} from '@/components/Studio'
 
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -22,15 +23,11 @@ export interface Game {
 
 const ITEMS_PER_PAGE = 12
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 async function apiGames(method: string, body?: object) {
   const res = await fetch('/api/admin/games', {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+    headers: { 'Content-Type': 'application/json' },
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   if (!res.ok) {
@@ -89,6 +86,7 @@ export default function AdminGamesPage() {
   }, [showToast])
 
   useEffect(() => { loadGames() }, [loadGames])
+  useEffect(()=>{const id=searchParams.get("edit");const game=games.find(g=>String(g.id)===id);if(game){setEditingGame(game);setIsModalOpen(true);window.history.replaceState(null,"","/admin/games")}},[games,searchParams])
   useEffect(() => { if (searchParams.get('action') === 'add') setIsModalOpen(true) }, [searchParams])
 
   useEffect(() => {
@@ -241,6 +239,7 @@ export default function AdminGamesPage() {
         }
       />
 
+      {games.length>1&&<Arrange games={games} onSaved={loadGames}/>}
       <StatStrip items={[
         { label: 'Total', value: loading ? '–' : stats.total, sub: 'games' },
         { label: 'Working', value: loading ? '–' : stats.active, dot: 'bg-success', sub: 'live' },

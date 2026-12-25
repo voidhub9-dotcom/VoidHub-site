@@ -1,4 +1,5 @@
 'use client'
+import {Editor,Timeline} from '@/components/Studio'
 
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
@@ -19,10 +20,6 @@ import {
   RefreshIcon
 } from '@/components/Icons'
 
-function getAdminKeyForPasskey() {
-  if (typeof window === 'undefined') return ''
-  return localStorage.getItem('voidhub_password') || ''
-}
 
 function PasskeySection() {
   const [status, setStatus] = useState<'loading' | 'none' | 'registered'>('loading')
@@ -40,9 +37,8 @@ function PasskeySection() {
   const register = async () => {
     setWorking(true); setMsg('')
     try {
-      const adminKey = getAdminKeyForPasskey()
       const optsRes = await fetch('/api/admin/passkey/options?mode=register', {
-        headers: { 'x-admin-key': adminKey },
+        headers: {},
       })
       if (!optsRes.ok) { setMsg('Unauthorized — log in first'); setWorking(false); return }
       const opts = await optsRes.json()
@@ -62,7 +58,7 @@ function PasskeySection() {
       const b64url = (buf: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
       const regRes = await fetch('/api/admin/passkey/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id: cred.id, rawId: b64url(cred.rawId),
           response: {
@@ -109,15 +105,11 @@ function PasskeySection() {
   )
 }
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 async function apiSettings(method: string, body?: object) {
   const res = await fetch('/api/admin/settings', {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+    headers: { 'Content-Type': 'application/json' },
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   if (!res.ok) {
@@ -130,7 +122,7 @@ async function apiSettings(method: string, body?: object) {
 async function apiGames(method: string, body?: object) {
   const res = await fetch('/api/admin/games', {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+    headers: { 'Content-Type': 'application/json' },
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   if (!res.ok) {
@@ -244,7 +236,7 @@ export default function SettingsPage() {
 
   const handleExport = async () => {
     try {
-      const games = await (await fetch('/api/admin/games', { headers: { 'x-admin-key': getAdminKey() } })).json()
+      const games = await (await fetch('/api/admin/games', { headers: {} })).json()
       const data = {
         games,
         discord,
@@ -366,6 +358,7 @@ export default function SettingsPage() {
           </div>
 
           <div id="branding" className="scroll-mt-36 lg:scroll-mt-24">
+            <Editor/>
             <Section title="Links & branding" description="Leave a link empty to hide its button.">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <Field label="Site name" htmlFor="lb-sitename">
@@ -530,6 +523,7 @@ export default function SettingsPage() {
           </div>
 
           <div id="data" className="scroll-mt-36 lg:scroll-mt-24">
+            <Timeline/>
             <Section title="Data" description="Back up or restore the games list and basic settings as a JSON file.">
               <div className="flex flex-wrap gap-2">
                 <button onClick={handleExport} className="btn-outline h-11 px-5 text-sm"><DownloadIcon size={15} /> Export backup</button>

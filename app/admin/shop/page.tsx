@@ -14,15 +14,11 @@ import StripeSetupGuide from '@/components/StripeSetupGuide'
 import { useToast } from '@/components/Toast'
 import type { ShopProduct } from '@/lib/shop'
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 async function apiShopProducts(method: string, body?: object) {
   const res = await fetch('/api/admin/shop/products', {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+    headers: { 'Content-Type': 'application/json' },
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   if (!res.ok) {
@@ -95,7 +91,7 @@ export default function AdminShopPage() {
     try {
       const res = await fetch('/api/admin/shop/test-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productId: testingProduct.id, email: testEmail.trim() || undefined }),
       })
       const data = await res.json()

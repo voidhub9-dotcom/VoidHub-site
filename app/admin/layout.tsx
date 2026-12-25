@@ -7,7 +7,7 @@ import './admin.css'
 import AdminTopBar from '@/components/AdminTopBar'
 import AdminSidebar from '@/components/AdminSidebar'
 import { ToastProvider } from '@/components/Toast'
-import { isAuthenticated } from '@/lib/storage'
+import { STORAGE_KEYS } from '@/lib/storage'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
@@ -16,23 +16,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [authed, setAuthed] = useState(false)
 
   useEffect(() => {
+    localStorage.removeItem(STORAGE_KEYS.PASSWORD)
     // Skip auth check on login page
     if (pathname === '/admin') {
       setLoading(false)
       return
     }
 
-    const checkAuth = () => {
-      const authenticated = isAuthenticated()
-      if (!authenticated) {
-        router.push('/admin')
-      } else {
-        setAuthed(true)
-      }
+    let active = true
+    const check = async () => {
+      const response = await fetch('/api/admin/auth', {cache:'no-store'}).catch(() => null)
+      if (!active) return
+      setAuthed(!!response?.ok)
+      if (!response?.ok) router.replace('/admin')
       setLoading(false)
     }
-    
-    checkAuth()
+    void check()
+    window.addEventListener('focus',check)
+    return () => { active = false; window.removeEventListener('focus',check) }
   }, [pathname, router])
 
   // Login page

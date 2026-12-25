@@ -1,11 +1,10 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import { adminRequest } from '@/lib/admin-auth'
 import { sendCustomEmail } from '@/lib/email'
 
 export const dynamic = 'force-dynamic'
 
 function authorized(req: Request) {
-  const key = req.headers.get('x-admin-key')
-  return isAdminKey(key)
+  return adminRequest(req)
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

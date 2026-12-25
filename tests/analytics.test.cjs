@@ -31,7 +31,7 @@ test('a confirmed missing object is an honest empty history', async () => {
   const summary = await api.summarizeAnalytics()
   assert.equal(summary.total, 0)
   assert.equal(summary.hasData, false)
-  assert.equal(summary.daily.length, 14)
+  assert.equal(summary.daily.length, 30)
   assert.equal(summary.hourly.length, 24)
   assert(summary.daily.every(p => p.count === 0))
   assert.equal(summary.measurement, 'loader_requests')

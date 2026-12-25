@@ -14,10 +14,6 @@ import {
 } from '@/components/AdminUI'
 import { CopyIcon, CheckIcon, RefreshIcon, ShieldIcon } from '@/components/Icons'
 
-function adminKey() {
-  if (typeof window === 'undefined') return ''
-  return localStorage.getItem('voidhub_password') || ''
-}
 
 interface FlowAuthKey {
   id: number
@@ -97,7 +93,7 @@ export default function FlowAuthAdminPage() {
   const load = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/flowauth', {
-        headers: { 'x-admin-key': adminKey() },
+        headers: {},
         cache: 'no-store',
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -123,7 +119,7 @@ export default function FlowAuthAdminPage() {
     try {
       const res = await fetch('/api/admin/flowauth', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           enabled,
           projectId: Number(projectId),

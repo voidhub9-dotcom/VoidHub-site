@@ -20,7 +20,7 @@ const moreLinks = [
   { href: '/faq', label: 'FAQ', icon: CircleHelp },
   { href: '/about', label: 'About', icon: Info },
 ]
-const extraLinks = [...moreLinks, { href: '/developers', label: 'Public API', icon: BookOpen }]
+const extraLinks = [...moreLinks, {href:'/updates',label:'Updates',icon:Activity}, { href: '/developers', label: 'Public API', icon: BookOpen }]
 
 export default function Navbar() {
   const pathname = usePathname()

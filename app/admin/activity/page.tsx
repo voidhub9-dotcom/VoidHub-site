@@ -1,4 +1,5 @@
 'use client'
+import {Timeline} from '@/components/Studio'
 
 import { useState, useEffect, useMemo } from 'react'
 import { getActivityLog, clearActivityLog, type ActivityLogEntry } from '@/lib/storage'
@@ -61,18 +62,19 @@ export default function ActivityPage() {
       <PageHead
         eyebrow="Overview"
         title="Activity"
-        subtitle="The last 50 admin actions from this browser."
+        subtitle="Shared versions and the last 50 actions on this device."
         actions={confirmClear ? (
           <>
-            <span className="text-sm text-[#8a8a8a]">Clear everything?</span>
+            <span className="text-sm text-[#8a8a8a]">Clear device log?</span>
             <button onClick={() => setConfirmClear(false)} className="h-10 px-4 rounded-full text-sm text-[#8a8a8a] hover:text-white">Cancel</button>
             <button onClick={handleClear} className={btnDanger}><TrashIcon size={14} /> Clear</button>
           </>
         ) : log.length > 0 ? (
-          <button onClick={() => setConfirmClear(true)} className="btn-outline h-10 px-4 text-sm"><TrashIcon size={14} /> Clear log</button>
+          <button onClick={() => setConfirmClear(true)} className="btn-outline h-10 px-4 text-sm"><TrashIcon size={14} /> Clear device log</button>
         ) : null}
       />
 
+      <Timeline/><h2 className="mb-4 text-lg font-semibold">On this device</h2>
       {log.length > 0 && (
         <div className="mb-6">
           <Segmented

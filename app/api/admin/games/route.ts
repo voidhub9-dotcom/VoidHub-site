@@ -1,12 +1,12 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import {withHistory,libraryPath} from '@/lib/history'
+import { adminRequest } from '@/lib/admin-auth'
 import { getFile, saveFile } from '@/lib/github-storage'
 import { GAMES_FILE } from '@/lib/games-file'
 
 export const dynamic = 'force-dynamic'
 
 function authorized(req: Request) {
-  const key = req.headers.get('x-admin-key')
-  return isAdminKey(key)
+  return adminRequest(req)
 }
 
 async function getGames() {
@@ -18,7 +18,7 @@ async function getGames() {
 }
 
 async function saveGames(games: any[]) {
-  await saveFile(GAMES_FILE, games)
+  if (!await withHistory(libraryPath,JSON.stringify(games,null,2),async()=>{ await saveFile(GAMES_FILE,games); return true })) throw Error('Could not back up library')
 }
 
 export async function GET(req: Request) {
@@ -161,4 +161,15 @@ export async function DELETE(req: Request) {
       { status: 500 }
     )
   }
+}
+
+export async function PATCH(req:Request) {
+  if(!authorized(req)) return Response.json({}, {status:401})
+  const {order}=await req.json()
+  const games=await getGames()
+  const byId=new Map(games.map(g=>[String(g.id),g]))
+  if(!Array.isArray(order)||!order.length||order.length!==games.length||new Set(order).size!==games.length||order.some(id=>!byId.has(id)))
+    return Response.json({error:'Game list changed. Refresh and try again.'},{status:409})
+  await saveGames(order.map(id=>byId.get(id)))
+  return Response.json({ok:true})
 }

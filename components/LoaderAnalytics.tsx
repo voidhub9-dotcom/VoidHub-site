@@ -17,7 +17,7 @@ function validSummary(value: unknown): value is AnalyticsSummary {
     d.measurement === 'loader_requests' && d.accuracy === 'best_effort' &&
     (d.source === 'r2' || d.source === 'local') && typeof d.hasData === 'boolean' &&
     typeof d.generatedAt === 'string' && Number.isFinite(Date.parse(d.generatedAt)) &&
-    Array.isArray(d.daily) && d.daily.length === 14 && d.daily.every(p => p && typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && Number.isFinite(Date.parse(p.date)) && count(p.count)) &&
+    Array.isArray(d.daily) && d.daily.length === 30 && d.daily.every(p => p && typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && Number.isFinite(Date.parse(p.date)) && count(p.count)) &&
     Array.isArray(d.hourly) && d.hourly.length === 24 && d.hourly.every(p => p && typeof p.timestamp === 'string' && Number.isFinite(Date.parse(p.timestamp)) && count(p.count))
 }
 
@@ -57,7 +57,7 @@ export default function LoaderAnalytics() {
   const [stats, setStats] = useState<AnalyticsSummary | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [view, setView] = useState<'daily' | 'hourly'>('daily')
+  const [view, setView] = useState<'daily' | 'week' | 'hourly'>('week')
   const [clock, setClock] = useState(Date.now())
   const request = useRef<AbortController | null>(null)
 
@@ -71,7 +71,7 @@ export default function LoaderAnalytics() {
     try {
       const response = await fetch('/api/admin/analytics', {
         cache: 'no-store', signal: controller.signal,
-        headers: { 'x-admin-key': localStorage.getItem('voidhub_password') || '' },
+        headers: {},
       })
       if (!response.ok) throw new Error(response.status === 401 ? 'Your session could not be authorised. Sign in again to load analytics.' : 'Analytics storage could not be read. No new totals are available.')
       const data: unknown = await response.json()
@@ -94,8 +94,8 @@ export default function LoaderAnalytics() {
   }, [load])
 
   const stale = !!stats && (!!error || clock - Date.parse(stats.generatedAt) > 90000)
-  const points: Point[] = !stats ? [] : view === 'daily'
-    ? stats.daily.map(p => ({ label: `${dayLabel(p.date)} ${p.date.slice(0,4)} UTC`, shortLabel: dayLabel(p.date), count: p.count }))
+  const points: Point[] = !stats ? [] : view !== 'hourly'
+    ? stats.daily.slice(view==='week'?-7:-30).map(p => ({ label: `${dayLabel(p.date)} ${p.date.slice(0,4)} UTC`, shortLabel: dayLabel(p.date), count: p.count }))
     : stats.hourly.map(p => ({ label: `${new Date(p.timestamp).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}, ${p.hour}:00 UTC`, shortLabel: `${p.hour}:00`, count: p.count }))
   const periodTotal = points.reduce((sum, point) => sum + point.count, 0)
 
@@ -114,8 +114,8 @@ export default function LoaderAnalytics() {
       </div>
 
       <div className="request-chart-toolbar">
-        <div><span className="request-eyebrow">REQUEST HISTORY</span><p>{stats ? `${number(periodTotal)} in the ${view === 'daily' ? 'last 14 UTC days' : 'last 24 hourly buckets'}` : 'Waiting for stored data'}</p></div>
-        <div className="request-chart-controls"><div role="group" aria-label="Chart period">{([['daily','14 days'],['hourly','24 hours']] as const).map(([value,label]) => <button key={value} type="button" onClick={() => setView(value)} aria-pressed={view === value}>{label}</button>)}</div><button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh analytics"><RefreshIcon size={16} className={loading ? 'animate-spin' : ''} /></button></div>
+        <div><span className="request-eyebrow">REQUEST HISTORY</span><p>{stats ? `${number(periodTotal)} in the ${view === 'daily' ? 'last 30 UTC days' : view==='week' ? 'last 7 UTC days' : 'last 24 hourly buckets'}` : 'Waiting for stored data'}</p></div>
+        <div className="request-chart-controls"><div role="group" aria-label="Chart period">{([['hourly','24h'],['week','7d'],['daily','30d']] as const).map(([value,label]) => <button key={value} type="button" onClick={() => setView(value)} aria-pressed={view === value}>{label}</button>)}</div><button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh analytics"><RefreshIcon size={16} className={loading ? 'animate-spin' : ''} /></button></div>
       </div>
 
       {stats && periodTotal > 0 ? <RequestChart key={view} data={points} /> : <div className="request-chart-empty" role="status"><ActivityIcon size={25} /><strong>{loading && !stats ? 'Loading request history' : !stats ? 'No data available' : 'No recorded requests in this period'}</strong><p>{stats ? 'This chart stays empty until requests are recorded. Older totals may still appear above.' : 'Totals and bars appear only after a valid storage response.'}</p></div>}

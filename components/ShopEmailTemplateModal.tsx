@@ -8,10 +8,6 @@ interface ShopEmailTemplateModalProps {
   onClose: () => void
 }
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 const inputCls =
   'w-full px-3 py-2.5 bg-black-surface border border-border-mid rounded-lg text-white font-body text-sm ' +
@@ -41,7 +37,7 @@ export default function ShopEmailTemplateModal({ onClose }: ShopEmailTemplateMod
   const [singleKey, setSingleKey] = useState(false)
 
   useEffect(() => {
-    fetch('/api/admin/shop/email-template', { headers: { 'x-admin-key': getAdminKey() } })
+    fetch('/api/admin/shop/email-template', { headers: {} })
       .then(r => r.json())
       .then(data => setTemplate(data))
       .catch(() => showToast('Failed to load template', 'error'))
@@ -63,7 +59,7 @@ export default function ShopEmailTemplateModal({ onClose }: ShopEmailTemplateMod
     try {
       const res = await fetch('/api/admin/shop/email-template', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(template),
       })
       const data = await res.json()

@@ -230,20 +230,13 @@ export function clearActivityLog() {
 }
 
 // Auth
-export function isAuthenticated(): boolean {
-  if (!isBrowser) return false
-  const remember = localStorage.getItem(STORAGE_KEYS.REMEMBER) === 'true'
-  const storage = remember ? localStorage : sessionStorage
-  return storage.getItem(STORAGE_KEYS.AUTH) === 'true'
-}
-
 export async function login(password: string, remember: boolean): Promise<boolean> {
   // Verify against the server (ADMIN_PASSWORD env var) - never against localStorage
   try {
     const res = await fetch('/api/admin/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ password, remember }),
     })
     if (!res.ok) return false
   } catch {
@@ -253,8 +246,7 @@ export async function login(password: string, remember: boolean): Promise<boolea
   const storage = remember ? localStorage : sessionStorage
   storage.setItem(STORAGE_KEYS.AUTH, 'true')
   storage.setItem(STORAGE_KEYS.USER, 'admin')
-  // Keep the verified key in localStorage so admin API calls (x-admin-key) work
-  localStorage.setItem(STORAGE_KEYS.PASSWORD, password)
+  localStorage.removeItem(STORAGE_KEYS.PASSWORD)
   if (remember) {
     localStorage.setItem(STORAGE_KEYS.REMEMBER, 'true')
   }
@@ -263,6 +255,7 @@ export async function login(password: string, remember: boolean): Promise<boolea
 }
 
 export function logout() {
+  void fetch('/api/admin/auth', { method: 'DELETE', keepalive: true }).catch(() => {})
   if (!isBrowser) return
   sessionStorage.removeItem(STORAGE_KEYS.AUTH)
   sessionStorage.removeItem(STORAGE_KEYS.USER)
@@ -277,12 +270,6 @@ export function getUsername(): string {
   const remember = localStorage.getItem(STORAGE_KEYS.REMEMBER) === 'true'
   const storage = remember ? localStorage : sessionStorage
   return storage.getItem(STORAGE_KEYS.USER) || ''
-}
-
-export function updatePassword(newPassword: string) {
-  if (!isBrowser) return
-  localStorage.setItem(STORAGE_KEYS.PASSWORD, newPassword)
-  addActivityLog('password', 'Password changed')
 }
 
 // Export/Import

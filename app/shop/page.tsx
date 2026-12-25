@@ -30,6 +30,9 @@ function ShopPageInner() {
       .catch(() => setLoading(false))
   }, [])
 
+  const [available,filter]=useState(false)
+  const [sort,order]=useState("featured")
+  const visible=products.filter(p=>!available||p.stock>0).sort((a,b)=>sort==="stock"?b.stock-a.stock:sort==="price"?a.priceCents-b.priceCents:0)
   const maxQty = selected ? Math.min(10, selected.stock) : 1
 
   const openBuyModal = (product: PublicShopProduct) => {
@@ -84,6 +87,7 @@ function ShopPageInner() {
       <PageHeader eyebrow="VoidHub store" title="Premium keys" subtitle="Compare plans and availability. Your key appears here once Stripe confirms payment." />
 
       <main className="pb-24">
+        {products.length>0&&<div className="site-width flex flex-wrap items-center justify-between gap-3 pb-6 text-sm"><button aria-pressed={available} className={(available?"btn-white":"btn-outline")+" px-4 h-11"} onClick={()=>filter(!available)}>{available?"✓ ":""}In stock · {products.filter(p=>p.stock>0).length}</button><select className="bg-zinc-950 border border-zinc-700 h-11 px-4 rounded-full" value={sort} aria-label="Sort plans" onChange={e=>order(e.target.value)}><option value="featured">Featured</option><option value="stock">Most stock</option>{new Set(products.map(p=>p.currency)).size===1&&<option value="price">Lowest price</option>}</select></div>}
         <div className="site-width">
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -102,9 +106,9 @@ function ShopPageInner() {
                 </div>
               ))}
             </div>
-          ) : products.length > 0 ? (
+          ) : visible.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {products.map(product => (
+              {visible.map(product => (
                 <ShopProductCard
                   key={product.id}
                   product={product}

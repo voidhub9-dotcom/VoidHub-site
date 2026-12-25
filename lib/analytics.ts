@@ -97,7 +97,7 @@ export interface AnalyticsSummary {
   yesterday: number
   last7: number
   last30: number
-  /** Last 14 days, oldest first: [{ date: '2026-07-07', count: 12 }] */
+  /** Last 30 days, oldest first: [{ date: '2026-07-07', count: 12 }] */
   daily: { date: string; count: number }[]
   /** Last 24 hours, oldest first: [{ hour: '14', count: 3 }] */
   hourly: { hour: string; timestamp: string; count: number }[]
@@ -115,7 +115,7 @@ export async function summarizeAnalytics(): Promise<AnalyticsSummary> {
   const yesterday = utcDay(new Date(now.getTime() - 86400000))
 
   const daily: { date: string; count: number }[] = []
-  for (let i = 13; i >= 0; i--) {
+  for (let i = 29; i >= 0; i--) {
     const d = utcDay(new Date(now.getTime() - i * 86400000))
     daily.push({ date: d, count: data.days[d] || 0 })
   }

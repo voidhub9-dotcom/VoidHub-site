@@ -403,3 +403,14 @@ body:has(.site-header) > div:has(.site-header) { background: #020203; }
   .admin-stat-tile:hover { transform: translateY(-3px); }
   .key-providers a:hover .provider-cta svg { transform: translateX(3px); }
 }
+
+.feed-tile {display:flex;align-items:center;gap:14px;min-width:0;flex:0 0 min(80%,270px);padding:14px;border:1px solid #ffffff1c;border-radius:18px;background:linear-gradient(115deg,#19191b,#09090a);transition:border-color .2s}
+.feed-tile:hover {border-color:#aaa}
+.feed-tile img {width:56px;aspect-ratio:1;border-radius:14px}
+.feed-hero {position:relative;isolation:isolate;overflow:hidden;border-radius:28px;border:1px solid #ffffff26;background:#0a0a0b}
+.feed-art,.feed-hero:before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.feed-hero:before {content:'';background:linear-gradient(95deg,#050506 2%,#060607eb 35%,transparent 95%);z-index:-1}
+.site-bulletin {position:relative;top:var(--header-height);z-index:12;display:block;padding:11px 18px;text-align:center;overflow-wrap:anywhere;color:#111;background:linear-gradient(100deg,#aaaeb6,#fff,#bec1c7);font-size:14px;font-weight:600}
+@media(max-width:720px){.feed-hero:before{background:linear-gradient(0deg,#060607 10%,#060607df 56%,#06060720)}}
+@media(prefers-reduced-motion:no-preference){.site-bulletin,body:has(.site-header) main {animation:vh-reveal .32s ease-out both}}
+@keyframes vh-reveal {from{opacity:.3}to{opacity:1}}

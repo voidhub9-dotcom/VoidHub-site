@@ -1,4 +1,4 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import { adminRequest } from '@/lib/admin-auth'
 import { kvGet, kvSet, KV_KEYS, discordLink, type SiteConfig } from '@/lib/kv'
 import { loadLinks, DEFAULT_LINKS, type SiteLinks } from '@/lib/site-links'
 import { getConfig, setConfig } from '@/lib/config'
@@ -12,8 +12,7 @@ const CONFIG_FIELDS: (keyof SiteConfig)[] = [
 ]
 
 function authorized(req: Request) {
-  const key = req.headers.get('x-admin-key')
-  return isAdminKey(key)
+  return adminRequest(req)
 }
 
 export async function GET(req: Request) {
@@ -50,9 +49,9 @@ export async function POST(req: Request) {
 
   const body = await req.json()
 
-  if (body.discord !== undefined) await kvSet(KV_KEYS.DISCORD, body.discord)
-  if (body.tagline !== undefined) await kvSet(KV_KEYS.TAGLINE, body.tagline)
-  if (body.maintenance !== undefined) await kvSet(KV_KEYS.MAINTENANCE, String(body.maintenance))
+  if (body.discord !== undefined) if (!await kvSet(KV_KEYS.DISCORD, body.discord)) return Response.json({error:'Could not save settings'},{status:503})
+  if (body.tagline !== undefined) if (!await kvSet(KV_KEYS.TAGLINE, body.tagline)) return Response.json({error:'Could not save settings'},{status:503})
+  if (body.maintenance !== undefined) if (!await kvSet(KV_KEYS.MAINTENANCE, String(body.maintenance))) return Response.json({error:'Could not save settings'},{status:503})
 
   if (body.links !== undefined && typeof body.links === 'object') {
     const current = await loadLinks()
@@ -60,7 +59,7 @@ export async function POST(req: Request) {
     for (const k of Object.keys(DEFAULT_LINKS) as (keyof SiteLinks)[]) {
       if (body.links[k] !== undefined) merged[k] = String(body.links[k]).slice(0, 300)
     }
-    await kvSet(KV_KEYS.SITE_LINKS, JSON.stringify(merged))
+    if (!await kvSet(KV_KEYS.SITE_LINKS, JSON.stringify(merged))) return Response.json({error:'Could not save settings'},{status:503})
   }
 
   if (body.config !== undefined && typeof body.config === 'object') {

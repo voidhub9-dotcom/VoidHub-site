@@ -1,11 +1,11 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import { adminRequest } from '@/lib/admin-auth'
 import { getMcpConfig, setMcpConfig, getMcpState, clearMcpState, PERMISSION_GROUPS, type PermId } from '@/lib/mcp-store'
 
 export const dynamic = 'force-dynamic'
 const H = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
 
 export async function GET(req: Request) {
-  if (!isAdminKey(req.headers.get('x-admin-key'))) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: H })
+  if (!adminRequest(req)) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: H })
   const [config, state] = await Promise.all([getMcpConfig(), getMcpState()])
   const site = (process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin).replace(/\/+$/, '')
   const key = process.env.MCP_API_KEY || ''
@@ -17,7 +17,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!isAdminKey(req.headers.get('x-admin-key'))) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: H })
+  if (!adminRequest(req)) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: H })
   let body: any
   try { body = await req.json() } catch { return Response.json({ error: 'Invalid JSON' }, { status: 400, headers: H }) }
   if (body.clear === true) { await clearMcpState(); return Response.json({ ok: true }, { headers: H }) }

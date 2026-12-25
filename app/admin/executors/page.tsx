@@ -12,15 +12,11 @@ import { useToast } from '@/components/Toast'
 import ImageUploadInput from '@/components/ImageUploadInput'
 import type { Executor } from '@/lib/kv'
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 async function apiExecutors(method: 'GET' | 'POST', body?: Executor[]) {
   const res = await fetch('/api/admin/executors', {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+    headers: { 'Content-Type': 'application/json' },
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   if (!res.ok) {

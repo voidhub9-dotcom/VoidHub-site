@@ -1,4 +1,4 @@
-import { isAdminKey } from '@/lib/admin-auth'
+import { adminRequest } from '@/lib/admin-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { kvGet, kvSet, KV_KEYS } from '@/lib/kv'
 import { randomBytes } from 'crypto'
@@ -14,19 +14,13 @@ function getRpId(req: NextRequest): string {
   return host.startsWith('www.') ? host.slice(4) : host
 }
 
-function adminKey(req: NextRequest) {
-  return req.headers.get('x-admin-key') || ''
-}
-function validAdmin(key: string) {
-  return isAdminKey(key)
-}
 
 /** GET — returns options for either register or authenticate. */
 export async function GET(request: NextRequest) {
   const mode = new URL(request.url).searchParams.get('mode') || 'authenticate'
   const RP_ID = getRpId(request)
 
-  if (mode === 'register' && !validAdmin(adminKey(request))) {
+  if (mode === 'register' && !adminRequest(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

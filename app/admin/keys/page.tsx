@@ -33,15 +33,11 @@ interface KeyPageConfig {
   providers: KeyProvider[]
 }
 
-function getAdminKey() {
-  if (typeof window === 'undefined') return 'voidhub123'
-  return localStorage.getItem('voidhub_password') || 'voidhub123'
-}
 
 async function apiKeyPage(method: 'GET' | 'POST', body?: Partial<KeyPageConfig>) {
   const res = await fetch('/api/admin/keypage', {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-admin-key': getAdminKey() },
+    headers: { 'Content-Type': 'application/json' },
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   if (!res.ok) {
@@ -449,6 +445,7 @@ export default function AdminKeysPage() {
         maxWidth="max-w-[560px]"
       >
         <div className="flex flex-col gap-4">
+          <div className="mx-auto w-full max-w-xs rounded-3xl border border-white/20 p-4 bg-gradient-to-br from-zinc-800 to-black break-words"><p className="text-xs text-zinc-400 mb-3">Mobile preview · {form.enabled?"Enabled":"Hidden"}</p><strong>{form.name||"Provider"} {form.badge}</strong><p className="text-sm text-zinc-300 my-2">{form.description}</p><p className="text-xs">{[form.keyDuration,form.checkpoints].filter(Boolean).join(" · ")}</p><span className="btn-white w-full mt-4 h-10">{form.buttonText||"Get key"}</span></div>
           <Field label="Name *" htmlFor="prov-name">
             <input
               id="prov-name"
