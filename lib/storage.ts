@@ -230,7 +230,7 @@ export function clearActivityLog() {
 }
 
 // Auth
-export async function login(password: string, remember: boolean): Promise<boolean> {
+export async function login(password: string, remember: boolean): Promise<string | null> {
   // Verify against the server (ADMIN_PASSWORD env var) - never against localStorage
   try {
     const res = await fetch('/api/admin/auth', {
@@ -238,20 +238,27 @@ export async function login(password: string, remember: boolean): Promise<boolea
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password, remember }),
     })
-    if (!res.ok) return false
+    if (res.status === 401) return 'Incorrect password. Please try again.'
+    if (res.status === 403) return 'Sign-in blocked. Open https://www.voidon.top/admin and try again.'
+    if (!res.ok || (await res.json()).ok !== true) return 'Sign-in is unavailable. Try again shortly.'
+    const session = await fetch('/api/admin/auth', { cache: 'no-store' })
+    if (session.status === 401) return 'Your browser did not keep the session. Allow cookies for this site and try again.'
+    if (!session.ok) return 'Could not verify your session. Please retry.'
   } catch {
-    return false
+    return 'Could not reach the sign-in service. Check your connection and retry.'
   }
 
-  const storage = remember ? localStorage : sessionStorage
-  storage.setItem(STORAGE_KEYS.AUTH, 'true')
-  storage.setItem(STORAGE_KEYS.USER, 'admin')
-  localStorage.removeItem(STORAGE_KEYS.PASSWORD)
-  if (remember) {
-    localStorage.setItem(STORAGE_KEYS.REMEMBER, 'true')
+  try {
+    const storage = remember ? localStorage : sessionStorage
+    storage.setItem(STORAGE_KEYS.AUTH, 'true')
+    storage.setItem(STORAGE_KEYS.USER, 'admin')
+    localStorage.removeItem(STORAGE_KEYS.PASSWORD)
+    if (remember) localStorage.setItem(STORAGE_KEYS.REMEMBER, 'true')
+    addActivityLog('login', 'Admin login')
+  } catch {
+    // Local display preferences are optional. The session lives in an HttpOnly cookie.
   }
-  addActivityLog('login', 'Admin login')
-  return true
+  return null
 }
 
 export function logout() {

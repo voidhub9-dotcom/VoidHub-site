@@ -97,12 +97,12 @@ export default function AdminLoginPage() {
     setError('')
     setLoading(true)
 
-    const success = await login(password, remember)
+    const failure = await login(password, remember)
 
-    if (success) {
+    if (!failure) {
       router.push('/admin/dashboard')
     } else {
-      setError('Access denied. Wrong password.')
+      setError(failure)
       setShake(true)
       setPassword('')
       setTimeout(() => setShake(false), 400)

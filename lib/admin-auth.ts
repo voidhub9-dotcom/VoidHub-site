@@ -43,6 +43,8 @@ export function sameSite(req: Request) {
   const origin = req.headers.get('origin')
   return (
     !origin ||
+    // The public domain sits behind a proxy whose upstream Host can differ.
+    origin === 'https://www.voidon.top' ||
     origin === 'https://' + req.headers.get('host') ||
     (process.env.NODE_ENV !== 'production' && origin === new URL(req.url).origin)
   )
