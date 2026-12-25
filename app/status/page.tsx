@@ -1,14 +1,15 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
-import { LightTrail } from '@/components/BrandArt'
+import { Activity, CircleCheck, CircleAlert, Gamepad2, Cpu, ChevronRight, X } from 'lucide-react'
+import './status.css'
 import Footer from '@/components/Footer'
 import { ToastProvider } from '@/components/Toast'
 import ExecutorIcon from '@/components/ExecutorIcon'
 import { useRobloxInfo, placeIdOf } from '@/lib/roblox-info'
-import { RefreshIcon, SearchIcon, GlobeIcon, DiscordIcon, ExternalIcon, ChevronDownIcon } from '@/components/Icons'
+import { RefreshIcon, SearchIcon, GlobeIcon, DiscordIcon, ExternalIcon } from '@/components/Icons'
 
 interface GameStatus {
   id: string
@@ -49,19 +50,6 @@ interface WeaoData {
   executors: Record<string, WeaoStatus>
 }
 
-/** Shown until the live list loads from /api/public/executors. */
-const FALLBACK_EXECUTORS: Executor[] = [
-  { name: 'Potassium', status: 'supported' },
-  { name: 'Seliware', status: 'supported' },
-  { name: 'Delta', status: 'supported' },
-  { name: 'Codex', status: 'supported' },
-  { name: 'Wave', status: 'supported' },
-  { name: 'Xeno', status: 'unsupported' },
-  { name: 'Solara', status: 'unsupported' },
-]
-
-const REFRESH_INTERVAL = 60 // seconds between auto-refreshes
-
 function timeAgo(iso?: string) {
   if (!iso) return '—'
   const diff = Date.now() - new Date(iso).getTime()
@@ -76,46 +64,65 @@ function timeAgo(iso?: string) {
   return `${Math.floor(days / 30)}mo ago`
 }
 
-type ScriptFilter = 'all' | 'working' | 'updating'
+async function request(path: string, signal: AbortSignal) {
+  const res = await fetch('/api/public/' + path, { signal, cache: 'no-store' })
+  if (!res.ok) throw new Error('Status unavailable')
+  const data = await res.json()
+  if (path !== 'weao' && !Array.isArray(data)) throw new Error('Invalid list')
+  return data
+}
 
 export default function StatusPage() {
   const [games, setGames] = useState<GameStatus[]>([])
-  const [executors, setExecutors] = useState<Executor[]>(FALLBACK_EXECUTORS)
+  const [executors, setExecutors] = useState<Executor[]>([])
   const [weao, setWeao] = useState<WeaoData | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
-  const [lastChecked, setLastChecked] = useState<Date | null>(null)
-  const [countdown, setCountdown] = useState(REFRESH_INTERVAL)
-  const [filter, setFilter] = useState<ScriptFilter>('all')
+  const [tab, setTab] = useState<'scripts' | 'executors'>('scripts')
+  const [filter, setFilter] = useState(0)
   const [query, setQuery] = useState('')
-  const [showBroken, setShowBroken] = useState(false)
-  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null)
-
-  const loadAll = useCallback(() => {
-    setRefreshing(true)
-    setCountdown(REFRESH_INTERVAL)
-    Promise.allSettled([
-      fetch('/api/public/games').then(r => r.json()).then(d => setGames(Array.isArray(d) ? d : [])),
-      fetch('/api/public/executors').then(r => r.json()).then(d => { if (Array.isArray(d) && d.length) setExecutors(d) }),
-      fetch('/api/public/weao').then(r => r.json()).then(d => { if (d && typeof d.executors === 'object') setWeao(d) }),
-    ]).finally(() => {
-      setLastChecked(new Date())
-      setLoading(false)
-      setRefreshing(false)
-    })
+  const [checked, setChecked] = useState<Date | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState<string[]>([])
+  const [countdown, setCountdown] = useState(60)
+  const pending = useRef<AbortController | null>(null)
+  const refresh = useCallback(async () => {
+    if (pending.current) return
+    const controller = new AbortController()
+    pending.current = controller
+    const timeout = setTimeout(() => controller.abort(), 12000)
+    setBusy(true)
+    const [library, tools, feed] = await Promise.allSettled(
+      ['games','executors','weao'].map(path => request(path, controller.signal))
+    )
+    clearTimeout(timeout)
+    if (pending.current !== controller) return
+    pending.current = null
+    const errors = []
+    if (library.status === 'fulfilled') setGames(library.value)
+    else errors.push('scripts')
+    if (tools.status === 'fulfilled') setExecutors(tools.value)
+    else errors.push('executors')
+    setWeao(feed.status === 'fulfilled' && feed.value?.executors ? feed.value : null)
+    setFailed(errors)
+    setChecked(new Date())
+    setCountdown(60)
+    setBusy(false)
   }, [])
 
   useEffect(() => {
-    loadAll()
-    countdownRef.current = setInterval(() => {
-      setCountdown(prev => {
-        if (prev <= 1) { loadAll(); return REFRESH_INTERVAL }
-        return prev - 1
-      })
-    }, 1000)
-    return () => { if (countdownRef.current) clearInterval(countdownRef.current) }
-  }, [loadAll])
-
+    refresh()
+    return () => { pending.current?.abort(); pending.current = null }
+  }, [refresh])
+  useEffect(() => {
+    if (!checked || busy) return
+    function tick() {
+      const left = Math.max(0, 60 - Math.floor((Date.now() - checked!.getTime()) / 1000))
+      setCountdown(left)
+      if (!left && !document.hidden) refresh()
+    }
+    const timer = setInterval(tick, 1000)
+    document.addEventListener('visibilitychange', tick)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick) }
+  }, [busy, checked, refresh])
   /** Match one of our executors to its live WEAO record by name. */
   const weaoFor = useCallback((name: string): WeaoStatus | null => {
     if (!weao) return null
@@ -126,242 +133,88 @@ export default function StatusPage() {
     return hit ? weao.executors[hit] : null
   }, [weao])
 
-  const working = useMemo(() => games.filter(g => g.status === 'active').length, [games])
-  const updating = games.length - working
-  const supported = executors.filter(e => e.status === 'supported')
-  const unsupported = executors.filter(e => e.status === 'unsupported')
-  const execsDown = supported.filter(e => weaoFor(e.name)?.updateStatus === false).length
+  const scripts = tab === 'scripts'
+  const working = games.filter(g => g.status === 'active').length
+  const supported = executors.filter(e => e.status === 'supported').length
+  const down = executors.filter(e => e.status === 'supported' && weaoFor(e.name)?.updateStatus === false).length
+  const totals = scripts ? [games.length, working, games.length-working] : [executors.length, supported, executors.length-supported]
+  const labels = scripts ? ['All', 'Working', 'Updating'] : ['All', 'Supported', 'Unsupported']
+  const stale = failed.includes(tab)
+  const problems = scripts ? totals[2] : down
+  const neutral = !checked || stale || !totals[0]
+  const headline = !checked ? 'Checking status…' : stale ? 'Refresh failed' : !totals[0] ? 'No entries yet'
+    : scripts ? problems ? problems + (problems === 1 ? ' script updating' : ' scripts updating') : 'All scripts working'
+    : down ? down + (down === 1 ? ' executor down' : ' executors down') : supported + ' of ' + executors.length + ' supported'
+  const Icon = neutral ? Activity : problems ? CircleAlert : CircleCheck
+  const q = query.trim().toLowerCase()
+  const matches = (ok: boolean) => filter === 0 || (filter === 1) === ok
+  const rows = games.filter(g => matches(g.status === 'active') && [g.name,g.category].join(' ').toLowerCase().includes(q))
+    .sort((a,b) => Number(a.status === 'active') - Number(b.status === 'active') || a.name.localeCompare(b.name))
+  const tools = executors.filter(e => matches(e.status === 'supported') && e.name.toLowerCase().includes(q))
+    .sort((a,b) => Number(a.status !== 'supported') - Number(b.status !== 'supported'))
+  const groups = [
+    {id:'scripts', title:'Scripts', count:working, total:games.length, label:'working', icon:Gamepad2},
+    {id:'executors', title:'Executors', count:supported, total:executors.length, label:'supported', icon:Cpu},
+  ] as const
 
-  const state: 'loading' | 'ok' | 'partial' =
-    loading ? 'loading' : updating === 0 ? 'ok' : 'partial'
-
-  const visibleGames = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return games
-      .filter(g => filter === 'all' || (filter === 'working' ? g.status === 'active' : g.status !== 'active'))
-      .filter(g => !q || g.name.toLowerCase().includes(q) || (g.category || '').toLowerCase().includes(q))
-      .sort((a, b) => (a.status === b.status ? a.name.localeCompare(b.name) : a.status === 'active' ? 1 : -1))
-  }, [games, filter, query])
-
-  const ringPct = ((REFRESH_INTERVAL - countdown) / REFRESH_INTERVAL) * 100
-
-  return (
-    <ToastProvider>
-      <div className="min-h-screen bg-black font-display">
-        <Navbar />
-
-        {/* Hero status banner */}
-        <section className="status-mast relative pt-28 md:pt-36 pb-10">
-          <LightTrail />
-          <div className="relative site-width">
-            <p className="kicker">System status</p>
-            <div className="mt-4 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-              <div className="flex items-start gap-4">
-                <span className="relative mt-3 md:mt-5 flex w-4 h-4 shrink-0">
-                  {state !== 'loading' && (
-                    <span className={`absolute inset-0 rounded-full animate-ping opacity-60 ${state === 'ok' ? 'bg-success' : 'bg-warning'}`} />
-                  )}
-                  <span className={`relative w-4 h-4 rounded-full ${state === 'loading' ? 'bg-[#444]' : state === 'ok' ? 'bg-success shadow-[0_0_18px_rgba(74,222,128,0.7)]' : 'bg-warning shadow-[0_0_18px_rgba(251,191,36,0.6)]'}`} />
-                </span>
-                <h1 className="font-semibold tracking-[-0.045em] leading-[0.98] text-[clamp(2.3rem,6vw,4.4rem)] text-chrome">
-                  {state === 'loading' ? 'Checking systems…' : state === 'ok' ? 'All systems operational' : `${updating} ${updating === 1 ? 'script is' : 'scripts are'} updating`}
-                </h1>
-              </div>
-
-              <button
-                onClick={loadAll}
-                disabled={refreshing}
-                className="group shrink-0 self-start md:self-auto flex items-center gap-3 h-12 pl-2 pr-5 rounded-full border border-[#262626] bg-[#0a0a0a] hover:border-[#444] transition-colors disabled:opacity-60"
-                aria-label="Refresh now"
-              >
-                <span className="relative w-8 h-8">
-                  <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
-                    <circle cx="18" cy="18" r="15" fill="none" stroke="#222" strokeWidth="3" />
-                    <circle cx="18" cy="18" r="15" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round"
-                      strokeDasharray={94.2} strokeDashoffset={94.2 - (94.2 * ringPct) / 100}
-                      style={{ transition: 'stroke-dashoffset 1s linear' }} />
-                  </svg>
-                  <RefreshIcon size={13} className={`absolute inset-0 m-auto text-white ${refreshing ? 'animate-spin' : ''}`} />
-                </span>
-                <span className="text-left leading-tight">
-                  <span className="block text-sm text-white">Refresh</span>
-                  <span className="block font-gmono text-[0.65rem] text-[#6b6b6b]">
-                    {lastChecked ? `checked ${lastChecked.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${countdown}s` : 'loading…'}
-                  </span>
-                </span>
-              </button>
-            </div>
-
-            {/* Summary strip */}
-            <div className="health-summary mt-10 grid grid-cols-2 md:grid-cols-4 rounded-2xl border border-[#1c1c1c] bg-[#070707]/80 backdrop-blur overflow-hidden">
-              {[
-                { label: 'Scripts', value: games.length, sub: 'in the library' },
-                { label: 'Working', value: working, sub: 'running fine', dot: 'bg-success' },
-                { label: 'Updating', value: updating, sub: 'being patched', dot: updating ? 'bg-warning' : 'bg-[#444]' },
-                { label: 'Executors', value: supported.length - execsDown, sub: `of ${supported.length} ready now`, dot: 'bg-white' },
-              ].map((s, i) => (
-                <div
-                  key={s.label}
-                  className={`px-5 py-5 border-[#1c1c1c] ${i % 2 ? 'border-l' : ''} ${i >= 2 ? 'border-t md:border-t-0' : ''} ${i >= 1 ? 'md:border-l' : ''}`}
-                >
-                  <p className="flex items-center gap-2 font-gmono text-[0.62rem] uppercase tracking-[0.18em] text-[#8a8a8a]">
-                    {s.dot && <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />}{s.label}
-                  </p>
-                  <p className="mt-2 text-4xl font-semibold tracking-tighter text-white tabular-nums">{loading ? '–' : s.value}</p>
-                  <p className="text-xs text-[#8a8a8a]">{s.sub}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <main className="pb-24">
-          <div className="site-width grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-8 lg:gap-10 items-start">
-            {/* Scripts */}
-            <section aria-label="Scripts">
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">Scripts</h2>
-                <div className="flex items-center gap-1 p-1 rounded-full border border-[#1f1f1f] bg-[#0a0a0a]" role="tablist">
-                  {([['all', 'All', games.length], ['working', 'Working', working], ['updating', 'Updating', updating]] as const).map(([key, label, n]) => (
-                    <button
-                      key={key}
-                      role="tab"
-                      aria-selected={filter === key}
-                      onClick={() => setFilter(key)}
-                      className={`h-8 px-3 rounded-full text-xs whitespace-nowrap transition-colors ${filter === key ? 'bg-white text-black font-medium' : 'text-[#a3a3a3] hover:text-white'}`}
-                    >
-                      {label} <span className={filter === key ? 'text-black/60' : 'text-[#777]'}>{n}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {games.length > 6 && (
-                <div className="relative mb-3">
-                  <SearchIcon size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#777]" />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={e => setQuery(e.target.value)}
-                    placeholder="Find a script…"
-                    aria-label="Search scripts"
-                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#0a0a0a] border border-[#1f1f1f] text-white text-[16px] md:text-sm placeholder:text-[#777] focus:outline-none focus:border-[#555]"
-                  />
-                </div>
-              )}
-
-              <div className="rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden divide-y divide-[#161616]">
-                {loading ? (
-                  Array.from({ length: 5 }, (_, i) => (
-                    <div key={i} className="flex items-center gap-3 px-4 py-4">
-                      <div className="w-11 h-11 rounded-xl bg-[#141414] animate-pulse" />
-                      <div className="flex-1"><div className="h-3.5 w-1/3 rounded bg-[#141414] animate-pulse" /><div className="mt-2 h-3 w-1/5 rounded bg-[#111] animate-pulse" /></div>
-                    </div>
-                  ))
-                ) : visibleGames.length ? (
-                  visibleGames.map(g => <ScriptRow key={g.id} game={g} />)
-                ) : (
-                  <div className="px-6 py-14 text-center">
-                    <p className="text-white">{games.length ? 'Nothing matches that.' : 'No scripts yet.'}</p>
-                    <p className="mt-1 text-sm text-[#6b6b6b]">
-                      {games.length ? 'Try another filter.' : 'The library was reset. Games are being added back.'}
-                    </p>
-                    {!games.length && <Link href="/games" className="btn-outline h-10 px-5 mt-5 text-sm">Games page</Link>}
-                  </div>
-                )}
-              </div>
-            </section>
-
-            {/* Executors */}
-            <section aria-label="Executors" className="lg:sticky lg:top-24">
-              <div className="flex items-end justify-between gap-3 mb-4">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">Executors</h2>
-                {weao?.robloxVersion && (
-                  <span className="font-gmono text-[0.62rem] text-[#6b6b6b] truncate max-w-[55%]" title={weao.robloxVersion}>
-                    roblox {weao.robloxVersion.replace(/^version-/, '').slice(0, 10)}
-                  </span>
-                )}
-              </div>
-
-              <div className="rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden divide-y divide-[#161616]">
-                {supported.map(exec => <ExecutorRow key={exec.name} exec={exec} live={weaoFor(exec.name)} />)}
-              </div>
-
-              {unsupported.length > 0 && (
-                <div className="mt-3 rounded-2xl border border-[#1c1c1c] bg-[#070707] overflow-hidden">
-                  <button
-                    onClick={() => setShowBroken(v => !v)}
-                    className="w-full flex items-center justify-between px-4 h-12 text-sm text-[#a3a3a3] hover:text-white"
-                    aria-expanded={showBroken}
-                  >
-                    <span className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-danger" /> Don&apos;t work with VoidHub ({unsupported.length})</span>
-                    <ChevronDownIcon size={16} className={`transition-transform ${showBroken ? 'rotate-180' : ''}`} />
-                  </button>
-                  {showBroken && (
-                    <div className="px-4 pb-4 flex flex-wrap gap-2">
-                      {unsupported.map(e => (
-                        <span key={e.name} className="inline-flex items-center gap-2 h-9 pl-1 pr-3 rounded-full border border-[#222] text-sm text-[#8a8a8a]">
-                          <ExecutorIcon name={e.name} icon={e.icon} size={26} className="!rounded-full" />
-                          <span className="line-through decoration-[#555]">{e.name}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <a
-                href="https://weao.gg/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 flex items-center gap-3 rounded-2xl border border-[#1c1c1c] bg-[#070707] px-4 py-4 hover:border-[#333] transition-colors"
-              >
-                <GlobeIcon size={16} className="text-[#8a8a8a] shrink-0" />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm text-white">Download executors safely</span>
-                  <span className="block text-xs text-[#6b6b6b]">weao.gg — community-trusted executor hub. Live version data sourced from there too.</span>
-                </span>
-                <ExternalIcon size={14} className="text-[#555] shrink-0" />
-              </a>
-            </section>
-          </div>
-        </main>
-
-        <Footer />
+  return <ToastProvider>
+    <Navbar />
+    <main className="monitor site-width" data-tone={neutral ? 'neutral' : problems ? 'warning' : 'good'}>
+      <div className="monitor-top">
+        <h1>System status</h1>
+        <button onClick={refresh} disabled={busy} aria-label="Refresh now"><RefreshIcon size={15} className={busy ? 'animate-spin' : ''}/>{busy ? 'Checking' : 'Refresh'}</button>
       </div>
-    </ToastProvider>
-  )
+      <section className="signal-panel" aria-label="Overview">
+        <svg viewBox="0 0 560 160" aria-hidden="true" preserveAspectRatio="none">
+          <path d="M0 86H166L185 73L204 99L239 34L274 133L310 12L347 121L374 59L394 89L416 78L433 86H560"/>
+        </svg>
+        <div className="signal-title"><Icon /><h2 aria-live="polite">{headline}</h2></div>
+        <p>{checked && !stale && <>Checked {checked.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · </>}{stale && (totals[0] ? 'Showing earlier data · ' : 'Data unavailable · ')}{busy ? 'Checking now…' : 'Next check in ' + countdown + 's'}</p>
+      </section>
+      <div className="monitor-tabs" role="group" aria-label="Status category">
+        {groups.map(group => <button key={group.id} aria-pressed={tab === group.id}
+          onClick={() => { setTab(group.id); setFilter(0); setQuery('') }}>
+          <span><group.icon size={18}/>{group.title}</span>
+          <small>{failed.includes(group.id) ? 'Refresh failed' : !checked ? 'Checking…' : <><strong>{group.count}</strong> / {group.total} {group.label}</>}</small>
+          <i aria-hidden="true"><b style={{width:(group.total ? 100 * group.count/group.total : 0)+'%'}} /></i>
+        </button>)}
+      </div>
+      <div className="monitor-toolbar">
+        <label><SearchIcon size={17}/><input type="search" aria-label={'Search '+tab} placeholder={scripts ? 'Search games or categories' : 'Search executors'} value={query} onChange={e=>setQuery(e.target.value)}/>
+          {query && <button aria-label="Clear search" onClick={()=>setQuery('')}><X size={17}/></button>}</label>
+        <div role="group" aria-label="Filter by status">{labels.map((name,i) =>
+          <button key={name} aria-pressed={filter===i} onClick={()=>setFilter(i)}>{name} <span>{totals[i]}</span></button>)}</div>
+      </div>
+      {!scripts && <p className="monitor-note">{weao?.robloxVersion ? 'Roblox ' + weao.robloxVersion.replace(/^version-/,'') : 'Showing VoidHub compatibility. Live version data unavailable.'}</p>}
+      <div className="monitor-grid" key={tab}>
+        {!checked ? Array.from({length:6},(_,i)=><div key={i} className="animate-pulse h-24" />)
+          : scripts ? rows.map(g=><ScriptRow key={g.id} game={g}/>)
+          : tools.map(e=>e.status==='supported' ? <ExecutorRow key={e.name} exec={e} live={weaoFor(e.name)}/> :
+            <div key={e.name} className="off-row"><ExecutorIcon name={e.name} icon={e.icon} size={40}/>{e.name}<small>Unsupported</small></div>)}
+      </div>
+      {checked && !(scripts ? rows : tools).length && <div className="monitor-empty">
+        {stale && !totals[0] ? 'Unable to load this list.' : !totals[0] ? 'No entries listed.' : !q && scripts && filter===2 ? 'No scripts are updating.' : 'No matches found.'}
+        {!!totals[0] && <button onClick={()=>{setQuery('');setFilter(0)}}>Show all {tab}</button>}
+      </div>}
+      {!scripts && <a className="monitor-note" href="https://weao.gg/" target="_blank" rel="noopener noreferrer">Version data from WEAO <ExternalIcon size={13}/></a>}
+    </main>
+    <Footer />
+  </ToastProvider>
 }
 
-function ScriptRow({ game }: { game: GameStatus }) {
+function ScriptRow({game}: {game: GameStatus}) {
   const info = useRobloxInfo(placeIdOf(game))
-  const [imgErr, setImgErr] = useState('')
-  const icon = [info?.thumbnail, game.thumbnail].find(src => src && src !== imgErr)
-  const ok = game.status === 'active'
-  return (
-    <Link href={`/games?game=${game.id}`} className="flex items-center gap-3.5 px-4 py-3.5 hover:bg-white/[0.02] transition-colors">
-      <span className="w-11 h-11 rounded-xl overflow-hidden border border-[#222] bg-[#141414] shrink-0">
-        {icon
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={icon} alt="" onError={() => setImgErr(icon)} className="w-full h-full object-cover" />
-          : <span className="w-full h-full flex items-center justify-center text-sm font-semibold text-white">{game.name.slice(0, 1)}</span>}
-      </span>
-      <span className="flex-1 min-w-0">
-        <span className="block text-[0.95rem] text-white truncate">{game.name}</span>
-        <span className="block text-xs text-[#6b6b6b] truncate">
-          {game.category ? `${game.category} · ` : ''}updated {timeAgo(game.updatedAt)}
-        </span>
-      </span>
-      <span className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs shrink-0 border ${
-        ok ? 'border-success/25 text-success bg-success/[0.06]' : 'border-warning/30 text-warning bg-warning/[0.06]'
-      }`}>
-        <span className={`w-1.5 h-1.5 rounded-full ${ok ? 'bg-success' : 'bg-warning animate-pulse'}`} />
-        {ok ? 'Working' : 'Updating'}
-      </span>
-    </Link>
-  )
+  const [failed,setFailed] = useState<string[]>([])
+  const icon = [info?.thumbnail,game.thumbnail].find(src=>src && !failed.includes(src))
+  const active = game.status==='active'
+  return <Link href={'/games?game='+encodeURIComponent(game.id)} className="monitor-game">
+    {icon ? <img src={icon} alt="" onError={()=>setFailed(ids=>[...ids,icon])}/> : <span>{game.name.slice(0,1)}</span>}
+    <div><h3>{game.name}</h3>
+      <p>{game.category}{game.category && game.updatedAt && ' · '}{game.updatedAt && 'Updated '+timeAgo(game.updatedAt)}</p>
+    </div>
+    <small data-active={active}>{active ? 'Working' : 'Updating'}</small><ChevronRight size={16}/>
+  </Link>
 }
-
 function ExecutorRow({ exec, live }: { exec: Executor; live: WeaoStatus | null }) {
   const down = live?.updateStatus === false
   const tags = [
@@ -383,14 +236,14 @@ function ExecutorRow({ exec, live }: { exec: Executor; live: WeaoStatus | null }
               {tags.map(t => <span key={t} className="h-5 px-1.5 rounded-md border border-[#222] font-gmono text-[0.6rem] text-[#8a8a8a] flex items-center">{t}</span>)}
             </div>
           ) : (
-            <span className="block text-xs text-[#6b6b6b]">Tested with VoidHub</span>
+            <span className="block text-xs text-[#6b6b6b]">Live status unavailable</span>
           )}
         </div>
         <span className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs shrink-0 border ${
           down ? 'border-danger/30 text-danger bg-danger/[0.06]' : 'border-success/25 text-success bg-success/[0.06]'
         }`}>
           <span className={`w-1.5 h-1.5 rounded-full ${down ? 'bg-danger' : 'bg-success'}`} />
-          {down ? 'Down' : 'Ready'}
+          {down ? 'Down' : live ? 'Ready' : 'Supported'}
         </span>
       </div>
       <div className="mt-2.5 ml-[52px] flex gap-4 items-center">
