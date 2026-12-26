@@ -1,4 +1,5 @@
 'use client'
+import RuntimePanel from './RuntimePanel'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIcon, AlertIcon, RefreshIcon, ClockIcon, BarChartIcon } from '@/components/Icons'
@@ -100,6 +101,7 @@ export default function LoaderAnalytics() {
   const periodTotal = points.reduce((sum, point) => sum + point.count, 0)
 
   return (
+    <><RuntimePanel/>
     <section className="request-analytics" aria-label="Loader request analytics" aria-busy={loading}>
       <div className="request-analytics-head">
         <div><p className="request-eyebrow"><BarChartIcon size={14} /> TRAFFIC INSIGHTS</p><h3>Loader requests</h3><p className="request-subtitle">Recorded requests to the loader endpoint. Successful execution is not verified.</p></div>
@@ -122,6 +124,6 @@ export default function LoaderAnalytics() {
 
       <div className="request-analytics-foot"><span>{stats ? `Fetched ${utcTime(stats.generatedAt)} UTC · ${stats.source === 'r2' ? 'Cloudflare R2' : 'Local development storage'}` : 'Storage not yet confirmed'}</span><span>Refreshes every minute while visible</span></div>
       <details className="request-method"><summary>What this measures</summary><p>These are best-effort loader request counts, including historical records. Requests can include retries and automated traffic. They do not prove the script ran successfully or identify unique users. Concurrent updates may be undercounted. No successful-execution estimate is generated from these totals.</p></details>
-    </section>
+    </section></>
   )
 }

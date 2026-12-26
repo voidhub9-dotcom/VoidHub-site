@@ -261,3 +261,34 @@ export async function r2ReadTextResult(key: string): Promise<
       : { status: 'unavailable' }
   }
 }
+
+// Compare-and-swap so concurrent telemetry writes cannot overwrite one another.
+export async function updateJson<T>(key:string, initial:()=>T, apply:(data:T)=>boolean) {
+  const s3=client()
+  if(!s3) throw Error('Storage offline')
+  const object={Bucket:BUCKET,Key:key}
+  for(let attempt=0;attempt<7;attempt++){
+    let state:T
+    let etag:string|undefined
+    try{
+      const result=await s3.send(new GetObjectCommand(object))
+      etag=result.ETag
+      if(!etag)throw Error('Version unavailable')
+      state=JSON.parse(await streamToString(result.Body))
+    }catch(error){
+      if(!['NoSuchKey','NotFound'].includes((error as Error).name)) throw error
+      state=initial()
+    }
+    if(!apply(state))return
+    try{
+      await s3.send(new PutObjectCommand({...object,Body:JSON.stringify(state),ContentType:'application/json',
+        ...(etag?{IfMatch:etag}:{IfNoneMatch:'*'})}))
+      return
+    }catch(error){
+      const status=(error as {$metadata?:{httpStatusCode?:number}}).$metadata?.httpStatusCode
+      if(status!==412 && status!==409) throw error
+      await new Promise(resolve=>setTimeout(resolve,Math.random()*20*2**attempt))
+    }
+  }
+  throw Error('Storage busy')
+}

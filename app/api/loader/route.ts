@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto'
+import { r2ReadTextResult } from '@/lib/r2'
+import { pinPath } from '@/lib/runtime-metrics'
 import { kvGet, KV_KEYS } from '@/lib/kv'
 import { recordLoaderHit } from '@/lib/analytics'
 import { isRateLimited, getClientIp } from '@/lib/rate-limit'
@@ -137,6 +140,13 @@ export async function GET(request: Request) {
       status: 403,
       headers: { 'Content-Type': 'text/plain' },
     })
+  }
+
+  // Compare the resolved source, including any fallback, before serving it.
+  const pin = await r2ReadTextResult(pinPath)
+  if (pin.status === "unavailable" || (pin.status === "found" && pin.value !== "off" &&
+      createHash("sha256").update(script).digest("hex") !== pin.value)) {
+    return new Response("-- Release verification unavailable", {status:503,headers:{"Cache-Control":"no-store"}})
   }
 
   const encKey = process.env.LOADER_ENCRYPT_KEY
