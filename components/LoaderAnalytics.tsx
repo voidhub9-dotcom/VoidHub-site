@@ -1,5 +1,5 @@
 'use client'
-import RuntimePanel from './RuntimePanel'
+import ScriptStats from './ScriptStats'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIcon, AlertIcon, RefreshIcon, ClockIcon, BarChartIcon } from '@/components/Icons'
@@ -101,7 +101,7 @@ export default function LoaderAnalytics() {
   const periodTotal = points.reduce((sum, point) => sum + point.count, 0)
 
   return (
-    <><RuntimePanel/>
+    <><ScriptStats/>
     <section className="request-analytics" aria-label="Loader request analytics" aria-busy={loading}>
       <div className="request-analytics-head">
         <div><p className="request-eyebrow"><BarChartIcon size={14} /> TRAFFIC INSIGHTS</p><h3>Loader requests</h3><p className="request-subtitle">Recorded requests to the loader endpoint. Successful execution is not verified.</p></div>
