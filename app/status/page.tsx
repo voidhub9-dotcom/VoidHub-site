@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
+import { lookup, resolveLinks, type Links } from '@/lib/executor-links'
 import Navbar from '@/components/Navbar'
 import { Activity, CircleCheck, CircleAlert, Gamepad2, Cpu, ChevronRight, X } from 'lucide-react'
 import './status.css'
@@ -31,7 +32,7 @@ interface Executor {
 }
 
 /** Live per-executor status from WEAO (whatexpsare.online). */
-interface WeaoStatus {
+interface WeaoStatus extends Links {
   version: string
   updatedDate: string
   updateStatus: boolean
@@ -125,12 +126,7 @@ export default function StatusPage() {
   }, [busy, checked, refresh])
   /** Match one of our executors to its live WEAO record by name. */
   const weaoFor = useCallback((name: string): WeaoStatus | null => {
-    if (!weao) return null
-    const key = name.trim().toLowerCase()
-    if (weao.executors[key]) return weao.executors[key]
-    const flat = key.replace(/[^a-z0-9]/g, '')
-    const hit = Object.keys(weao.executors).find(k => k.replace(/[^a-z0-9]/g, '') === flat)
-    return hit ? weao.executors[hit] : null
+    return lookup(weao?.executors, name)
   }, [weao])
 
   const scripts = tab === 'scripts'
@@ -189,14 +185,13 @@ export default function StatusPage() {
       <div className="monitor-grid" key={tab}>
         {!checked ? Array.from({length:6},(_,i)=><div key={i} className="animate-pulse h-24" />)
           : scripts ? rows.map(g=><ScriptRow key={g.id} game={g}/>)
-          : tools.map(e=>e.status==='supported' ? <ExecutorRow key={e.name} exec={e} live={weaoFor(e.name)}/> :
-            <div key={e.name} className="off-row"><ExecutorIcon name={e.name} icon={e.icon} size={40}/>{e.name}<small>Unsupported</small></div>)}
+          : tools.map(e=><ExecutorRow key={e.name} exec={e} live={weaoFor(e.name)}/>)}
       </div>
       {checked && !(scripts ? rows : tools).length && <div className="monitor-empty">
         {stale && !totals[0] ? 'Unable to load this list.' : !totals[0] ? 'No entries listed.' : !q && scripts && filter===2 ? 'No scripts are updating.' : 'No matches found.'}
         {!!totals[0] && <button onClick={()=>{setQuery('');setFilter(0)}}>Show all {tab}</button>}
       </div>}
-      {!scripts && <a className="monitor-note" href="https://weao.gg/" target="_blank" rel="noopener noreferrer">Version data from WEAO <ExternalIcon size={13}/></a>}
+      {!scripts && <a className="monitor-note" href="https://weao.gg/" target="_blank" rel="noopener noreferrer">Versions and links from WEAO <ExternalIcon size={13}/></a>}
     </main>
     <Footer />
   </ToastProvider>
@@ -216,6 +211,8 @@ function ScriptRow({game}: {game: GameStatus}) {
   </Link>
 }
 function ExecutorRow({ exec, live }: { exec: Executor; live: WeaoStatus | null }) {
+  const {websiteUrl, discordUrl} = resolveLinks(exec, live)
+  const unsupported = exec.status !== 'supported'
   const down = live?.updateStatus === false
   const tags = [
     live?.platform,
@@ -240,24 +237,18 @@ function ExecutorRow({ exec, live }: { exec: Executor; live: WeaoStatus | null }
           )}
         </div>
         <span className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs shrink-0 border ${
-          down ? 'border-danger/30 text-danger bg-danger/[0.06]' : 'border-success/25 text-success bg-success/[0.06]'
+          unsupported ? 'border-zinc-700 text-zinc-400' : down ? 'border-danger/30 text-danger bg-danger/[0.06]' : 'border-success/25 text-success bg-success/[0.06]'
         }`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${down ? 'bg-danger' : 'bg-success'}`} />
-          {down ? 'Down' : live ? 'Ready' : 'Supported'}
+          <span className={`w-1.5 h-1.5 rounded-full ${unsupported ? 'bg-zinc-500' : down ? 'bg-danger' : 'bg-success'}`} />
+          {unsupported ? 'Unsupported' : down ? 'Down' : live ? 'Ready' : 'Supported'}
         </span>
       </div>
-      <div className="mt-2.5 ml-[52px] flex gap-4 items-center">
-        <a href="https://weao.gg/" target="_blank" rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-xs font-medium text-white bg-white/[0.06] border border-white/[0.1] hover:bg-white/[0.12] transition-colors px-2.5 py-1 rounded-full">
-          <ExternalIcon size={11} /> Get
-        </a>
-        {exec.websiteUrl && (
-          <a href={exec.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-[#6b6b6b] hover:text-white"><GlobeIcon size={12} /> Website</a>
-        )}
-        {exec.discordUrl && (
-          <a href={exec.discordUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-[#6b6b6b] hover:text-white"><DiscordIcon size={12} /> Discord</a>
-        )}
-      </div>
+      {(websiteUrl || discordUrl) && (
+        <div className="mt-2.5 sm:ml-[52px] flex flex-wrap gap-2 items-center">
+          {websiteUrl && <a href={websiteUrl} target="_blank" rel="noopener noreferrer" aria-label={exec.name+' website'} className="btn-outline h-10 px-4 text-xs"><GlobeIcon size={14}/> Website</a>}
+          {discordUrl && <a href={discordUrl} target="_blank" rel="noopener noreferrer" aria-label={exec.name+' Discord'} className="btn-outline h-10 px-4 text-xs"><DiscordIcon size={14}/> Discord</a>}
+        </div>
+      )}
     </div>
   )
 }

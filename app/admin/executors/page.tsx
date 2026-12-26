@@ -10,6 +10,8 @@ import { PageHead, StatStrip, Segmented, Switch, Field, Empty, inputCls, btnDang
 import ExecutorIcon from '@/components/ExecutorIcon'
 import { useToast } from '@/components/Toast'
 import ImageUploadInput from '@/components/ImageUploadInput'
+import useSWR from 'swr'
+import { lookup, resolveLinks, type Links } from '@/lib/executor-links'
 import type { Executor } from '@/lib/kv'
 
 
@@ -42,7 +44,16 @@ export default function AdminExecutorsPage() {
   const [form, setForm] = useState<Executor>(EMPTY_FORM)
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null)
 
+  const { data: feed, mutate: refreshFeed } = useSWR<{executors: Record<string, Links>}>(
+    '/api/public/weao', async (url:string) => {
+      const res = await fetch(url)
+      if (!res.ok) throw Error('WEAO unavailable')
+      return res.json()
+    }, {refreshInterval: 300000}
+  )
+  const auto = lookup(feed?.executors,form.name)
   const load = () => {
+    void refreshFeed()
     setLoading(true)
     apiExecutors('GET')
       .then(data => setExecutors(Array.isArray(data) ? data : []))
@@ -143,7 +154,7 @@ export default function AdminExecutorsPage() {
       <PageHead
         eyebrow="Content"
         title="Executors"
-        subtitle="The compatibility list on the public status page. Live version and platform data is added automatically from WEAO."
+        subtitle="The compatibility list on the public status page. WEAO fills empty website and Discord fields. Saved links take priority."
         actions={
           <>
             <button onClick={load} disabled={loading} className="btn-outline h-10 px-4 text-sm">
@@ -203,6 +214,7 @@ export default function AdminExecutorsPage() {
       ) : (
         <ul className="rounded-2xl border border-[#1c1c1c] bg-[#070707] divide-y divide-[#161616] overflow-hidden" aria-label="Executor list">
           {visible.map(exec => {
+            const resolved = resolveLinks(exec,lookup(feed?.executors,exec.name))
             const ok = exec.status === 'supported'
             return (
               <li key={`${exec.name}-${exec._index}`} className="flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 sm:px-5 py-3.5">
@@ -215,10 +227,10 @@ export default function AdminExecutorsPage() {
                 <ExecutorIcon name={exec.name} icon={exec.icon} size={40} className="!rounded-xl" />
                 <div className="flex-1 min-w-0">
                   <p className={`text-[0.95rem] truncate ${ok ? 'text-white' : 'text-[#8a8a8a] line-through decoration-[#666]'}`}>{exec.name}</p>
-                  <div className="flex items-center gap-3 mt-0.5">
-                    {exec.websiteUrl && <a href={exec.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#999] hover:text-white"><GlobeIcon size={11} /> Website</a>}
-                    {exec.discordUrl && <a href={exec.discordUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#999] hover:text-white"><DiscordIcon size={11} /> Discord</a>}
-                    {!exec.websiteUrl && !exec.discordUrl && <span className="text-xs text-[#777]">No links</span>}
+                  <div className="flex items-center flex-wrap gap-3 mt-0.5">
+                    {resolved.websiteUrl && <a href={resolved.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#999] hover:text-white"><GlobeIcon size={11} /> Website</a>}
+                    {resolved.discordUrl && <a href={resolved.discordUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#999] hover:text-white"><DiscordIcon size={11} /> Discord</a>}
+                    {!resolved.websiteUrl && !resolved.discordUrl && <span className="text-xs text-[#777]">No links</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-3 w-full sm:w-auto pl-9 sm:pl-0 justify-between sm:justify-end">
@@ -267,11 +279,12 @@ export default function AdminExecutorsPage() {
             <ImageUploadInput id="exec-icon" value={form.icon || ''} onChange={url => setForm({ ...form, icon: url })} placeholder="https://… or upload" />
           </Field>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <p className="sm:col-span-2 text-xs text-zinc-400">Leave either field blank to follow WEAO automatically.</p>
             <Field label="Website" htmlFor="exec-website">
-              <input id="exec-website" type="url" value={form.websiteUrl || ''} onChange={e => setForm({ ...form, websiteUrl: e.target.value })} placeholder="https://…" className={inputCls} />
+              <input id="exec-website" type="url" value={form.websiteUrl || ''} onChange={e => setForm({ ...form, websiteUrl: e.target.value })} placeholder={auto?.websiteUrl || "https://…"} className={inputCls} />
             </Field>
             <Field label="Discord" htmlFor="exec-discord">
-              <input id="exec-discord" type="url" value={form.discordUrl || ''} onChange={e => setForm({ ...form, discordUrl: e.target.value })} placeholder="https://discord.gg/…" className={inputCls} />
+              <input id="exec-discord" type="url" value={form.discordUrl || ''} onChange={e => setForm({ ...form, discordUrl: e.target.value })} placeholder={auto?.discordUrl || "https://discord.gg/…"} className={inputCls} />
             </Field>
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-[#181818] -mx-5 md:-mx-6 px-5 md:px-6 pt-5">

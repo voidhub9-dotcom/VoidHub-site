@@ -1,3 +1,4 @@
+import { links, type Links } from '@/lib/executor-links'
 /**
  * Live executor status from WEAO (whatexpsare.online).
  *
@@ -41,7 +42,7 @@ interface WeaoExploit {
   hidden?: boolean
 }
 
-export interface WeaoStatus {
+export interface WeaoStatus extends Links {
   version: string
   updatedDate: string
   updateStatus: boolean
@@ -88,10 +89,13 @@ async function buildPayload(): Promise<CachePayload | null> {
   ])
   if (!Array.isArray(exploits)) return null
 
-  const executors: Record<string, WeaoStatus> = {}
+  const executors: Record<string, WeaoStatus> = Object.create(null)
   for (const raw of exploits as WeaoExploit[]) {
-    if (!raw?.title || raw.hidden) continue
+    if (typeof raw?.title !== "string" || !raw.title.trim() || raw.hidden) continue
+    const previous = executors[raw.title.trim().toLowerCase()]
     executors[raw.title.trim().toLowerCase()] = {
+      ...links(previous?.websiteUrl, previous?.discordUrl),
+      ...links(raw.websitelink, raw.discordlink),
       version: String(raw.version ?? ''),
       updatedDate: String(raw.updatedDate ?? ''),
       updateStatus: raw.updateStatus === true,
