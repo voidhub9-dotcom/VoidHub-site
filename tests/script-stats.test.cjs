@@ -27,10 +27,15 @@ const start = {
   kind: 'start',
   game: '52',
 }
-test('client has two copyable lines, no external code execution or account identifiers', () => {
+test('one-line client uses a fixed VoidHub URL and accepts only a public project ID', () => {
   const code = snippet(id)
-  assert.equal(code.split('\n').length, 2)
-  assert.doesNotMatch(code, /loadstring|UserId|LocalPlayer|Authorization/i)
+  assert.equal(code.split('\n').length, 1)
+  assert.ok(code.includes('pcall(function()'))
+  assert.ok(code.includes('game:HttpGet("https://www.voidon.top/sdk/v1.lua")'))
+  assert.ok(code.includes(id))
+  assert.ok(code.length < 180)
+  assert.equal(snippet(id + '"'), '')
+  assert.doesNotMatch(code, /UserId|LocalPlayer|Authorization/i)
   assert.equal(snippet('bad'), '')
 })
 test('one start, repeated heartbeat and a stop do not inflate runs', () => {

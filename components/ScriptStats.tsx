@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import useSWR from 'swr'
 import { Activity, Code2, Copy, RefreshCw, Layers, Radio } from 'lucide-react'
-import { snippet } from '@/lib/script-snippet'
+import { snippet, clientUrl } from '@/lib/script-snippet'
 import type { report } from '@/lib/script-stats'
 import RuntimePanel from './RuntimePanel'
 const url = '/api/admin/script-stats'
@@ -32,7 +32,6 @@ export default function ScriptStats() {
   const [selected, set] = useState<Tab | null>(null)
   const tab = selected || (d?.id ? 'Overview' : 'Setup')
   const [range, period] = useState(7)
-  const [read, expand] = useState(false)
   const [busy, lock] = useState(false)
   const [message, say] = useState('')
   const [point, choose] = useState<number | null>(null)
@@ -62,7 +61,7 @@ export default function ScriptStats() {
       await mutate()
       say(
         action === 'create'
-          ? 'Project ready. Copy the two lines below.'
+          ? 'Project ready. Copy the line below.'
           : action === 'rotate'
             ? 'ID changed. Replace both snippets.'
             : 'Settings saved.',
@@ -124,7 +123,7 @@ export default function ScriptStats() {
             <div className="space-y-4 text-sm">
               <div className="grid md:grid-cols-3 gap-2">
                 {[
-                  'Copy the two lines into each final script once.',
+                  'Paste this line once at the top of each final script.',
                   'Each run reports a start and checks in every five minutes.',
                   'Open Live to see recent check-ins by game.',
                 ].map((t, i) => (
@@ -139,16 +138,14 @@ export default function ScriptStats() {
                   <strong>Top of your script</strong>
                   {d.id && (
                     <div className="flex gap-3">
-                      <button className="text-zinc-300" onClick={() => expand(!read)}>
-                        {read ? 'Collapse' : 'Read code'}
-                      </button>
+                      <a href={clientUrl} target="_blank" rel="noreferrer" className="text-zinc-300 self-center">Read client</a>
                       <button
                         className="btn-white h-10 px-4 text-xs"
                         disabled={busy || d.paused}
                         onClick={async () => {
                           try {
                             await navigator.clipboard.writeText(snippet(d.id))
-                            say('Two lines copied.')
+                            say('Line copied.')
                           } catch {
                             say('Select the code below to copy it manually.')
                           }
@@ -163,9 +160,9 @@ export default function ScriptStats() {
                 {d.id ? (
                   <pre
                     tabIndex={0}
-                    className="my-4 p-4 bg-black rounded-xl text-xs leading-6 overflow-auto max-h-72 select-all"
+                    className="my-4 p-4 bg-black rounded-xl text-xs leading-6 whitespace-pre-wrap break-all select-all"
                   >
-                    {snippet(d.id, !read)}
+                    {snippet(d.id)}
                   </pre>
                 ) : (
                   <button
@@ -180,7 +177,7 @@ export default function ScriptStats() {
                   {message}
                 </p>
                 <p className="text-zinc-400">
-                  Use an HTTP-enabled Lua environment with Roblox services. Call{' '}
+                  This line downloads and runs the VoidHub analytics client. It needs HttpGet and loadstring. Call{' '}
                   <code className="text-white">vhStop()</code> when your script unloads. Otherwise reporting
                   continues until its task stops.
                 </p>
