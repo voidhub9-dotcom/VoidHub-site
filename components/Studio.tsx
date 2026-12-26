@@ -26,9 +26,11 @@ const button = 'btn-white h-10 px-5 text-sm'
 export function Operations({
   games,
   working,
+  today,
   offline,
 }: {
   games: number | null
+  today?:number
   working: number
   offline: boolean
 }) {
@@ -54,7 +56,7 @@ export function Operations({
     <>
       <StatStrip
         items={[
-          { label: 'Requests', value: d?.hits ?? '—', sub: 'today · UTC' },
+          { label: 'Activity', value: today?.toLocaleString() ?? '—', sub: 'today · UTC' },
           { label: 'Games', value: games ?? '—', sub: games === null ? 'checking' : working + ' working' },
           { label: 'Sales', value: d?.sales ?? '—', sub: 'fulfilled orders' },
           { label: 'Stock', value: d?.stock ?? '—', sub: 'available keys' },

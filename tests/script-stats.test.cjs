@@ -78,10 +78,7 @@ test('project lifecycle and public event validation', async () => {
       body: JSON.stringify(body),
     })
   const act = (action) => admin.POST(req({ action, id: state.id }, true))
-  assert.equal(
-    (await admin.POST(req({ action: 'create', id: '' }))).status,
-    401,
-  )
+  assert.equal((await admin.POST(req({ action: 'create', id: '' }))).status, 401)
   assert.equal((await act('create')).status, 200)
   const run = { ...start, project: state.id }
   assert.equal((await events.POST(req({ ...run, run: 'bad' }))).status, 400)
@@ -92,9 +89,30 @@ test('project lifecycle and public event validation', async () => {
   await act('rotate')
   assert.equal((await events.POST(req(run))).status, 403)
   assert.equal(state.all, 1)
-  assert.equal(
-    (await events.POST(req({ ...run, project: state.id }))).status,
-    204,
-  )
+  assert.equal((await events.POST(req({ ...run, project: state.id }))).status, 204)
   assert.equal(state.all, 2)
+})
+test('combined activity includes past starts once and excludes heartbeats, retries and stops', () => {
+  const { combine } = load('lib/activity')
+  const now = Date.parse('2026-12-26T12:00Z')
+  const s = { ...lib.empty(), id, all: 274, days: { '2026-12-26': { starts: 274, beats: 15, ends: 1 } } }
+  lib.apply(s, start, now)
+  lib.apply(s, start, now)
+  lib.apply(s, { ...start, seq: 1, kind: 'beat' }, now + 300000)
+  lib.apply(s, { ...start, seq: 2, kind: 'end' }, now + 310000)
+  const input = {
+    total: 64943,
+    daily: [
+      { date: '2026-12-25', count: 8017 },
+      { date: '2026-12-26', count: 11263 },
+    ],
+    hourly: [{ timestamp: '2026-12-26T12:00:00Z', count: 10 }],
+  }
+  const stats = combine(input, lib.report(s, now + 320000))
+  assert.equal(stats.total, 65218)
+  assert.equal(stats.today, 11538)
+  assert.equal(stats.yesterday, 8017)
+  assert.equal(stats.hourly[0].total, 11)
+  assert.equal(stats.starts, 275)
+  assert.equal(input.total, 64943)
 })

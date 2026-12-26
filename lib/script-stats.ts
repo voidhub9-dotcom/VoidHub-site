@@ -12,6 +12,8 @@ export type Stats = {
   last: number
   sessions: Record<string, Session>
   days: Record<string, Bucket>
+  hours?: Record<string, number>
+  hourlySince?: number
 }
 export function empty(): Stats {
   return { id: '', paused: false, created: 0, all: 0, last: 0, sessions: {}, days: {} }
@@ -48,6 +50,12 @@ export function apply(s: Stats, x: Event, now: number) {
   if (x.kind === 'start') {
     s.all++
     bucket.starts++
+    const hour = new Date(now).toISOString().slice(0, 13)
+    const hours = (s.hours ??= {})
+    s.hourlySince ??= now
+    const oldest = new Date(now - day).toISOString().slice(0, 13)
+    for (const h of Object.keys(hours)) if (h < oldest) delete hours[h]
+    hours[hour] = (hours[hour] || 0) + 1
   } else if (x.kind === 'beat') bucket.beats++
   else bucket.ends++
   s.last = now
@@ -66,5 +74,16 @@ export function report(s: Stats, now: number) {
     const stamp = date(now - (59 - i) * day)
     return { date: stamp, ...(s.days[stamp] || { starts: 0, beats: 0, ends: 0 }) }
   })
-  return { id: s.id, created: s.created, paused: s.paused, all: s.all, last: s.last, days, live, games }
+  return {
+    hours: s.hours,
+    hourlySince: s.hourlySince,
+    id: s.id,
+    created: s.created,
+    paused: s.paused,
+    all: s.all,
+    last: s.last,
+    days,
+    live,
+    games,
+  }
 }

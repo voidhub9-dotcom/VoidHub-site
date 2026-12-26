@@ -1,129 +1,267 @@
 'use client'
-import ScriptStats from './ScriptStats'
+import { useState } from 'react'
+import useSWR from 'swr'
+import { Activity, Code2, Gamepad2, Radio, RefreshCw, Server } from 'lucide-react'
+import type { combine } from '@/lib/activity'
+import type { report } from '@/lib/script-stats'
+import ScriptSetup from './ScriptStats'
+import RuntimePanel from './RuntimePanel'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIcon, AlertIcon, RefreshIcon, ClockIcon, BarChartIcon } from '@/components/Icons'
-import type { AnalyticsSummary } from '@/lib/analytics'
-
-type Point = { label: string; shortLabel: string; count: number }
-const number = (value: number) => value.toLocaleString()
-const utcTime = (value: string) => new Date(value).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-const dayLabel = (value: string) => new Date(`${value}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short', day: 'numeric' })
-
-function validSummary(value: unknown): value is AnalyticsSummary {
-  if (!value || typeof value !== 'object') return false
-  const d = value as Record<string, unknown>
-  const count = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
-  return ['total', 'today', 'yesterday', 'last7', 'last30'].every(key => count(d[key])) &&
-    d.measurement === 'loader_requests' && d.accuracy === 'best_effort' &&
-    (d.source === 'r2' || d.source === 'local') && typeof d.hasData === 'boolean' &&
-    typeof d.generatedAt === 'string' && Number.isFinite(Date.parse(d.generatedAt)) &&
-    Array.isArray(d.daily) && d.daily.length === 30 && d.daily.every(p => p && typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && Number.isFinite(Date.parse(p.date)) && count(p.count)) &&
-    Array.isArray(d.hourly) && d.hourly.length === 24 && d.hourly.every(p => p && typeof p.timestamp === 'string' && Number.isFinite(Date.parse(p.timestamp)) && count(p.count))
+type Feed = { activity: ReturnType<typeof combine>; scripts: ReturnType<typeof report>; generatedAt: string }
+async function read(path: string) {
+  const res = await fetch(path, { cache: 'no-store' })
+  if (!res.ok) throw Error('Data unavailable')
+  return res.json()
 }
-
-function RequestChart({ data }: { data: Point[] }) {
-  const [selected, setSelected] = useState<number | null>(null)
-  const highest = Math.max(...data.map(point => point.count), 0)
-  const ceiling = Math.max(4, Math.ceil(highest / 4) * 4)
-  const active = selected === null ? null : data[selected]
-  const labelEvery = data.length > 14 ? 4 : 2
+export function useActivity() {
+  return useSWR<Feed>('/api/admin/analytics', read, {
+    refreshInterval: 15000,
+    revalidateOnFocus: true,
+    focusThrottleInterval: 1000,
+    revalidateOnReconnect: true,
+    errorRetryInterval: 15000,
+  })
+}
+const fmt = (n: number) => n.toLocaleString('en-US')
+const tabs = [
+  ['Overview', Activity],
+  ['Live', Radio],
+  ['Setup', Code2],
+  ['Servers', Server],
+] as const
+type Tab = (typeof tabs)[number][0]
+function Games({
+  scripts,
+  short = false,
+  show,
+}: {
+  scripts: Feed['scripts']
+  short?: boolean
+  show: () => void
+}) {
+  const sorted = Object.entries(scripts.games).sort((a, b) => b[1] - a[1])
+  const ids = sorted
+    .slice(0, 50)
+    .map(([id]) => id)
+    .filter((id) => /^\d{1,16}$/.test(id))
+    .sort()
+    .join(',')
+  const { data } = useSWR<Record<string, { name?: string; icon?: string }>>(
+    ids ? '/api/admin/live-games?ids=' + ids : null,
+    read,
+    { dedupingInterval: 300000, refreshInterval: 900000, keepPreviousData: true },
+  )
+  const [limit, more] = useState(20)
   return (
-    <div className="request-chart">
-      <div className="request-chart-readout" aria-live="polite">
-        <span>{active ? active.label : 'Select a bar for details'}</span>
-        <strong>{active ? `${number(active.count)} requests` : 'All times UTC'}</strong>
+    <div className="vh-games">
+      <div className="vh-row">
+        <h3>{short ? 'Live by game' : 'Active sessions'}</h3>
+        {short ? (
+          <button onClick={show}>View all</button>
+        ) : (
+          <small>
+            {sorted.length} {sorted.length === 1 ? 'game' : 'games'}
+          </small>
+        )}
       </div>
-      <div className="request-chart-plot">
-        <div className="request-chart-axis" aria-hidden="true">{[1, .75, .5, .25, 0].map(f => <span key={f}>{number(ceiling * f)}</span>)}</div>
-        <div className="request-chart-body">
-          <div className="request-chart-grid" aria-hidden="true">{[0,1,2,3,4].map(i => <span key={i} />)}</div>
-          <div className="request-chart-bars" role="group" aria-label="Recorded loader requests by UTC period">
-            {data.map((point, index) => (
-              <button type="button" key={point.label} aria-label={`${point.label}: ${number(point.count)} requests`} aria-pressed={selected === index}
-                onFocus={() => setSelected(index)} onMouseEnter={() => setSelected(index)} onClick={() => setSelected(index)}
-                className={`request-chart-bar ${selected === index ? 'is-selected' : ''}`}>
-                <span style={{ height: `${point.count / ceiling * 100}%` }} />
-              </button>
-            ))}
+      {!sorted.length && <p>{scripts.paused ? 'Reporting paused.' : 'Waiting for a script to check in.'}</p>}
+      {sorted.slice(0, short ? 4 : limit).map(([id, count]) => {
+        const info = data?.[id],
+          share = (count / scripts.live) * 100
+        return (
+          <div className="vh-game" key={id}>
+            <div className="vh-thumb">
+              <Gamepad2 size={21} />
+              {info?.icon && (
+                <img
+                  alt=""
+                  src={info.icon}
+                  onError={(e) => {
+                    e.currentTarget.hidden = true
+                  }}
+                />
+              )}
+            </div>
+            <div>
+              <div className="vh-row">
+                <strong title={info?.name || id}>{info?.name || 'Game ' + id}</strong>
+                <b>{fmt(count)}</b>
+              </div>
+              <div className="vh-meter">
+                <div>
+                  <i style={{ width: share + '%' }} />
+                </div>
+                <small>{share < 0.1 ? '<0.1' : Number(share.toFixed(1))}%</small>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-      <div className="request-chart-labels" aria-hidden="true">{data.map((point, index) => <span key={point.label}>{index % labelEvery === 0 ? point.shortLabel : ''}</span>)}</div>
+        )
+      })}
+      {!short && sorted.length > limit && (
+        <button className="btn-outline px-4 h-10" onClick={() => more(limit + 20)}>
+          Show more
+        </button>
+      )}
     </div>
   )
 }
-
-export default function LoaderAnalytics() {
-  const [stats, setStats] = useState<AnalyticsSummary | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [view, setView] = useState<'daily' | 'week' | 'hourly'>('week')
-  const [clock, setClock] = useState(Date.now())
-  const request = useRef<AbortController | null>(null)
-
-  const load = useCallback(async () => {
-    request.current?.abort()
-    const controller = new AbortController()
-    request.current = controller
-    setLoading(true)
-    let timedOut = false
-    const timeout = setTimeout(() => { timedOut = true; controller.abort() }, 12000)
-    try {
-      const response = await fetch('/api/admin/analytics', {
-        cache: 'no-store', signal: controller.signal,
-        headers: {},
-      })
-      if (!response.ok) throw new Error(response.status === 401 ? 'Your session could not be authorised. Sign in again to load analytics.' : 'Analytics storage could not be read. No new totals are available.')
-      const data: unknown = await response.json()
-      if (!validSummary(data)) throw new Error('Analytics returned invalid data. Totals have not been updated.')
-      if (controller.signal.aborted) return
-      setStats(data); setError(''); setClock(Date.now())
-    } catch (cause) {
-      if (!controller.signal.aborted || timedOut) setError(timedOut ? 'Analytics timed out. Previous totals have not been replaced.' : cause instanceof Error ? cause.message : 'Analytics could not be loaded.')
-    } finally {
-      clearTimeout(timeout)
-      if (!controller.signal.aborted || timedOut) setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    void load()
-    const timer = setInterval(() => { setClock(Date.now()); if (!document.hidden) void load() }, 60000)
-    const freshnessTimer = setInterval(() => setClock(Date.now()), 10000)
-    return () => { clearInterval(timer); clearInterval(freshnessTimer); request.current?.abort() }
-  }, [load])
-
-  const stale = !!stats && (!!error || clock - Date.parse(stats.generatedAt) > 90000)
-  const points: Point[] = !stats ? [] : view !== 'hourly'
-    ? stats.daily.slice(view==='week'?-7:-30).map(p => ({ label: `${dayLabel(p.date)} ${p.date.slice(0,4)} UTC`, shortLabel: dayLabel(p.date), count: p.count }))
-    : stats.hourly.map(p => ({ label: `${new Date(p.timestamp).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}, ${p.hour}:00 UTC`, shortLabel: `${p.hour}:00`, count: p.count }))
-  const periodTotal = points.reduce((sum, point) => sum + point.count, 0)
-
+function Chart({ feed }: { feed: Feed }) {
+  const [range, set] = useState(7)
+  const [active, select] = useState<string | null>(null)
+  const stats = feed.activity
+  const data = range === 1 ? stats.hourly : stats.daily.slice(-range)
+  const peak = Math.max(1, ...data.map((d) => d.total))
+  const current = data.find((d) => d.date === active) || data[data.length - 1]
+  const label = (date: string) =>
+    range === 1
+      ? date.slice(11, 13) + ':00'
+      : new Date(date + 'T00:00Z').toLocaleDateString('en-GB', {
+          timeZone: 'UTC',
+          day: 'numeric',
+          month: 'short',
+        })
+  const sum = data.reduce((n, d) => n + d.total, 0)
+  const partial =
+    range === 1 &&
+    stats.starts > 0 &&
+    (!feed.scripts.hourlySince || feed.scripts.hourlySince > Date.parse(data[0].date))
   return (
-    <><ScriptStats/>
-    <section className="request-analytics" aria-label="Loader request analytics" aria-busy={loading}>
-      <div className="request-analytics-head">
-        <div><p className="request-eyebrow"><BarChartIcon size={14} /> TRAFFIC INSIGHTS</p><h3>Loader requests</h3><p className="request-subtitle">Recorded requests to the loader endpoint. Successful execution is not verified.</p></div>
-        <span className={`request-freshness ${error || stale ? 'is-stale' : ''}`}><ClockIcon size={13} />{loading ? 'Fetching…' : error ? stats ? 'Stale data' : 'Unavailable' : stale ? 'Stale data' : 'Updated'}</span>
+    <div className="vh-chart">
+      <div className="vh-row">
+        <h3>Activity</h3>
+        <div className="vh-period">
+          {[1, 7, 30].map((n) => (
+            <button
+              key={n}
+              aria-pressed={range === n}
+              onClick={() => {
+                set(n)
+                select(null)
+              }}
+            >
+              {n === 1 ? '24h' : n + 'd'}
+            </button>
+          ))}
+        </div>
       </div>
-
-      {error && <div className="request-error" role="alert"><AlertIcon size={17} /><div><strong>{stats ? 'Refresh failed · previous snapshot shown' : 'Analytics unavailable'}</strong><p>{error}</p></div></div>}
-
-      <div className="request-metrics">
-        <div className="request-metric-primary"><span>Today so far <small>UTC</small></span><strong>{stats ? number(stats.today) : '—'}</strong><p>{stats ? `${number(stats.yesterday)} recorded yesterday` : loading ? 'Reading stored counts…' : 'No stored totals available'}</p></div>
-        {([['Last 7 days', stats?.last7], ['Last 30 days', stats?.last30], ['All time', stats?.total]] as const).map(([label, value]) => <div key={label}><span>{label}</span><strong>{value === undefined ? '—' : number(value)}</strong></div>)}
+      <div className="vh-sum">
+        {fmt(sum)} <small>events · UTC</small>
       </div>
-
-      <div className="request-chart-toolbar">
-        <div><span className="request-eyebrow">REQUEST HISTORY</span><p>{stats ? `${number(periodTotal)} in the ${view === 'daily' ? 'last 30 UTC days' : view==='week' ? 'last 7 UTC days' : 'last 24 hourly buckets'}` : 'Waiting for stored data'}</p></div>
-        <div className="request-chart-controls"><div role="group" aria-label="Chart period">{([['hourly','24h'],['week','7d'],['daily','30d']] as const).map(([value,label]) => <button key={value} type="button" onClick={() => setView(value)} aria-pressed={view === value}>{label}</button>)}</div><button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh analytics"><RefreshIcon size={16} className={loading ? 'animate-spin' : ''} /></button></div>
+      <div className="vh-plot">
+        {data.map((d) => (
+          <button
+            key={d.date}
+            aria-label={label(d.date) + ' · ' + fmt(d.total) + ' events'}
+            aria-pressed={d === current}
+            onFocus={() => select(d.date)}
+            onMouseEnter={() => select(d.date)}
+            onClick={() => select(d.date)}
+          >
+            <span style={{ height: Math.max(1.6, (100 * d.total) / peak) + '%' }}>
+              <i style={{ height: (d.total ? (100 * d.starts) / d.total : 0) + '%' }} />
+            </span>
+          </button>
+        ))}
       </div>
+      <div className="vh-row vh-axis">
+        {[0, Math.floor(data.length / 2), data.length - 1].map((i) => (
+          <small key={i}>{label(data[i].date)}</small>
+        ))}
+      </div>
+      <div className="vh-key">
+        <b>{label(current.date)}</b>
+        <span>Requests {fmt(current.requests)}</span>
+        <span>Starts {fmt(current.starts)}</span>
+      </div>
+      {partial && <p>Hourly starts are available from the tracking update onward.</p>}
+    </div>
+  )
+}
+export default function LoaderAnalytics({ feed }: { feed: ReturnType<typeof useActivity> }) {
+  const { data, error, isValidating, mutate } = feed
+  const [tab, set] = useState<Tab>('Overview')
+  const s = data?.scripts,
+    a = data?.activity
+  return (
+    <section className="vh-analytics" aria-label="Script analytics">
+      <header className="vh-row">
+        <h2>Analytics</h2>
+        <button className="vh-sync" aria-label="Refresh analytics" onClick={() => void mutate()}>
+          <RefreshCw size={13} className={isValidating ? 'animate-spin' : ''} />
+          {error ? 'Retry' : 'Auto · 15s'}
+        </button>
+      </header>
+      <div className="vh-metrics">
+        <button onClick={() => set('Live')}>
+          <small>
+            <i /> Live runs
+          </small>
+          <strong>{s ? fmt(s.live) : '—'}</strong>
+        </button>
 
-      {stats && periodTotal > 0 ? <RequestChart key={view} data={points} /> : <div className="request-chart-empty" role="status"><ActivityIcon size={25} /><strong>{loading && !stats ? 'Loading request history' : !stats ? 'No data available' : 'No recorded requests in this period'}</strong><p>{stats ? 'This chart stays empty until requests are recorded. Older totals may still appear above.' : 'Totals and bars appear only after a valid storage response.'}</p></div>}
-
-      <div className="request-analytics-foot"><span>{stats ? `Fetched ${utcTime(stats.generatedAt)} UTC · ${stats.source === 'r2' ? 'Cloudflare R2' : 'Local development storage'}` : 'Storage not yet confirmed'}</span><span>Refreshes every minute while visible</span></div>
-      <details className="request-method"><summary>What this measures</summary><p>These are best-effort loader request counts, including historical records. Requests can include retries and automated traffic. They do not prove the script ran successfully or identify unique users. Concurrent updates may be undercounted. No successful-execution estimate is generated from these totals.</p></details>
-    </section></>
+        <div>
+          <small>7 days</small>
+          <strong>{a ? fmt(a.last7) : '—'}</strong>
+        </div>
+        <div>
+          <small>30 days</small>
+          <strong>{a ? fmt(a.last30) : '—'}</strong>
+        </div>
+        <div>
+          <small>All events</small>
+          <strong>{a ? fmt(a.total) : '—'}</strong>
+        </div>
+      </div>
+      <nav aria-label="Analytics sections">
+        {tabs.map(([name, Icon]) => (
+          <button key={name} onClick={() => set(name)} aria-pressed={tab === name}>
+            <Icon size={15} />
+            {name}
+          </button>
+        ))}
+      </nav>
+      {error && (
+        <p role="alert" className="text-amber-300">
+          Refresh failed. {data ? 'Showing the previous snapshot.' : ''}
+        </p>
+      )}
+      {tab === 'Servers' ? (
+        <RuntimePanel />
+      ) : !data || !s || !a ? (
+        <p>{error ? 'Data unavailable' : 'Loading activity…'}</p>
+      ) : tab === 'Setup' ? (
+        <ScriptSetup d={s} mutate={mutate} />
+      ) : (
+        <>
+          {s.paused && <p>Reporting paused. Resume in Setup.</p>}
+          {!s.id && (
+            <button onClick={() => set('Setup')} className="btn-outline h-10 px-4">
+              Connect your scripts
+            </button>
+          )}
+          {tab === 'Live' ? (
+            <Games scripts={s} show={() => set('Live')} />
+          ) : (
+            <div className="vh-split">
+              <Chart feed={data} />
+              <Games scripts={s} short show={() => set('Live')} />
+            </div>
+          )}
+          <footer>
+            <details>
+              <summary>
+                {fmt(a.requests)} requests + {fmt(a.starts)} starts
+              </summary>
+              <p>
+                Activity counts loader requests and reported script starts. A run can generate both.
+                Heartbeats only maintain the live count. Sessions expire after 6½ minutes without a report.
+                One person can have multiple sessions.
+              </p>
+            </details>
+            <small>Updated {new Date(data.generatedAt).toLocaleTimeString('en-GB')}</small>
+          </footer>
+        </>
+      )}
+    </section>
   )
 }

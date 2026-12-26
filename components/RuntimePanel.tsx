@@ -22,7 +22,7 @@ export default function RuntimePanel() {
       if (!response.ok) throw Error()
       return response.json()
     },
-    { refreshInterval: 20000 },
+    { refreshInterval: 15000 },
   )
   const [token, setToken] = useState('')
   const [message, setMessage] = useState('')

@@ -7,7 +7,7 @@ import { useRobloxInfo, placeIdOf, compact } from '@/lib/roblox-info'
 import { RefreshIcon, PlusIcon, TerminalIcon, SettingsIcon, ActivityIcon, GamesIcon, BoltIcon, CopyIcon, ChevronRightIcon, ExternalIcon } from '@/components/Icons'
 import { getCopyCount, getActivityLog, getLoadstring, getUsername, type ActivityLogEntry, type Game } from '@/lib/storage'
 import { useToast } from '@/components/Toast'
-import LoaderAnalytics from '@/components/LoaderAnalytics'
+import LoaderAnalytics, {useActivity} from '@/components/LoaderAnalytics'
 import AdminDirectory from '@/components/AdminDirectory'
 import { GameWall, LightTrail } from '@/components/BrandArt'
 
@@ -28,6 +28,7 @@ function ago(iso: string) {
 export default function AdminDashboardPage() {
   const { showToast } = useToast()
   const [gamesError, setGamesError] = useState(false)
+  const activity=useActivity()
   const [refresh, setRefresh] = useState(0)
   const [games, setGames] = useState<Game[] | null>(null)
   const [recentActivity, setRecentActivity] = useState<ActivityLogEntry[]>([])
@@ -85,7 +86,7 @@ export default function AdminDashboardPage() {
           <h1>{greeting()}, {name || 'admin'}</h1>
         </div>
         <div className="overview-health">
-          <button type="button" onClick={() => setRefresh(value => value + 1)} className="btn-outline"
+          <button type="button" onClick={() => {setRefresh(value => value + 1);void activity.mutate()}} className="btn-outline"
             aria-label="Refresh overview" title="Refresh overview">
             <RefreshIcon size={15} />
           </button>
@@ -100,8 +101,8 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
-      <Operations key={refresh} games={gamesError||!games?null:list.length} working={working} offline={gamesError||loaderSource==="error"||storage?.ok===false}/>
-      <div className="my-8"><LoaderAnalytics key={refresh}/></div>
+      <Operations today={activity.data?.activity.today} key={refresh} games={gamesError||!games?null:list.length} working={working} offline={gamesError||loaderSource==="error"||storage?.ok===false}/>
+      <div className="my-8"><LoaderAnalytics feed={activity}/></div>
 
       <div className="dashboard-panels">
         {/* Recent games */}
