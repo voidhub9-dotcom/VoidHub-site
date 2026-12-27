@@ -8,6 +8,7 @@ import { RefreshIcon, PlusIcon, TerminalIcon, SettingsIcon, ActivityIcon, GamesI
 import { getCopyCount, getActivityLog, getLoadstring, getUsername, type ActivityLogEntry, type Game } from '@/lib/storage'
 import { useToast } from '@/components/Toast'
 import LoaderAnalytics, {useActivity} from '@/components/LoaderAnalytics'
+import PinnedTools from '@/components/PinnedTools'
 import AdminDirectory from '@/components/AdminDirectory'
 import { GameWall, LightTrail } from '@/components/BrandArt'
 
@@ -101,6 +102,7 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
+      <PinnedTools />
       <Operations today={activity.data?.activity.today} key={refresh} games={gamesError||!games?null:list.length} working={working} offline={gamesError||loaderSource==="error"||storage?.ok===false}/>
       <div className="my-8"><LoaderAnalytics feed={activity}/></div>
 

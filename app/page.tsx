@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Activity, ArrowRight, ArrowUpRight, ChevronDown, CircleHelp, KeyRound, Terminal } from 'lucide-react'
+import { LatestChanges } from '@/components/UpdateStream'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { BrandMark, GameWall, LightTrail } from '@/components/BrandArt'
@@ -73,6 +74,8 @@ export default function HomePage() {
         </section>
 
         <GamesMarquee games={games} loading={loading} error={error} discordLink={discord} />
+
+        <LatestChanges games={games} />
 
         <section id="get" className="site-width home-setup" aria-labelledby="setup-title">
           <div>
