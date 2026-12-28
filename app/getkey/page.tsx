@@ -195,8 +195,40 @@ function GetKeyContent() {
   )
 }
 
+const rewardUrl = 'https://flowauth.net/reward/647035931b7937d31d2c841c29b48894'
+
+function RewardCard({ url }: { url: string }) {
+  const [copy, setCopy] = useState('')
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopy('Reward link copied')
+    } catch {
+      setCopy('Press and hold Open FlowAuth to copy the link.')
+    }
+  }
+  return (
+    <section aria-label="FlowAuth reward" className="bg-gradient-to-br from-zinc-800 via-zinc-950 to-black p-5 sm:p-8">
+      <div className="flex items-center gap-2 text-sm text-zinc-300"><KeyRound size={17} /> FlowAuth</div>
+      <h2 className="mt-4 text-2xl sm:text-3xl font-semibold tracking-tight text-white">Choose one method</h2>
+      <div className="flex flex-wrap gap-2 my-4">
+        {['Linkvertise', 'Lootlabs'].map(name => (
+          <span key={name} className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-medium text-white">{name}</span>
+        ))}
+      </div>
+      <p className="text-sm leading-relaxed text-zinc-300">Open FlowAuth in a new tab. Select Linkvertise or Lootlabs there, complete the steps for that method, then copy your key.</p>
+      <div className="mt-6 flex flex-col sm:flex-row gap-3">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="btn-white h-12 justify-center px-5">Open FlowAuth <ArrowUpRight size={17}/></a>
+        <button type="button" onClick={copyLink} className="btn-outline h-12 justify-center px-5">Copy reward link</button>
+      </div>
+      <p role="status" className="mt-3 text-xs text-zinc-400">{copy || 'flowauth.net · Only one method is required.'}</p>
+    </section>
+  )
+}
+
 function ProviderRow({ provider: p, index: i }: { provider: KeyProvider; index: number }) {
   const [iconErr, setIconErr] = useState(false)
+  if (p.url === rewardUrl && p.id === 'lootlabs') return <RewardCard url={p.url} />
   return (
     <a
       href={p.url}
