@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, ChevronDown, ShieldCheck, KeyRound } from 'lucide-react'
+import { Link2, Box, ArrowUpRight, ChevronDown, ShieldCheck, KeyRound } from 'lucide-react'
 import useSWR from 'swr'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -128,6 +128,47 @@ function GetKeyContent() {
   }
 
   const discord = data.discordUrlOverride || data.discord
+  if (data.providers.length === 1 && data.providers[0].url === rewardUrl) {
+    const locked = data.requireDiscord && !gatePassed
+    return <div className="key-flow">
+      <section className="overflow-hidden rounded-3xl border border-white/15 bg-[#09090b] shadow-2xl">
+        <header className="relative isolate overflow-hidden p-6 sm:p-9" style={{background:'radial-gradient(ellipse at 88% 5%,#48494e,transparent 55%),linear-gradient(125deg,#19191c,#080808)'}}>
+          <KeyRound aria-hidden="true" size={176} strokeWidth={1.1} className="absolute -top-6 -right-6 -z-10 text-white/10 -rotate-12"/>
+          <div className="flex items-center gap-2 font-mono uppercase tracking-widest text-xs text-zinc-300"><KeyRound size={15}/> VoidHub · 24h access</div>
+          <h1 className="mt-5 text-chrome text-4xl sm:text-5xl font-semibold tracking-tight">{data.title}</h1>
+          <p className="text-sm text-zinc-300 mt-3">Complete one sponsored option for a day of access.</p>
+        </header>
+        <div className="px-5 sm:px-9">
+          {data.requireDiscord && <section className="py-5 border-b border-white/10">
+            <div className="flex gap-3 items-center"><DiscordIcon size={22}/><h2 className="font-semibold">Join Discord</h2>
+              {!locked && <a href={discord} className="ml-auto text-sm underline" target="_blank" rel="noopener noreferrer">Open Discord</a>}
+            </div>
+            {locked && <>
+              <p className="mt-2 text-sm text-zinc-400">{data.discordGateText}</p>
+              <div className="flex flex-col sm:flex-row gap-2 mt-4">
+                <a href={discord} target="_blank" rel="noopener noreferrer" onClick={passGate} className="btn-white h-12 px-5 justify-center">Join Discord <ArrowUpRight size={16}/></a>
+                <button className="btn-outline h-12 px-5 justify-center" onClick={passGate}>I’ve already joined</button>
+              </div></>}
+          </section>}
+          <section className="py-6">
+            <h2 className="font-semibold text-lg tracking-tight">Reward options</h2>
+            <div className="grid grid-cols-2 gap-3 mt-4">
+              {[{name:'Linkvertise',Icon:Link2,color:'#ffad55'},{name:'LootLabs',Icon:Box,color:'#65dbff'}].map(({name,Icon,color})=>
+                <div key={name} className="rounded-2xl border border-white/10 p-4 sm:p-5" style={{background:'linear-gradient(145deg,'+color+'1a,transparent 85%)'}}>
+                  <Icon style={{color}} size={26}/><div className="mt-4 font-semibold text-sm sm:text-lg">{name}</div>
+                </div>)}
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-zinc-300">Choose one available provider on FlowAuth. Finish its steps in the same browser, then copy your key.</p>
+            {data.instructions && <p className="text-sm my-3">{data.instructions}</p>}
+            <a href={locked?undefined:rewardUrl} aria-disabled={locked} className="btn-white w-full justify-center mt-5 h-12 aria-disabled:opacity-40" target="_blank" rel="noopener noreferrer">Continue to FlowAuth <ArrowUpRight size={17}/></a>
+            <p className="text-xs mt-3 text-center text-zinc-400" role="status">{locked?'Complete the Discord step to continue.':'Opens in a new tab · Sponsored offers may open pop-ups.'}</p>
+          </section>
+        </div>
+      </section>
+      <div className="key-safety"><ShieldCheck size={18}/>{data.footerNote || 'Keep your key private.'}</div>
+      <KeyHelp discord={discord}/>
+    </div>
+  }
   if (data.requireDiscord && !gatePassed) {
     return <div className="key-flow">
       <Steps joined={false} />
@@ -197,38 +238,9 @@ function GetKeyContent() {
 
 const rewardUrl = 'https://flowauth.net/reward/647035931b7937d31d2c841c29b48894'
 
-function RewardCard({ url }: { url: string }) {
-  const [copy, setCopy] = useState('')
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopy('Reward link copied')
-    } catch {
-      setCopy('Press and hold Open FlowAuth to copy the link.')
-    }
-  }
-  return (
-    <section aria-label="FlowAuth reward" className="bg-gradient-to-br from-zinc-800 via-zinc-950 to-black p-5 sm:p-8">
-      <div className="flex items-center gap-2 text-sm text-zinc-300"><KeyRound size={17} /> FlowAuth</div>
-      <h2 className="mt-4 text-2xl sm:text-3xl font-semibold tracking-tight text-white">Choose one method</h2>
-      <div className="flex flex-wrap gap-2 my-4">
-        {['Linkvertise', 'Lootlabs'].map(name => (
-          <span key={name} className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-medium text-white">{name}</span>
-        ))}
-      </div>
-      <p className="text-sm leading-relaxed text-zinc-300">Open FlowAuth in a new tab. Select Linkvertise or Lootlabs there, complete the steps for that method, then copy your key.</p>
-      <div className="mt-6 flex flex-col sm:flex-row gap-3">
-        <a href={url} target="_blank" rel="noopener noreferrer" className="btn-white h-12 justify-center px-5">Open FlowAuth <ArrowUpRight size={17}/></a>
-        <button type="button" onClick={copyLink} className="btn-outline h-12 justify-center px-5">Copy reward link</button>
-      </div>
-      <p role="status" className="mt-3 text-xs text-zinc-400">{copy || 'flowauth.net · Only one method is required.'}</p>
-    </section>
-  )
-}
-
 function ProviderRow({ provider: p, index: i }: { provider: KeyProvider; index: number }) {
   const [iconErr, setIconErr] = useState(false)
-  if (p.url === rewardUrl && p.id === 'lootlabs') return <RewardCard url={p.url} />
+  if (p.url === rewardUrl) p = { ...p, name: 'Linkvertise or LootLabs', description: 'Choose one available method on FlowAuth.', buttonText: 'Open FlowAuth' }
   return (
     <a
       href={p.url}
